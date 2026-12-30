@@ -262,6 +262,36 @@ class TestNativeBuffers(unittest.TestCase):
 							expected[np.ix_(indices, indices)] += block
 					np.testing.assert_array_equal(R, expected)
 
+	def test_analytic_pair_resistance_against_dense_inverse(self):
+
+		from pyBrown.diffusion import RPY_M_matrix, JO_2B_R_matrix
+		# Exercise the private pair inverse through the public lubrication kernel.
+		# Reference: construct the full mobility independently and invert with LAPACK.
+		for scale in (1., 51.):
+			for ai, aj in ((1., 1.), (.5, 2.), (2., .5), (.1, 1.), (1., .1)):
+				for gap in (1e-8, 1e-4, .1, 1., 2.):
+					for axis in ([1., 0., 0.], [0., 0., 1.], [2., -3., 1.]):
+						with self.subTest(scale=scale, ai=ai, aj=aj, gap=gap, axis=axis):
+							u = np.asarray(axis) / np.linalg.norm(axis)
+							beads = [Bead([0., 0., 0.], ai*scale),
+							         Bead(u*(ai+aj)*(1+gap)*scale, aj*scale)]
+							p = compute_pointer_pbc_matrix(beads, 50.*scale)
+							far = np.linalg.inv(RPY_M_matrix(beads, p))
+							near = JO_2B_R_matrix(*beads)
+							for correction in (False, True):
+								if correction:
+									# Project the resistance onto relative particle motion.
+									I = np.eye(3)
+									P = np.block([[I, -I], [-I, I]]) / 2
+									expected = P @ near @ P - P @ far @ P
+								else:
+									expected = near - far
+								actual = JO_R_lubrication_correction_matrix(beads, p, 3., correction)
+								# Subtraction can cancel large terms; scale the absolute
+								# tolerance by the underlying resistances, not the residual.
+								atol = 5e-14 * max(np.max(np.abs(near)), np.max(np.abs(far)))
+								np.testing.assert_allclose(actual, expected, rtol=5e-13, atol=atol)
+
 	def test_reject_invalid_buffer_sizes(self):
 
 		from pyBrown.bead import check_overlaps

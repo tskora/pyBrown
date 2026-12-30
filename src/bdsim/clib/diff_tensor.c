@@ -1057,7 +1057,8 @@ static void RPY_Q_function(double rx, double ry, double rz, double* matrix)
 
 // -------------------------------------------------------------------------------
 
-static void RPY_2B_R_matrix(double ai, double aj, double rx, double ry, double rz, double* R_matrix)
+/* Keep the original inverse for overlapping/degenerate configurations. */
+static void RPY_2B_R_matrix_lapack(double ai, double aj, double rx, double ry, double rz, double* R_matrix)
 {
 	double Mi = RPY_Mii_block(ai);
 
@@ -1125,6 +1126,49 @@ static void RPY_2B_R_matrix(double ai, double aj, double rx, double ry, double r
 	*(R_matrix+16) = *(matrix+15);
 	*(R_matrix+17) = *(matrix+16);
 
+}
+
+// -------------------------------------------------------------------------------
+
+/* For separated spheres, the cross mobility has two eigenvalues, along
+ * and perpendicular to the line of centres.  Each direction reduces the
+ * 6x6 inverse to a symmetric 2x2 inverse in particle space.
+ * Output order per block: xx, yy, zz, xy, xz, yz; blocks: ii, jj, ji.
+ */
+static void RPY_2B_R_matrix(double ai, double aj, double rx, double ry, double rz, double* R_matrix)
+{
+	double dist2 = rx*rx + ry*ry + rz*rz;
+	double dist = sqrt(dist2);
+	if (!(ai > 0.0 && aj > 0.0 && dist > ai + aj && isfinite(dist)))
+	{
+		RPY_2B_R_matrix_lapack(ai, aj, rx, ry, rz, R_matrix);
+		return;
+	}
+
+	double Mi = RPY_Mii_block(ai);
+	double Mj = RPY_Mii_block(aj);
+	double ratio = (ai*ai + aj*aj) / dist2;
+	double coef = 1.0 / (8 * M_PI * dist);
+	double c_perp = coef * (1.0 + ratio / 3.0);
+	double c_para = coef * (2.0 - 2.0 * ratio / 3.0);
+	double det_perp = Mi*Mj - c_perp*c_perp;
+	double det_para = Mi*Mj - c_para*c_para;
+	if (!(det_perp > 0.0 && det_para > 0.0 && isfinite(det_perp) && isfinite(det_para)))
+	{
+		RPY_2B_R_matrix_lapack(ai, aj, rx, ry, rz, R_matrix);
+		return;
+	}
+
+	double perp[3] = {Mj / det_perp, Mi / det_perp, -c_perp / det_perp};
+	double para[3] = {Mj / det_para, Mi / det_para, -c_para / det_para};
+	double ux = rx / dist, uy = ry / dist, uz = rz / dist;
+	double projector[6] = {ux*ux, uy*uy, uz*uz, ux*uy, ux*uz, uy*uz};
+	for (int block = 0; block < 3; block++)
+	{
+		double delta = para[block] - perp[block];
+		for (int k = 0; k < 6; k++)
+			R_matrix[6*block+k] = (k < 3 ? perp[block] : 0.0) + delta * projector[k];
+	}
 }
 
 // -------------------------------------------------------------------------------
