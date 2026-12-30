@@ -168,12 +168,16 @@ class Box():
 		if self.is_concentration:
 			self.concentration = {label: 0 for label in self.mobile_labels}
 
-		if self.rij_is_needed: self._compute_rij_matrix()
-		if self.rik_is_needed: self._compute_rik_matrix()
+		# Forces and reactions need current geometry even when hydrodynamics is frozen.
+		geometry_for_interactions = bool(self.interactions or self.reactions)
+		if self.rij_is_needed and (geometry_for_interactions or self._hydrodynamic_geometry_needed(build_Dff, build_Dnf)):
+			self._compute_rij_matrix()
+		if self.rik_is_needed and geometry_for_interactions:
+			self._compute_rik_matrix()
 
 		self._check_for_reactions()
 
-		if self.rij_is_needed and len(self.rij) == 0: return
+		if self.rij_is_needed and not self.mobile_beads: return
 
 		if self.hydrodynamics != "nohi":
 
@@ -298,7 +302,9 @@ class Box():
 					self._stochastic_step(dt, mult = -1.0 / self.m_midpoint, product = noise_product)
 					continue
 
-			if self.rij_is_needed: self._compute_rij_matrix()
+			# The predictor geometry is only consumed by hydrodynamic matrix builders.
+			if self._hydrodynamic_geometry_needed(build_Dff, build_Dnf):
+				self._compute_rij_matrix()
 
 			if self.hydrodynamics != "nohi":
 
@@ -491,6 +497,13 @@ class Box():
 
 	#-------------------------------------------------------------------------------
 
+	def _hydrodynamic_geometry_needed(self, build_Dff, build_Dnf):
+
+		return self.hydrodynamics != "nohi" and (
+			build_Dff or (build_Dnf and self.hydrodynamics in ("rpy_lub", "rpy_smith_lub")))
+
+	#-------------------------------------------------------------------------------
+
 	# @timing
 	def _compute_rij_matrix(self):
 
@@ -606,7 +619,8 @@ class Box():
 
 				bead.translate(vector)
 
-				self._compute_rij_matrix()
+				if self._hydrodynamic_geometry_needed(build_Dff, build_Dnf):
+					self._compute_rij_matrix()
 
 				if self.hydrodynamics != "nohi":
 

@@ -637,6 +637,56 @@ class TestBox(unittest.TestCase):
 				self.assertEqual(b.draw_count, 12)
 				self._assert_matrices_restored(b, saved)
 
+	def test_geometry_updates_follow_hydrodynamic_flags(self):
+
+		for hydro in ("nohi", "rpy", "rpy_smith", "rpy_lub", "rpy_smith_lub"):
+			for scheme in ("ermak", "midpoint"):
+				for ff, nf in ((True, True), (False, True), (True, False), (False, False)):
+					with self.subTest(hydro=hydro, scheme=scheme, ff=ff, nf=nf):
+						b, _ = self._box_with_saved_matrices(hydro)
+						b.propagation_scheme = scheme
+						needed = hydro != "nohi" and (ff or (nf and hydro.endswith("_lub")))
+						with patch.object(b, "_compute_rij_matrix", wraps=b._compute_rij_matrix) as rij:
+							b.propagate(1e-4, build_Dff=ff, build_Dnf=nf)
+							self.assertEqual(rij.call_count, int(needed) * (2 if scheme == "midpoint" else 1))
+
+	def test_geometry_for_interactions_and_reactions(self):
+
+		from types import SimpleNamespace
+		from pyBrown.bead import compute_pointer_immobile_pbc_matrix
+		for hydro in ("nohi", "rpy_lub"):
+			for consumer in ("interactions", "reactions", None):
+				with self.subTest(hydro=hydro, consumer=consumer):
+					b, _ = self._box_with_saved_matrices(hydro)
+					b.beads.append(Bead(np.array([0., 6., 0.]), 1., mobile=False))
+					b._refresh_box()
+					def check_geometry(**kwargs):
+						np.testing.assert_array_equal(kwargs["pointers_mobile"], compute_pointer_pbc_matrix(b.mobile_beads, b.box_length))
+						np.testing.assert_array_equal(kwargs["pointers_mobile_immobile"], compute_pointer_immobile_pbc_matrix(b.mobile_beads, b.immobile_beads, b.box_length))
+						return 0.0
+					if consumer == "interactions":
+						b.interactions = [SimpleNamespace(compute_forces_and_energy=check_geometry)]
+					elif consumer == "reactions":
+						b.reactions = [SimpleNamespace(check_for_reactions=check_geometry, end_simulation=False, refresh_box=False)]
+					# Normally these flags are set at initialization or refresh.
+					b.rij_is_needed = b.rik_is_needed = hydro != "nohi" or consumer is not None
+					with patch.object(b, "_compute_rij_matrix", wraps=b._compute_rij_matrix) as rij, \
+					     patch.object(b, "_compute_rik_matrix", wraps=b._compute_rik_matrix) as rik:
+						b.propagate(1e-4, build_Dff=False, build_Dnf=False)
+						self.assertEqual(rij.call_count, int(consumer is not None))
+						self.assertEqual(rik.call_count, int(consumer is not None))
+
+	def test_divergence_skips_unused_geometry(self):
+
+		for hydro in ("rpy_lub", "rpy_smith_lub"):
+			for ff, nf in ((True, True), (False, True), (True, False), (False, False)):
+				with self.subTest(hydro=hydro, ff=ff, nf=nf):
+					b, saved = self._box_with_saved_matrices(hydro)
+					with patch.object(b, "_compute_rij_matrix", wraps=b._compute_rij_matrix) as rij:
+						b._compute_divergence_of_D_matrix(ff, nf)
+						self.assertEqual(rij.call_count, 3 * len(b.mobile_beads) if ff or nf else 0)
+					self._assert_matrices_restored(b, saved)
+
 	def tearDown(self):
 
 		if os.path.exists('test_box.txt'):
