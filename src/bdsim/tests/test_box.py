@@ -563,6 +563,53 @@ class TestBox(unittest.TestCase):
 				b.propagate(1e-4)
 			self.assertEqual(check.call_count, 3)
 
+	def _box_with_saved_matrices(self, hydrodynamics):
+
+		inp = dict(self.mock_input, seed=3, propagation_scheme="midpoint",
+		           hydrodynamics=hydrodynamics, m_midpoint=100,
+		           lubrication_cutoff=2, ewald_alpha=np.sqrt(np.pi),
+		           ewald_real=1, ewald_imag=1, external_force=[1e-22, 2e-22, 0.])
+		beads = [Bead(np.array([0., 0., 0.]), 1.), Bead(np.array([3., 1., 0.]), 1.5)]
+		b = Box(beads, inp)
+		if b.rij_is_needed:
+			b._compute_rij_matrix()
+		b._compute_Dff_matrix()
+		names = ["D", "B"]
+		if hydrodynamics.endswith("_lub"):
+			b._compute_Dtot_matrix()
+			names += ["Mff", "Rff", "R"]
+		b._decompose_D_matrix()
+		b._compute_forces()
+		return b, {name: (getattr(b, name), getattr(b, name).copy()) for name in names}
+
+	def _assert_matrices_restored(self, b, saved):
+
+		for name, (original, values) in saved.items():
+			self.assertIs(getattr(b, name), original, msg=name)
+			np.testing.assert_array_equal(original, values, err_msg=name)
+
+	def test_midpoint_restores_matrix_references(self):
+
+		for hydro in ("nohi", "rpy", "rpy_smith", "rpy_lub", "rpy_smith_lub"):
+			for build_Dff, build_Dnf in ((True, True), (False, True), (True, False), (False, False)):
+				with self.subTest(hydro=hydro, build_Dff=build_Dff, build_Dnf=build_Dnf):
+					b, saved = self._box_with_saved_matrices(hydro)
+					# Reject one predictor and one final move before accepting a trial.
+					with patch.object(b, "_check_overlaps", side_effect=[True, False, True, False, False]):
+						b._midpoint_step(1e-4, build_Dff, build_Dnf, True)
+					self._assert_matrices_restored(b, saved)
+					self.assertEqual(b.draw_count, 18)
+
+	def test_divergence_restores_matrix_references(self):
+
+		for hydro in ("rpy_lub", "rpy_smith_lub"):
+			for build_Dff, build_Dnf in ((True, True), (False, True), (True, False), (False, False)):
+				with self.subTest(hydro=hydro, build_Dff=build_Dff, build_Dnf=build_Dnf):
+					b, saved = self._box_with_saved_matrices(hydro)
+					b._compute_divergence_of_D_matrix(build_Dff, build_Dnf)
+					self._assert_matrices_restored(b, saved)
+					self.assertTrue(np.all(np.isfinite(b.divergence_term)))
+
 	def tearDown(self):
 
 		if os.path.exists('test_box.txt'):

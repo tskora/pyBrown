@@ -255,17 +255,19 @@ class Box():
 
 	def _midpoint_step(self, dt, build_Dff, build_Dnf, cholesky):
 
-		D0 = np.copy(self.D)
+		# Matrix builders allocate new arrays; retain the old arrays by reference.
+		# Do not update these matrices in place while a predictor is active.
+		D0 = self.D
 
-		B0 = np.copy(self.B)
+		B0 = self.B
 
 		if self.hydrodynamics == "rpy_lub" or self.hydrodynamics == "rpy_smith_lub":
 
-			Mff0 = np.copy(self.Mff)
+			Mff0 = self.Mff
 
-			Rff0 = np.copy(self.Rff)
+			Rff0 = self.Rff
 
-			R0 = np.copy(self.R)
+			R0 = self.R
 
 		self._deterministic_step(dt, mult = 1.0 / self.m_midpoint)
 
@@ -568,15 +570,17 @@ class Box():
 
 		eps = 0.0000001
 
-		D0 = np.copy(self.D)
+		# Matrix builders allocate new arrays; retain the old arrays by reference.
+		# Do not update these matrices in place while a predictor is active.
+		D0 = self.D
 
 		if self.hydrodynamics == "rpy_lub" or self.hydrodynamics == "rpy_smith_lub":
 
-			Mff0 = np.copy(self.Mff)
+			Mff0 = self.Mff
 
-			Rff0 = np.copy(self.Rff)
+			Rff0 = self.Rff
 
-			R0 = np.copy(self.R)
+			R0 = self.R
 
 		self.divergence_term = -np.sum( self.D, axis = 1 )
 
