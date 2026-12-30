@@ -262,6 +262,68 @@ class TestNativeBuffers(unittest.TestCase):
 							expected[np.ix_(indices, indices)] += block
 					np.testing.assert_array_equal(R, expected)
 
+	def test_parallel_lubrication_preserves_serial_pair_order(self):
+
+		# 42 beads enter the parallel branch when OMP_NUM_THREADS >= 2.
+		# Serial two-bead calls provide the reference in the original order.
+		rng = np.random.default_rng(42)
+		L = 15.
+		positions = np.array(list(np.ndindex(4, 4, 3)), dtype=float)[:42]
+		positions *= 3.
+		positions += rng.uniform(-.1, .1, positions.shape)
+		beads = [Bead(r, a) for r, a in zip(positions, rng.uniform(.8, 1.4, len(positions)))]
+		p = compute_pointer_pbc_matrix(beads, L)
+		for correction in (False, True):
+			for cutoff in (-1., .2, 2.):
+				with self.subTest(correction=correction, cutoff=cutoff):
+					expected = np.zeros((3*len(beads), 3*len(beads)))
+					for j in range(len(beads)):
+						for i in range(j+1, len(beads)):
+							pair = [beads[j], beads[i]]
+							q = compute_pointer_pbc_matrix(pair, L)
+							block = JO_R_lubrication_correction_matrix(pair, q, cutoff, correction)
+							indices = [3*j+k for k in range(3)] + [3*i+k for k in range(3)]
+							expected[np.ix_(indices, indices)] += block
+					for repeat in range(3):
+						actual = JO_R_lubrication_correction_matrix(beads, p, cutoff, correction)
+						np.testing.assert_array_equal(actual, expected)
+						np.testing.assert_array_equal(actual, actual.T)
+
+	def test_parallel_lubrication_multiple_batches(self):
+
+		# More than 64 rows exercise scratch reuse, including a partial batch.
+		beads = [Bead([3.*i, 0., 0.], 1.) for i in range(70)]
+		L = 300.
+		p = compute_pointer_pbc_matrix(beads, L)
+		# Only adjacent particles are included (exact cutoff equality).
+		cutoff = .5
+		for correction in (False, True):
+			expected = np.zeros((210, 210))
+			for j in range(len(beads)-1):
+				pair = beads[j:j+2]
+				q = compute_pointer_pbc_matrix(pair, L)
+				block = JO_R_lubrication_correction_matrix(pair, q, cutoff, correction)
+				expected[3*j:3*j+6, 3*j:3*j+6] += block
+			actual = JO_R_lubrication_correction_matrix(beads, p, cutoff, correction)
+			np.testing.assert_array_equal(actual, expected)
+
+	def test_pair_index_cache_does_not_cache_geometry(self):
+
+		from pyBrown.diffusion import _pair_inputs
+		rng = np.random.default_rng(912)
+		# Change both particle count and geometry; include the uncached path.
+		for N in (0, 1, 42, 42, 7, 42, 513, 42):
+			beads = [Bead([0., 0., 0.], 1.)] * N
+			p = rng.normal(size=(N, N, 6))[:, :, ::2]
+			p.flags.writeable = False
+			saved = p.copy()
+			expected = -p[np.triu_indices(N, 1)]
+			a, actual = _pair_inputs(beads, p)
+			np.testing.assert_array_equal(actual, expected)
+			np.testing.assert_array_equal(p, saved)
+			self.assertFalse(np.shares_memory(actual, p))
+			self.assertTrue(actual.flags.c_contiguous)
+
 	def test_analytic_pair_resistance_against_dense_inverse(self):
 
 		from pyBrown.diffusion import RPY_M_matrix, JO_2B_R_matrix

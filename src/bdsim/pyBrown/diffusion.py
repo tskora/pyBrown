@@ -15,6 +15,7 @@
 # along with this program.  If not, see https://www.gnu.org/licenses.
 
 import ctypes
+from functools import lru_cache
 import numpy as np
 
 from ctypes.util import find_library
@@ -38,6 +39,16 @@ lib.JO_R_lubrication_correction_matrix.argtypes = [_double_input, _double_input,
 lib.JO_R_lubrication_correction_matrix.restype = None
 
 
+@lru_cache(maxsize=1)
+def _small_pair_indices(N):
+	# The indices depend only on particle count, never on particle positions.
+	# One bounded cache avoids repeated mask/index allocations at every step.
+	indices = np.triu_indices(n=N, k=1)
+	for index in indices:
+		index.flags.writeable = False
+	return indices
+
+
 def _pair_inputs(beads, pointers):
 
 	N = len(beads)
@@ -46,7 +57,15 @@ def _pair_inputs(beads, pointers):
 	if pointers.shape != (N, N, 3):
 		raise ValueError("pointers must have shape (N, N, 3)")
 	# Preserve the original sign and pair order expected by the C kernels.
-	p = np.require(-pointers[np.triu_indices(n=N, k=1)], dtype=np.float64, requirements=['C', 'A'])
+	if N <= 512:
+		# Advanced indexing already produces an independent writable array.
+		# Negate that copy in place; never mutate the original PBC matrix.
+		p = pointers[_small_pair_indices(N)]
+		np.negative(p, out=p)
+	else:
+		# Avoid retaining O(N^2) indices for large simulations.
+		p = -pointers[np.triu_indices(n=N, k=1)]
+	p = np.require(p, dtype=np.float64, requirements=['C', 'A'])
 	return a, p
 
 #-------------------------------------------------------------------------------

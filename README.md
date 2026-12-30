@@ -54,6 +54,24 @@ If you want documentation in pdf, go to directory ``docs/`` and type:
 $ make latexpdf
 ```
 
+## Optional OpenMP acceleration
+
+For a GCC build, enable `-fopenmp` at both compilation and linking of the
+C library. Builds without OpenMP remain supported and use the serial kernels.
+On a single Slurm task with multiple allocated CPUs, for example four, set:
+
+```shell
+export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-1}"
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+```
+
+Set `--cpus-per-task=4` in the Slurm submission to request those CPUs.
+The lubrication kernel uses a serial path for small systems; in the parallel
+path, pair contributions are evaluated independently and summed in the
+original order. The Smith Ewald kernel distributes triangular rows cyclically.
+Benchmark the thread count on your system: more threads need not be faster.
+
 ## Example input
 
 ```json

@@ -18,6 +18,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#ifdef _OPENMP
+#include <omp.h>
+#endif
+
 // LU decomoposition of a general matrix
 void dgetrf_(int* M, int *N, double* A, int* lda, int* IPIV, int* INFO);
 
@@ -178,7 +182,15 @@ void RPY_Smith_M_matrix(double* as, double* pointers, double box_length, double 
 
 	double* results = calloc(3*(number_of_beads*number_of_beads+number_of_beads), sizeof(double));
 
-	#pragma omp parallel for private(i, shift_results, shift_pointers, rx, ry, rz)
+	/* The first rows contain many more pairs than the last ones. */
+#ifdef _OPENMP
+	int threads = omp_get_max_threads();
+	if (threads > (number_of_beads + 1)/2)
+		threads = (number_of_beads + 1)/2;
+	if (threads < 1)
+		threads = 1;
+	#pragma omp parallel for schedule(static,1) num_threads(threads) if(threads > 1) private(i, shift_results, shift_pointers, rx, ry, rz)
+#endif
 	for (j = 0; j < number_of_beads; j++)
 	{
 		/* Iteration-local storage: private to this OpenMP worker. */
@@ -339,120 +351,171 @@ void JO_2B_R_matrix(double ai, double aj, double rx, double ry, double rz, doubl
 
 // -------------------------------------------------------------------------------
 
+/* Compute a pair independently of the global matrix.  The cutoff expression
+ * and the arithmetic are deliberately unchanged from the serial kernel. */
+static int lubrication_pair(double* as, double* pointers, int number_of_beads,
+                            double cutoff_distance, int cichocki_correction,
+                            int j, int i, double* results)
+{
+	double rx, ry, rz, dist2, dist;
+	int shift_pointers = 3*results_position(i-1,j,number_of_beads-1);
+
+	rx = *(pointers + shift_pointers);
+	ry = *(pointers + shift_pointers + 1);
+	rz = *(pointers + shift_pointers + 2);
+
+	dist2 = rx*rx + ry*ry + rz*rz;
+	dist = sqrt(dist2);
+
+	if (!((dist - *(as+j) - *(as+i)) / (*(as+j) + *(as+i)) <= cutoff_distance))
+		return 0;
+	double nf2b[18] = {0.0};
+
+	double ff2b[18] = {0.0};
+
+	if (cichocki_correction)
+	{
+		double temp_nf2b[18] = {0.0};
+		double temp_ff2b[18] = {0.0};
+
+		JO_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, temp_nf2b);
+		Cichocki_2B_R_correction(temp_nf2b, nf2b);
+		RPY_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, temp_ff2b);
+		Cichocki_2B_R_correction(temp_ff2b, ff2b);
+	}
+	else
+	{
+		JO_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, nf2b);
+		RPY_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, ff2b);
+	}
+
+	for (int k = 0; k < 18; k++)
+	{
+		*(results+k) = *(nf2b+k) - *(ff2b+k);
+	}
+	return 1;
+}
+
+static void add_lubrication_pair(double* correction_matrix, int N, int j, int i, const double* results)
+{
+	int I, I1, I2, J, J1, J2, r;
+	J = 3*j;
+	J1 = J + 1;
+	J2 = J + 2;
+
+	correction_matrix[J + J*N] += results[0];
+	correction_matrix[J1 + J1*N] += results[1];
+	correction_matrix[J2 + J2*N] += results[2];
+	correction_matrix[J1 + J*N] += results[3];
+	correction_matrix[J + J1*N] += results[3];
+	correction_matrix[J2 + J*N] += results[4];
+	correction_matrix[J + J2*N] += results[4];
+	correction_matrix[J2 + J1*N] += results[5];
+	correction_matrix[J1 + J2*N] += results[5];
+
+	r = 6;
+	I = 3*i;
+	I1 = I + 1;
+	I2 = I + 2;
+
+	correction_matrix[I + I*N] += results[r];
+	correction_matrix[I1 + I1*N] += results[r + 1];
+	correction_matrix[I2 + I2*N] += results[r + 2];
+	correction_matrix[I1 + I*N] += results[r + 3];
+	correction_matrix[I + I1*N] += results[r + 3];
+	correction_matrix[I2 + I*N] += results[r + 4];
+	correction_matrix[I + I2*N] += results[r + 4];
+	correction_matrix[I2 + I1*N] += results[r + 5];
+	correction_matrix[I1 + I2*N] += results[r + 5];
+
+	r = 12;
+
+	correction_matrix[I + J*N] += results[r];
+	correction_matrix[J + I*N] += results[r];
+	correction_matrix[I1 + J1*N] += results[r + 1];
+	correction_matrix[J1 + I1*N] += results[r + 1];
+	correction_matrix[I2 + J2*N] += results[r + 2];
+	correction_matrix[J2 + I2*N] += results[r + 2];
+	correction_matrix[I1 + J*N] += results[r + 3];
+	correction_matrix[I + J1*N] += results[r + 3];
+	correction_matrix[J + I1*N] += results[r + 3];
+	correction_matrix[J1 + I*N] += results[r + 3];
+	correction_matrix[I2 + J*N] += results[r + 4];
+	correction_matrix[I + J2*N] += results[r + 4];
+	correction_matrix[J + I2*N] += results[r + 4];
+	correction_matrix[J2 + I*N] += results[r + 4];
+	correction_matrix[I2 + J1*N] += results[r + 5];
+	correction_matrix[I1 + J2*N] += results[r + 5];
+	correction_matrix[J1 + I2*N] += results[r + 5];
+	correction_matrix[J2 + I1*N] += results[r + 5];
+}
+
 void JO_R_lubrication_correction_matrix(double* as, double* pointers, int number_of_beads, double cutoff_distance, int cichocki_correction, double* correction_matrix)
 {
-	register int i = 0;
-
-	register int j = 0;
-
-	register int k = 0;
-
-	double dist2, dist;
-
-	double rx, ry, rz;
-
-	int I, I1, I2, J, J1, J2, r;
-
 	int N = 3*number_of_beads;
 
-	int shift_pointers;
-
-	for (j = 0; j < number_of_beads; j++)
+#ifdef _OPENMP
+	/* Compute batches of rows independently, then assemble serially in
+	 * exactly the old pair order.  Bounded scratch (at most 64 rows)
+	 * avoids both per-row synchronization and an extra O(N^2) matrix
+	 * for large systems.  Each row has room for a sentinel after its pairs.
+	 */
+	int threads = omp_get_max_threads();
+	if (threads > number_of_beads/8)
+		threads = number_of_beads/8;
+	if (threads > 1 && number_of_beads >= 32)
 	{
-		for (i = j + 1; i < number_of_beads; i++)
+		typedef struct {
+			int i;
+			double values[18];
+		} Pair;
+		const int batch_rows = number_of_beads < 64 ? number_of_beads : 64;
+		size_t stride = (size_t)number_of_beads;
+		Pair *scratch = calloc((size_t)batch_rows, stride * sizeof(Pair));
+		if (scratch != NULL)
 		{
-
-			shift_pointers = 3*results_position(i-1,j,number_of_beads-1);
-
-			rx = *(pointers + shift_pointers);
-			ry = *(pointers + shift_pointers + 1);
-			rz = *(pointers + shift_pointers + 2);
-
-			dist2 = rx*rx + ry*ry + rz*rz;
-			dist = sqrt(dist2);
-
-			if ( (dist - *(as+j) - *(as+i)) / ( *(as+j) + *(as+i) ) <= cutoff_distance)
+			for (int first = 0; first < number_of_beads; first += batch_rows)
 			{
-				double nf2b[18] = {0.0};
-
-				double ff2b[18] = {0.0};
-
-				if (cichocki_correction)
+				int last = first + batch_rows;
+				if (last > number_of_beads)
+					last = number_of_beads;
+				#pragma omp parallel for schedule(static,1) num_threads(threads)
+				for (int j = first; j < last; j++)
 				{
-					double temp_nf2b[18] = {0.0};
-					double temp_ff2b[18] = {0.0};
-
-					JO_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, temp_nf2b);
-					Cichocki_2B_R_correction(temp_nf2b, nf2b);
-					RPY_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, temp_ff2b);
-					Cichocki_2B_R_correction(temp_ff2b, ff2b);
-
+					Pair *row = scratch + (size_t)(j-first)*stride;
+					int count = 0;
+					for (int i = j + 1; i < number_of_beads; i++)
+					{
+						if (lubrication_pair(as, pointers, number_of_beads, cutoff_distance, cichocki_correction, j, i, row[count].values))
+							row[count++].i = i;
+					}
+					row[count].i = -1;
 				}
-				else
+				/* The implicit barrier above completes every pair before
+				 * assembly.  Only this thread writes to the global matrix.
+				 */
+				for (int j = first; j < last; j++)
 				{
-					JO_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, nf2b);
-					RPY_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, ff2b);
+					Pair *row = scratch + (size_t)(j-first)*stride;
+					for (int k = 0; row[k].i >= 0; k++)
+						add_lubrication_pair(correction_matrix, N, j, row[k].i, row[k].values);
 				}
-
-				double results[18] = {0.0};
-
-				for (k = 0; k < 18; k++)
-				{
-					*(results+k) = *(nf2b+k) - *(ff2b+k);
-				}
-
-				J = 3*j;
-				J1 = J + 1;
-				J2 = J + 2;
-
-				correction_matrix[J + J*N] += results[0];
-				correction_matrix[J1 + J1*N] += results[1];
-				correction_matrix[J2 + J2*N] += results[2];
-				correction_matrix[J1 + J*N] += results[3];
-				correction_matrix[J + J1*N] += results[3];
-				correction_matrix[J2 + J*N] += results[4];
-				correction_matrix[J + J2*N] += results[4];
-				correction_matrix[J2 + J1*N] += results[5];
-				correction_matrix[J1 + J2*N] += results[5];
-
-				r = 6;
-				I = 3*i;
-				I1 = I + 1;
-				I2 = I + 2;
-
-				correction_matrix[I + I*N] += results[r];
-				correction_matrix[I1 + I1*N] += results[r + 1];
-				correction_matrix[I2 + I2*N] += results[r + 2];
-				correction_matrix[I1 + I*N] += results[r + 3];
-				correction_matrix[I + I1*N] += results[r + 3];
-				correction_matrix[I2 + I*N] += results[r + 4];
-				correction_matrix[I + I2*N] += results[r + 4];
-				correction_matrix[I2 + I1*N] += results[r + 5];
-				correction_matrix[I1 + I2*N] += results[r + 5];
-
-				r = 12;
-
-				correction_matrix[I + J*N] += results[r];
-				correction_matrix[J + I*N] += results[r];
-				correction_matrix[I1 + J1*N] += results[r + 1];
-				correction_matrix[J1 + I1*N] += results[r + 1];
-				correction_matrix[I2 + J2*N] += results[r + 2];
-				correction_matrix[J2 + I2*N] += results[r + 2];
-				correction_matrix[I1 + J*N] += results[r + 3];
-				correction_matrix[I + J1*N] += results[r + 3];
-				correction_matrix[J + I1*N] += results[r + 3];
-				correction_matrix[J1 + I*N] += results[r + 3];
-				correction_matrix[I2 + J*N] += results[r + 4];
-				correction_matrix[I + J2*N] += results[r + 4];
-				correction_matrix[J + I2*N] += results[r + 4];
-				correction_matrix[J2 + I*N] += results[r + 4];
-				correction_matrix[I2 + J1*N] += results[r + 5];
-				correction_matrix[I1 + J2*N] += results[r + 5];
-				correction_matrix[J1 + I2*N] += results[r + 5];
-				correction_matrix[J2 + I1*N] += results[r + 5];
-
-
 			}
+			free(scratch);
+			return;
+		}
+	}
+#endif
+
+	/* Serial path: also used for small systems, builds without OpenMP,
+	 * and when allocation of the optional scratch space fails. */
+	for (int j = 0; j < number_of_beads; j++)
+	{
+		for (int i = j + 1; i < number_of_beads; i++)
+		{
+			double results[18];
+			if (lubrication_pair(as, pointers, number_of_beads, cutoff_distance, cichocki_correction, j, i, results))
+				add_lubrication_pair(correction_matrix, N, j, i, results);
 		}
 	}
 }
