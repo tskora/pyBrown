@@ -610,6 +610,33 @@ class TestBox(unittest.TestCase):
 					self._assert_matrices_restored(b, saved)
 					self.assertTrue(np.all(np.isfinite(b.divergence_term)))
 
+	def test_midpoint_reuses_products(self):
+
+		for hydro in ("nohi", "rpy", "rpy_smith", "rpy_lub", "rpy_smith_lub"):
+			with self.subTest(hydro=hydro):
+				b, saved = self._box_with_saved_matrices(hydro)
+				# One rejected predictor, one rejected final move, one accepted move.
+				with patch.object(b, "_check_overlaps", side_effect=[True, False, True, False, False]), \
+				     patch.object(b, "_deterministic_displacement", wraps=b._deterministic_displacement) as deterministic, \
+				     patch.object(b, "_stochastic_product", wraps=b._stochastic_product) as stochastic:
+					b._midpoint_step(1e-4, True, True, True)
+					self.assertEqual(deterministic.call_count, 1)
+					self.assertEqual(stochastic.call_count, 3)
+				self.assertEqual(b.draw_count, 18)
+				self._assert_matrices_restored(b, saved)
+
+	def test_ermak_reuses_products_on_rejection(self):
+
+		for hydro in ("nohi", "rpy", "rpy_smith", "rpy_lub", "rpy_smith_lub"):
+			with self.subTest(hydro=hydro):
+				b, saved = self._box_with_saved_matrices(hydro)
+				with patch.object(b, "_check_overlaps", side_effect=[True, False]), \
+				     patch.object(b, "_stochastic_product", wraps=b._stochastic_product) as stochastic:
+					b._ermak_step(1e-4, True, True)
+					self.assertEqual(stochastic.call_count, 2)
+				self.assertEqual(b.draw_count, 12)
+				self._assert_matrices_restored(b, saved)
+
 	def tearDown(self):
 
 		if os.path.exists('test_box.txt'):

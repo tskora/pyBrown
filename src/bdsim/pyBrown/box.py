@@ -224,23 +224,24 @@ class Box():
 				raise AssertionError('maximal number of move attempts exceeded')
 
 			self._generate_random_vector()
+			noise_product = self._stochastic_product()
 
-			self._stochastic_step(dt)
+			self._stochastic_step(dt, product = noise_product)
 
 			if self.is_wall:
 				if self.crossed_wall and not deterministic_lead_to_crossing:
-					self._stochastic_step(dt, mult = -1)
+					self._stochastic_step(dt, mult = -1, product = noise_product)
 					self.crossed_wall = False
 					continue
 				elif not self.crossed_wall and deterministic_lead_to_crossing:
-					self._stochastic_step(dt, mult = -1)
+					self._stochastic_step(dt, mult = -1, product = noise_product)
 					self.crossed_wall = False
 					continue
 
 			if self.overlaps:
 
 				if self._check_overlaps():
-					self._stochastic_step(dt, mult = -1)
+					self._stochastic_step(dt, mult = -1, product = noise_product)
 				else:
 					break
 
@@ -269,7 +270,9 @@ class Box():
 
 			R0 = self.R
 
-		self._deterministic_step(dt, mult = 1.0 / self.m_midpoint)
+		# The initial diffusion matrix and force stay fixed during all trials.
+		deterministic_displacement = self._deterministic_displacement(dt)
+		self._deterministic_step(dt, mult = 1.0 / self.m_midpoint, displacement = deterministic_displacement)
 
 		count_move_attempts = 0
 
@@ -280,18 +283,19 @@ class Box():
 				raise AssertionError('maximal number of move attempts exceeded')
 
 			self._generate_random_vector()
+			noise_product = self._stochastic_product()
 
-			self._stochastic_step(dt, mult = 1.0 / self.m_midpoint)
+			self._stochastic_step(dt, mult = 1.0 / self.m_midpoint, product = noise_product)
 
 			if self.is_wall:
 				if self.crossed_wall:
-					self._stochastic_step(dt, mult = -1.0 / self.m_midpoint)
+					self._stochastic_step(dt, mult = -1.0 / self.m_midpoint, product = noise_product)
 					continue#here i am
 
 			if self.overlaps:
 
 				if self._check_overlaps():
-					self._stochastic_step(dt, mult = -1.0 / self.m_midpoint)
+					self._stochastic_step(dt, mult = -1.0 / self.m_midpoint, product = noise_product)
 					continue
 
 			if self.rij_is_needed: self._compute_rij_matrix()
@@ -315,7 +319,7 @@ class Box():
 				deterministic_drift = self.m_midpoint * dt / ( 2 * self.kBT ) * ( self.D - D0 ) @ self.F
 				# Solve B0.T @ z = N instead of explicitly inverting B0.T.
 				z = solve_triangular(B0.T, self.N, lower=False)
-				stochastic_drift = self.m_midpoint / 2 * math.sqrt(2 * dt) * (self.D @ z - B0 @ self.N)
+				stochastic_drift = self.m_midpoint / 2 * math.sqrt(2 * dt) * (self.D @ z - noise_product)
 
 			if self.inp["debug"]: print('stochastic drift: {}'.format(stochastic_drift))
 
@@ -333,9 +337,9 @@ class Box():
 
 				self.R = R0
 
-			self._deterministic_step(dt, mult = 1.0 - 1.0 / self.m_midpoint)
+			self._deterministic_step(dt, mult = 1.0 - 1.0 / self.m_midpoint, displacement = deterministic_displacement)
 
-			self._stochastic_step(dt, mult = 1.0 - 1.0 / self.m_midpoint)
+			self._stochastic_step(dt, mult = 1.0 - 1.0 / self.m_midpoint, product = noise_product)
 
 			if self.inp["debug"]: print('DRIFT STEP\n')
 
@@ -344,8 +348,8 @@ class Box():
 			if self.overlaps:
 
 				if self._check_overlaps():
-					self._deterministic_step(dt, mult = -(1.0 - 1.0 / self.m_midpoint))
-					self._stochastic_step(dt, mult = -1)
+					self._deterministic_step(dt, mult = -(1.0 - 1.0 / self.m_midpoint), displacement = deterministic_displacement)
+					self._stochastic_step(dt, mult = -1, product = noise_product)
 					self._translate_beads(-drift)
 				else:
 					break
@@ -359,12 +363,17 @@ class Box():
 
 	#-------------------------------------------------------------------------------
 
-	def _deterministic_step(self, dt, mult = 1.0):
+	def _deterministic_displacement(self, dt):
 
 		if self.hydrodynamics != "nohi":
-			FX = dt / self.kBT * self.D @ self.F * mult
-		else:
-			FX = dt / self.kBT * self.D * self.F * mult
+			return dt / self.kBT * self.D @ self.F
+		return dt / self.kBT * self.D * self.F
+
+	def _deterministic_step(self, dt, mult = 1.0, displacement = None):
+
+		if displacement is None:
+			displacement = self._deterministic_displacement(dt)
+		FX = displacement * mult
 
 		if self.inp["debug"]: print('DETERMINISTIC STEP\n')
 
@@ -372,12 +381,17 @@ class Box():
 
 	#-------------------------------------------------------------------------------
 
-	def _stochastic_step(self, dt, mult = 1.0):
+	def _stochastic_product(self):
 
 		if self.hydrodynamics == "nohi":
-			BX = self.B * self.N * math.sqrt(2 * dt) * mult
-		else:
-			BX = self.B @ self.N * math.sqrt(2 * dt) * mult
+			return self.B * self.N
+		return self.B @ self.N
+
+	def _stochastic_step(self, dt, mult = 1.0, product = None):
+
+		if product is None:
+			product = self._stochastic_product()
+		BX = product * math.sqrt(2 * dt) * mult
 
 		if self.inp["debug"]: print('STOCHASTIC STEP\n')
 
