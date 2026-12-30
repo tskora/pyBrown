@@ -27,6 +27,7 @@ import unittest
 from unittest.mock import patch
 
 from scipy.constants import Boltzmann
+from scipy.linalg.lapack import dpotrf
 
 from pyBrown.bead import Bead, compute_pointer_pbc_matrix
 from pyBrown.box import Box
@@ -523,9 +524,11 @@ class TestBox(unittest.TestCase):
 				           ewald_real=1, ewald_imag=1)
 				beads = [Bead(np.array([0., 0., 0.]), 1.), Bead(np.array([3., 1., 0.]), 1.)]
 				b = Box(beads, inp)
-				with patch.object(b, "_decompose_D_matrix", wraps=b._decompose_D_matrix) as decompose:
+				with patch.object(np.linalg, "cholesky", wraps=np.linalg.cholesky) as dense, \
+				     patch("pyBrown.box.dpotrf", wraps=dpotrf) as resistance:
 					b.propagate(1e-4)
-					self.assertEqual(decompose.call_count, 1)
+					self.assertEqual(dense.call_count + resistance.call_count, 1)
+					self.assertEqual(resistance.call_count, int(hydrodynamics.endswith("_lub")))
 				np.testing.assert_allclose(b.B @ b.B.T, b.D, rtol=1e-12, atol=1e-14)
 
 	def test_midpoint_nohi_matches_ermak(self):
@@ -625,18 +628,82 @@ class TestBox(unittest.TestCase):
 						np.testing.assert_allclose(actual, expected, rtol=0., atol=2e-13)
 						self._assert_matrices_restored(b, saved)
 
-	def test_midpoint_lubrication_inverts_only_initial_resistance_on_retries(self):
+	def test_lubrication_factor_matches_dense_cholesky(self):
+
+		# A different square root would give the same covariance but change seeded paths.
+		for hydro in ("rpy_lub", "rpy_smith_lub"):
+			for scheme in ("midpoint", "ermak"):
+				with self.subTest(hydro=hydro, scheme=scheme):
+					b, saved = self._box_with_saved_matrices(hydro)
+					b.propagation_scheme = scheme
+					with patch.object(np.linalg, "inv", side_effect=AssertionError("unexpected full inverse")):
+						b.propagate(1e-4, build_Dff=False)
+					np.testing.assert_array_equal(b.R, saved["R"][1])
+					np.testing.assert_array_equal(b.B, np.tril(b.B))
+					self.assertTrue(np.all(np.diag(b.B) > 0))
+					np.testing.assert_allclose(b.D, saved["D"][1], rtol=1e-12, atol=1e-14)
+					np.testing.assert_allclose(b.B, saved["B"][1], rtol=1e-12, atol=1e-14)
+					np.testing.assert_allclose(b.B @ b.N, saved["B"][1] @ b.N, rtol=1e-12, atol=1e-14)
+
+	def test_lubrication_and_cholesky_can_refresh_independently(self):
+
+		for hydro in ("rpy_lub", "rpy_smith_lub"):
+			with self.subTest(hydro=hydro):
+				b, saved = self._box_with_saved_matrices(hydro)
+				b.beads[1].translate(np.array([.1, -.2, .3]))
+				with patch.object(b, "_cholesky_from_resistance", side_effect=AssertionError("unexpected joint update")):
+					b.propagate(1e-4, build_Dff=False, build_Dnf=True, cholesky=False)
+					self.assertIs(b.B, saved["B"][0])
+					np.testing.assert_array_equal(b.B, saved["B"][1])
+					self.assertFalse(np.array_equal(b.D, saved["D"][1]))
+					np.testing.assert_allclose(b.D, b.kBT * np.linalg.inv(b.R), rtol=1e-12, atol=1e-14)
+					D, R = b.D, b.R
+					b.propagate(1e-4, build_Dff=False, build_Dnf=False, cholesky=True)
+					self.assertIs(b.D, D)
+					self.assertIs(b.R, R)
+					np.testing.assert_allclose(b.B, np.linalg.cholesky(D), rtol=1e-12, atol=1e-14)
+
+	def test_ermak_divergence_uses_matching_inverses(self):
+
+		for hydro in ("rpy_lub", "rpy_smith_lub"):
+			with self.subTest(hydro=hydro):
+				b, saved = self._box_with_saved_matrices(hydro)
+				b.propagation_scheme = "ermak"
+				b.inp["divergence_term"] = True
+				ref = cp.deepcopy(b)
+				# Ermak translates the beads before evaluating the divergence.
+				ref._deterministic_step(1e-4)
+				ref._compute_divergence_of_D_matrix(False, True)
+				with patch.object(b, "_cholesky_from_resistance", side_effect=AssertionError("mixed inversions")):
+					b.propagate(1e-4, build_Dff=False)
+				np.testing.assert_array_equal(b.divergence_term, ref.divergence_term)
+				np.testing.assert_array_equal(b.B, saved["B"][1])
+
+	def test_resistance_cholesky_fallback(self):
+
+		b, saved = self._box_with_saved_matrices("rpy_lub")
+		with patch("pyBrown.box.dpotrf", return_value=(None, 1)):
+			b._compute_Dtot_matrix(cholesky=True)
+		np.testing.assert_array_equal(b.B, saved["B"][1])
+		np.testing.assert_array_equal(b.D, saved["D"][1])
+		for bad in (np.zeros_like(b.R), -np.eye(len(b.R))):
+			with patch.object(b, "_total_resistance_matrix", return_value=bad):
+				with self.assertRaises(np.linalg.LinAlgError):
+					b._compute_Dtot_matrix(cholesky=True)
+
+	def test_midpoint_lubrication_factors_initial_resistance_once_on_retries(self):
 
 		for hydro in ("rpy_lub", "rpy_smith_lub"):
 			with self.subTest(hydro=hydro):
 				b, _ = self._box_with_saved_matrices(hydro)
 				# Reject a predictor, then a completed step, then accept.
 				with patch.object(b, "_check_overlaps", side_effect=[True, False, True, False, False]), \
-				     patch.object(np.linalg, "inv", wraps=np.linalg.inv) as inverse, \
+				     patch.object(np.linalg, "inv", side_effect=AssertionError("unexpected full inverse")), \
+				     patch("pyBrown.box.dpotrf", wraps=dpotrf) as factor, \
 				     patch.object(np.linalg, "solve", wraps=np.linalg.solve) as solve:
 					b.propagate(1e-4, build_Dff=False, build_Dnf=True)
-				self.assertEqual(inverse.call_count, 1)
-				self.assertIs(inverse.call_args[0][0], b.R)
+				self.assertEqual(factor.call_count, 1)
+				np.testing.assert_array_equal(factor.call_args[0][0], b.R[::-1, ::-1])
 				self.assertEqual(solve.call_count, 2)
 				self.assertEqual(b.draw_count, 18)
 

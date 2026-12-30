@@ -19,6 +19,7 @@ import numpy as np
 
 from scipy.constants import Boltzmann
 from scipy.linalg import solve_triangular
+from scipy.linalg.lapack import dpotrf, dtrtri
 
 from pyBrown.bead import compute_pointer_pbc_matrix, compute_pointer_immobile_pbc_matrix, check_overlaps, build_connection_matrix
 from pyBrown.diffusion import RPY_M_matrix, RPY_Smith_M_matrix, JO_R_lubrication_correction_matrix
@@ -184,12 +185,9 @@ class Box():
 			if build_Dff:
 				self._compute_Dff_matrix()
 
-			if self.hydrodynamics == "rpy_lub" or self.hydrodynamics == "rpy_smith_lub":
-
-				if build_Dnf:
-					self._compute_Dtot_matrix()
-
-			if cholesky:
+			if build_Dnf and self.hydrodynamics in ("rpy_lub", "rpy_smith_lub"):
+				self._compute_Dtot_matrix(cholesky=cholesky)
+			elif cholesky:
 				self._decompose_D_matrix()
 
 		self._compute_forces()
@@ -581,13 +579,45 @@ class Box():
 		if self.inp["debug"]: print('total resistance matrix: {}\n'.format(R.tolist()))
 		return R
 
+	def _cholesky_from_resistance(self):
+		"""Return the lower Cholesky factor of kBT R^-1 in the original bead order."""
+
+		# J reverses both axes. If J R J = U.T @ U, then
+		# B = sqrt(kBT) J U^-1 J is lower triangular with positive diagonal.
+		# This preserves the mapping of each random vector to a displacement.
+		upper, info = dpotrf(self.R[::-1, ::-1], lower=False, clean=True)
+		if info > 0:
+			# Let the original inverse + Cholesky handle borderline matrices.
+			return None
+		if info < 0:
+			raise ValueError("Invalid argument to dpotrf: {}".format(-info))
+		# Only the private factor may be overwritten. R is needed after the step.
+		inverse, info = dtrtri(upper, lower=False, overwrite_c=True)
+		if info != 0:
+			raise np.linalg.LinAlgError("Triangular inversion failed (info={})".format(info))
+		return math.sqrt(self.kBT) * inverse[::-1, ::-1]
+
 	# @timing
-	def _compute_Dtot_matrix(self):
+	def _compute_Dtot_matrix(self, cholesky=False):
 
 		self.R = self._total_resistance_matrix()
-		self.D = self.kBT * np.linalg.inv(self.R)
+		# Keep B frozen between scheduled updates. For Ermak finite differences,
+		# use the same inverse at the reference and all displaced geometries.
+		factor = None
+		if cholesky and self.kBT > 0 and not (self.propagation_scheme == "ermak" and self.inp["divergence_term"]):
+			factor = self._cholesky_from_resistance()
+
+		if factor is None:
+			self.D = self.kBT * np.linalg.inv(self.R)
+		else:
+			self.B = factor
+			self.D = factor @ factor.T
 
 		if self.inp["debug"]: print('total diffusion matrix: {}\n'.format(self.D.tolist()))
+		if factor is not None:
+			if self.inp["debug"]: print('decomposed diffusion matrix: {}\n'.format(self.B.tolist()))
+		elif cholesky:
+			self._decompose_D_matrix()
 
 	#-------------------------------------------------------------------------------
 
