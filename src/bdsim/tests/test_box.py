@@ -17,6 +17,7 @@
 import numpy as np
 import copy as cp
 import math
+import json
 import numpy as np
 import os
 import pickle
@@ -31,6 +32,7 @@ from scipy.linalg.lapack import dpotrf
 
 from pyBrown.bead import Bead, compute_pointer_pbc_matrix
 from pyBrown.box import Box
+from pyBrown.input import InputData
 from pyBrown.diffusion import RPY_M_matrix, RPY_Smith_M_matrix, JO_R_lubrication_correction_matrix
 
 #-------------------------------------------------------------------------------
@@ -46,11 +48,48 @@ class TestBox(unittest.TestCase):
 					  	   "lennard_jones_12": False, "energy_unit": "joule",
 					  	   "custom_interactions": False, "debug": False, "verbose": False,
 					  	   "overlap_treshold": 0.0, "max_move_attempts": 1000000,
-					  	   "cichocki_correction": True, "divergence_term": False}
+						   "cichocki_correction": True}
 
 		self.test_filename = 'test_box.txt'
 
 	#---------------------------------------------------------------------------
+
+	def test_legacy_divergence_option_in_json_and_box(self):
+
+		for value in (False, True):
+			with self.subTest(value=value):
+				inp = dict(self.mock_input, seed=3, divergence_term=value)
+				with open(self.test_filename, "w") as cfg:
+					json.dump(inp, cfg)
+				beads = [Bead(np.zeros(3), 1.)]
+				keys = list(self.mock_input) + ["seed"]
+				if value:
+					with self.assertRaisesRegex(ValueError, "divergence_term"):
+						InputData(self.test_filename, all_keywords=keys)
+					with self.assertRaisesRegex(ValueError, "divergence_term"):
+						Box(beads, inp)
+				else:
+					self.assertNotIn("divergence_term", InputData(self.test_filename, all_keywords=keys).input_data)
+					self.assertNotIn("divergence_term", Box(beads, inp).inp)
+				self.assertIs(inp["divergence_term"], value)
+
+	def test_legacy_lubricated_restart(self):
+
+		for hydro in ("rpy_lub", "rpy_smith_lub"):
+			with self.subTest(hydro=hydro):
+				b, _ = self._box_with_saved_matrices(hydro)
+				b.propagate(1e-4)
+				b.inp["divergence_term"] = False
+				restarted = pickle.loads(pickle.dumps(b))
+				self.assertNotIn("divergence_term", restarted.inp)
+				for i in range(6):
+					for box in (b, restarted):
+						box.propagate(1e-4, i%3==0, i%2==0, i%4==0)
+					np.testing.assert_array_equal(b.N, restarted.N)
+					np.testing.assert_array_equal([x.r for x in b.beads], [x.r for x in restarted.beads])
+				b.inp["divergence_term"] = True
+				with self.assertRaisesRegex(ValueError, "divergence_term"):
+					pickle.loads(pickle.dumps(b))
 
 	def test_seed_sync(self):
 
@@ -663,22 +702,6 @@ class TestBox(unittest.TestCase):
 					self.assertIs(b.R, R)
 					np.testing.assert_allclose(b.B, np.linalg.cholesky(D), rtol=1e-12, atol=1e-14)
 
-	def test_ermak_divergence_uses_matching_inverses(self):
-
-		for hydro in ("rpy_lub", "rpy_smith_lub"):
-			with self.subTest(hydro=hydro):
-				b, saved = self._box_with_saved_matrices(hydro)
-				b.propagation_scheme = "ermak"
-				b.inp["divergence_term"] = True
-				ref = cp.deepcopy(b)
-				# Ermak translates the beads before evaluating the divergence.
-				ref._deterministic_step(1e-4)
-				ref._compute_divergence_of_D_matrix(False, True)
-				with patch.object(b, "_cholesky_from_resistance", side_effect=AssertionError("mixed inversions")):
-					b.propagate(1e-4, build_Dff=False)
-				np.testing.assert_array_equal(b.divergence_term, ref.divergence_term)
-				np.testing.assert_array_equal(b.B, saved["B"][1])
-
 	def test_resistance_cholesky_fallback(self):
 
 		b, saved = self._box_with_saved_matrices("rpy_lub")
@@ -729,16 +752,6 @@ class TestBox(unittest.TestCase):
 					self._assert_matrices_restored(b, saved)
 					self.assertEqual(b.draw_count, 18)
 
-	def test_divergence_restores_matrix_references(self):
-
-		for hydro in ("rpy_lub", "rpy_smith_lub"):
-			for build_Dff, build_Dnf in ((True, True), (False, True), (True, False), (False, False)):
-				with self.subTest(hydro=hydro, build_Dff=build_Dff, build_Dnf=build_Dnf):
-					b, saved = self._box_with_saved_matrices(hydro)
-					b._compute_divergence_of_D_matrix(build_Dff, build_Dnf)
-					self._assert_matrices_restored(b, saved)
-					self.assertTrue(np.all(np.isfinite(b.divergence_term)))
-
 	def test_midpoint_reuses_products(self):
 
 		for hydro in ("nohi", "rpy", "rpy_smith", "rpy_lub", "rpy_smith_lub"):
@@ -761,7 +774,7 @@ class TestBox(unittest.TestCase):
 				b, saved = self._box_with_saved_matrices(hydro)
 				with patch.object(b, "_check_overlaps", side_effect=[True, False]), \
 				     patch.object(b, "_stochastic_product", wraps=b._stochastic_product) as stochastic:
-					b._ermak_step(1e-4, True, True)
+					b._ermak_step(1e-4)
 					self.assertEqual(stochastic.call_count, 2)
 				self.assertEqual(b.draw_count, 12)
 				self._assert_matrices_restored(b, saved)
@@ -804,17 +817,6 @@ class TestBox(unittest.TestCase):
 						b.propagate(1e-4, build_Dff=False, build_Dnf=False)
 						self.assertEqual(rij.call_count, int(consumer is not None))
 						self.assertEqual(rik.call_count, int(consumer is not None))
-
-	def test_divergence_skips_unused_geometry(self):
-
-		for hydro in ("rpy_lub", "rpy_smith_lub"):
-			for ff, nf in ((True, True), (False, True), (True, False), (False, False)):
-				with self.subTest(hydro=hydro, ff=ff, nf=nf):
-					b, saved = self._box_with_saved_matrices(hydro)
-					with patch.object(b, "_compute_rij_matrix", wraps=b._compute_rij_matrix) as rij:
-						b._compute_divergence_of_D_matrix(ff, nf)
-						self.assertEqual(rij.call_count, 3 * len(b.mobile_beads) if ff or nf else 0)
-					self._assert_matrices_restored(b, saved)
 
 	def tearDown(self):
 

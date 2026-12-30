@@ -72,6 +72,13 @@ path, pair contributions are evaluated independently and summed in the
 original order. The Smith Ewald kernel distributes triangular rows cyclically.
 Benchmark the thread count on your system: more threads need not be faster.
 
+## Stochastic drift
+
+For lubricated dynamics with stochastic drift, choose `"propagation_scheme": "midpoint"`.
+The explicit finite-difference diagnostic has been removed. Older inputs and
+restarts with `"divergence_term": false` still work. An enabled diagnostic
+raises an error before simulation output is modified.
+
 ## Example input
 
 ```json

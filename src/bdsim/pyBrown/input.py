@@ -21,6 +21,18 @@ from pyBrown.bead import Bead
 
 #-------------------------------------------------------------------------------
 
+def normalize_simulation_options(data):
+    """Accept legacy inputs with the retired diagnostic switched off."""
+    if "divergence_term" not in data:
+        return data
+    if data["divergence_term"]:
+        raise ValueError("The explicit divergence_term diagnostic was removed. "
+                         "For stochastic drift, use propagation_scheme='midpoint'.")
+    data = data.copy()
+    del data["divergence_term"]
+    return data
+
+
 class InputData:
     """This is a class parsing and storing input json file.
 
@@ -63,7 +75,7 @@ class InputData:
     def _read_input_file(self, input_filename):
 
         with open(input_filename, "r") as read_file:
-            self.input_data = json.load(read_file)
+            self.input_data = normalize_simulation_options(json.load(read_file))
 
     #---------------------------------------------------------------------------
 

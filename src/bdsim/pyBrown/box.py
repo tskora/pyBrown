@@ -23,6 +23,7 @@ from scipy.linalg.lapack import dpotrf, dtrtri
 
 from pyBrown.bead import compute_pointer_pbc_matrix, compute_pointer_immobile_pbc_matrix, check_overlaps, build_connection_matrix
 from pyBrown.diffusion import RPY_M_matrix, RPY_Smith_M_matrix, JO_R_lubrication_correction_matrix
+from pyBrown.input import normalize_simulation_options
 from pyBrown.interactions import set_interactions, kcal_per_mole_to_joule, eV_to_joule
 from pyBrown.output import timing
 from pyBrown.plane import Plane
@@ -44,7 +45,7 @@ class Box():
 	def __init__(self, beads, input_data):
 
 		self.beads = beads
-		self.inp = input_data
+		self.inp = normalize_simulation_options(input_data)
 		self.box_length = self.inp["box_length"]
 
 		self._initialize_pseudorandom_number_generation()
@@ -109,6 +110,14 @@ class Box():
 			for index in range(len(walls["normal"])):
 				self.planes.append( Plane(plane_point = walls["plane_point"][index], normal_vector = walls["normal"][index]) )
 			print(self.planes)
+
+	#-------------------------------------------------------------------------------
+
+	def __setstate__(self, state):
+
+		# Pickle bypasses __init__. Check old restarts before any output is truncated.
+		self.__dict__.update(state)
+		self.inp = normalize_simulation_options(self.inp)
 
 	#-------------------------------------------------------------------------------
 
@@ -192,7 +201,7 @@ class Box():
 
 		self._compute_forces()
 
-		if self.propagation_scheme == "ermak": self._ermak_step(dt, build_Dff, build_Dnf)
+		if self.propagation_scheme == "ermak": self._ermak_step(dt)
 
 		if self.propagation_scheme == "midpoint": self._midpoint_step(dt, build_Dff, build_Dnf, cholesky)
 
@@ -202,7 +211,7 @@ class Box():
 
 	#-------------------------------------------------------------------------------
 
-	def _ermak_step(self, dt, build_Dff, build_Dnf):
+	def _ermak_step(self, dt):
 
 		self._deterministic_step(dt)
 
@@ -210,12 +219,6 @@ class Box():
 			# print(self.crossed_wall)
 			deterministic_lead_to_crossing = self.crossed_wall
 			self.crossed_wall = False
-
-		if self.inp["divergence_term"]:
-
-			if self.hydrodynamics == "rpy_lub" or self.hydrodynamics == "rpy_smith_lub":
-				self._compute_divergence_of_D_matrix(build_Dff, build_Dnf)
-				self._translate_beads(self.divergence_term*dt)
 
 		count_move_attempts = 0
 
@@ -601,11 +604,8 @@ class Box():
 	def _compute_Dtot_matrix(self, cholesky=False):
 
 		self.R = self._total_resistance_matrix()
-		# Keep B frozen between scheduled updates. For Ermak finite differences,
-		# use the same inverse at the reference and all displaced geometries.
-		factor = None
-		if cholesky and self.kBT > 0 and not (self.propagation_scheme == "ermak" and self.inp["divergence_term"]):
-			factor = self._cholesky_from_resistance()
+		# Only build a new noise factor on scheduled Cholesky steps.
+		factor = self._cholesky_from_resistance() if cholesky and self.kBT > 0 else None
 
 		if factor is None:
 			self.D = self.kBT * np.linalg.inv(self.R)
@@ -633,63 +633,6 @@ class Box():
 			self.B = np.linalg.cholesky(self.D)
 
 			if self.inp["debug"]: print('decomposed diffusion matrix: {}\n'.format(self.B.tolist()))
-
-	#-------------------------------------------------------------------------------
-
-	def _compute_divergence_of_D_matrix(self, build_Dff, build_Dnf):
-
-		eps = 0.0000001
-
-		# Matrix builders allocate new arrays; retain the old arrays by reference.
-		# Do not update these matrices in place while a predictor is active.
-		D0 = self.D
-
-		if self.hydrodynamics == "rpy_lub" or self.hydrodynamics == "rpy_smith_lub":
-
-			Mff0 = self.Mff
-
-			Rff0 = self.Rff
-
-			R0 = self.R
-
-		self.divergence_term = -np.sum( self.D, axis = 1 )
-
-		for i, bead in enumerate( self.mobile_beads ):
-
-			for j, vector in enumerate( [ [eps, 0.0, 0.0], [0.0, eps, 0.0], [0.0, 0.0, eps] ] ):
-
-				vector = np.array(vector)
-
-				bead.translate(vector)
-
-				if self._hydrodynamic_geometry_needed(build_Dff, build_Dnf):
-					self._compute_rij_matrix()
-
-				if self.hydrodynamics != "nohi":
-
-					if build_Dff:
-						self._compute_Dff_matrix()
-
-					if self.hydrodynamics == "rpy_lub" or self.hydrodynamics == "rpy_smith_lub":
-
-						if build_Dnf:
-							self._compute_Dtot_matrix()
-
-				self.divergence_term += self.D[:][3*i + j]
-
-				bead.translate(-vector)
-
-		self.D = D0
-
-		if self.hydrodynamics == "rpy_lub" or self.hydrodynamics == "rpy_smith_lub":
-
-			self.Mff = Mff0
-
-			self.Rff = Rff0
-
-			self.R = R0
-
-		self.divergence_term /= eps
 
 	#-------------------------------------------------------------------------------
 
