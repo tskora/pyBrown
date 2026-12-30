@@ -18,12 +18,29 @@ import ctypes
 import math
 import numpy as np
 
-from array import array
 from ctypes.util import find_library
 
 lib_name = "pyBrown"
 lib_path = find_library(lib_name)
 lib = ctypes.cdll.LoadLibrary( lib_path )
+
+# NumPy owns the buffers; ctypes validates their dtype, layout and alignment.
+# The C routines consume them synchronously and never retain the pointers.
+_double_input = np.ctypeslib.ndpointer(dtype=np.float64, flags=('C_CONTIGUOUS', 'ALIGNED'))
+_double_output = np.ctypeslib.ndpointer(dtype=np.float64, flags=('C_CONTIGUOUS', 'ALIGNED', 'WRITEABLE'))
+_int_input = np.ctypeslib.ndpointer(dtype=np.intc, flags=('C_CONTIGUOUS', 'ALIGNED'))
+
+lib.pointer_pbc_matrix.argtypes = [_double_input, ctypes.c_int, ctypes.c_double, _double_output]
+lib.pointer_pbc_matrix.restype = None
+lib.pointer_immobile_pbc_matrix.argtypes = [_double_input, _double_input, ctypes.c_int, ctypes.c_int, ctypes.c_double, _double_output]
+lib.pointer_immobile_pbc_matrix.restype = None
+lib.check_overlaps.argtypes = [_double_input, _double_input, ctypes.c_int, ctypes.c_double, ctypes.c_double, _int_input]
+lib.check_overlaps.restype = ctypes.c_int
+
+
+def _positions(beads):
+
+	return np.asarray([b.r for b in beads], dtype=np.float64).reshape(len(beads), 3)
 
 #-------------------------------------------------------------------------------
 
@@ -281,57 +298,23 @@ def angle_pbc(r12, r23):
 
 def compute_pointer_pbc_matrix(beads, box_length):
 
-	c_double = ctypes.c_double
-
 	N = len(beads)
-	N_c = ctypes.c_int(N)
-
-	r_list = [ ri  for b in beads for ri in b.r]
-	v0 = array('d', r_list)
-	r = (c_double * len(v0)).from_buffer(v0)
-
-	p_list = [0.0]*N*N*3
-	v1 = array('d', p_list)
-	p = (c_double * len(v1)).from_buffer(v1)
-
-	box_length_c = ctypes.c_double(box_length)
-
-	lib.pointer_pbc_matrix(r, N_c, box_length_c, p)
-
-	rij = np.reshape(p, (N, N, 3))
-
+	r = _positions(beads)
+	# The C routine does not write the diagonal.
+	rij = np.zeros((N, N, 3), dtype=np.float64)
+	lib.pointer_pbc_matrix(r, N, box_length, rij)
 	return rij
 
 #-------------------------------------------------------------------------------
 
 def compute_pointer_immobile_pbc_matrix(mobile_beads, immobile_beads, box_length):
 
-	c_double = ctypes.c_double
-
 	N_mob = len(mobile_beads)
-	N_mob_c = ctypes.c_int(N_mob)
-
 	N_immob = len(immobile_beads)
-	N_immob_c = ctypes.c_int(N_immob)
-
-	r_mob_list = [ ri  for b in mobile_beads for ri in b.r]
-	v0 = array('d', r_mob_list)
-	r_mob = (c_double * len(v0)).from_buffer(v0)
-
-	r_immob_list = [ ri  for b in immobile_beads for ri in b.r]
-	v1 = array('d', r_immob_list)
-	r_immob = (c_double * len(v1)).from_buffer(v1)
-
-	p_list = [0.0]*N_mob*N_immob*3
-	v2 = array('d', p_list)
-	p = (c_double * len(v2)).from_buffer(v2)
-
-	box_length_c = ctypes.c_double(box_length)
-
-	lib.pointer_immobile_pbc_matrix(r_mob, r_immob, N_mob_c, N_immob_c, box_length_c, p)
-
-	rik = np.reshape(p, (N_mob, N_immob, 3))
-
+	r_mob = _positions(mobile_beads)
+	r_immob = _positions(immobile_beads)
+	rik = np.empty((N_mob, N_immob, 3), dtype=np.float64)
+	lib.pointer_immobile_pbc_matrix(r_mob, r_immob, N_mob, N_immob, box_length, rik)
 	return rik
 
 #-------------------------------------------------------------------------------
@@ -416,31 +399,17 @@ def build_connection_matrix(beads):
 
 def check_overlaps(beads, box_length, overlap_treshold, connection_matrix):
 
-	c_double = ctypes.c_double
-	c_int = ctypes.c_int
-
-	lib.check_overlaps.argtypes = [ctypes.POINTER(c_double),ctypes.POINTER(c_double),c_int,c_double,c_double,np.ctypeslib.ndpointer(dtype=np.int32, ndim=1, flags='C_CONTIGUOUS')]
-
 	N = len(beads)
-	N_c = ctypes.c_int(N)
-
-	r_list = [ ri  for b in beads for ri in b.r]
-	v0 = array('d', r_list)
-	r = (c_double * len(v0)).from_buffer(v0)
-
-	a_list = [ b.a  for b in beads]
-	v1 = array('d', a_list)
-	a = (c_double * len(v1)).from_buffer(v1)
-
-	box_length_c = ctypes.c_double(box_length)
-
-	overlap_treshold_c = ctypes.c_double(overlap_treshold)
-
-	connection_matrix_c = connection_matrix.ravel()
-	
-	overlaps = lib.check_overlaps(r, a, N_c, box_length_c, overlap_treshold_c, connection_matrix_c)
-
-	return overlaps == 1
+	r = _positions(beads)
+	a = np.fromiter((b.a for b in beads), dtype=np.float64, count=N)
+	connections = np.asarray(connection_matrix)
+	if connections.size != N*N:
+		raise ValueError("connection_matrix must contain N*N entries")
+	if connections.dtype != np.dtype(np.intc):
+		raise TypeError("connection_matrix must have the dtype of C int (np.intc)")
+	# Usually the existing matrix already satisfies these requirements (no copy).
+	connections = np.require(connections, requirements=['C', 'A'])
+	return lib.check_overlaps(r, a, N, box_length, overlap_treshold, connections) == 1
 
 #-------------------------------------------------------------------------------
 

@@ -16,106 +16,70 @@
 
 import ctypes
 import numpy as np
-import os.path	
 
-from array import array
 from ctypes.util import find_library
 
 lib_name = "pyBrown"
 lib_path = find_library(lib_name)
 lib = ctypes.cdll.LoadLibrary( lib_path )
 
+# NumPy owns the buffers; ctypes validates their dtype, layout and alignment.
+# The C routines consume them synchronously and never retain the pointers.
+_double_input = np.ctypeslib.ndpointer(dtype=np.float64, flags=('C_CONTIGUOUS', 'ALIGNED'))
+_double_output = np.ctypeslib.ndpointer(dtype=np.float64, flags=('C_CONTIGUOUS', 'ALIGNED', 'WRITEABLE'))
+
+lib.RPY_M_matrix.argtypes = [_double_input, _double_input, ctypes.c_int, _double_output]
+lib.RPY_M_matrix.restype = None
+lib.RPY_Smith_M_matrix.argtypes = [_double_input, _double_input, ctypes.c_double, ctypes.c_double, ctypes.c_int, ctypes.c_int, ctypes.c_int, _double_output]
+lib.RPY_Smith_M_matrix.restype = None
+lib.JO_2B_R_matrix.argtypes = [ctypes.c_double]*5 + [_double_output]
+lib.JO_2B_R_matrix.restype = None
+lib.JO_R_lubrication_correction_matrix.argtypes = [_double_input, _double_input, ctypes.c_int, ctypes.c_double, ctypes.c_int, _double_output]
+lib.JO_R_lubrication_correction_matrix.restype = None
+
+
+def _pair_inputs(beads, pointers):
+
+	N = len(beads)
+	a = np.fromiter((b.a for b in beads), dtype=np.float64, count=N)
+	pointers = np.asarray(pointers)
+	if pointers.shape != (N, N, 3):
+		raise ValueError("pointers must have shape (N, N, 3)")
+	# Preserve the original sign and pair order expected by the C kernels.
+	p = np.require(-pointers[np.triu_indices(n=N, k=1)], dtype=np.float64, requirements=['C', 'A'])
+	return a, p
+
 #-------------------------------------------------------------------------------
 
 def RPY_M_matrix(beads, pointers):
 
-	c_double = ctypes.c_double
-
-	N = len(beads);
-
-	a_list = [b.a for b in beads]
-	v0 = array('d', a_list)
-	a = (c_double * len(v0)).from_buffer(v0)
-
-	p_list = np.ravel( -pointers[np.triu_indices(n=N, k=1)] ).tolist()
-	v1 = array('d', p_list)
-	p = (c_double * len(v1)).from_buffer(v1)
-
-	N_c = ctypes.c_int(N)
-
-	len_my_list = 9*N*N
-
-	my_list = [0.0]*len_my_list
-	v2 = array('d', my_list)
-	my_arr = (c_double * len(v2)).from_buffer(v2)
-
-	lib.RPY_M_matrix(a, p, N_c, my_arr)
-
-	M = np.reshape(my_arr, (3*N, 3*N))
-
+	N = len(beads)
+	a, p = _pair_inputs(beads, pointers)
+	# The C kernel leaves some entries (e.g. off-diagonal self terms) untouched.
+	M = np.zeros((3*N, 3*N), dtype=np.float64)
+	lib.RPY_M_matrix(a, p, N, M)
 	return M
 
 #-------------------------------------------------------------------------------
 
 def RPY_Smith_M_matrix(beads, pointers, box_length, alpha, m, n):
 
-	c_double = ctypes.c_double
-
-	N = len(beads);
-
-	a_list = [b.a for b in beads]
-	v0 = array('d', a_list)
-	a = (c_double * len(v0)).from_buffer(v0)
-
-	p_list = np.ravel( -pointers[np.triu_indices(n=N, k=1)] ).tolist()
-	v1 = array('d', p_list)
-	p = (c_double * len(v1)).from_buffer(v1)
-
-	box_length_c = ctypes.c_double(box_length)
-
-	alpha_c = ctypes.c_double(alpha)
-
-	m_c = ctypes.c_int(m)
-
-	n_c = ctypes.c_int(n)
-
-	N_c = ctypes.c_int(N)
-
-	len_my_list = 9*N*N
-
-	my_list = [0.0]*len_my_list
-	v2 = array('d', my_list)
-	my_arr = (c_double * len(v2)).from_buffer(v2)
-
-	lib.RPY_Smith_M_matrix(a, p, box_length_c, alpha_c, m_c, n_c, N_c, my_arr)
-
-	M = np.reshape(my_arr, (3*N, 3*N))
-
+	N = len(beads)
+	a, p = _pair_inputs(beads, pointers)
+	M = np.zeros((3*N, 3*N), dtype=np.float64)
+	lib.RPY_Smith_M_matrix(a, p, box_length, alpha, m, n, N, M)
 	return M
 
 #-------------------------------------------------------------------------------
 
 def JO_2B_R_matrix(beadi, beadj):
 
-	c_double = ctypes.c_double
-
-	ai = ctypes.c_double(beadi.a)
-
-	aj = ctypes.c_double(beadj.a)
-
-	rx = ctypes.c_double(beadj.r[0] - beadi.r[0])
-
-	ry = ctypes.c_double(beadj.r[1] - beadi.r[1])
-
-	rz = ctypes.c_double(beadj.r[2] - beadi.r[2])
-
-	my_list = [0.0]*36
-	v2 = array('d', my_list)
-	my_arr = (c_double * len(v2)).from_buffer(v2)
-
-	lib.JO_2B_R_matrix(ai, aj, rx, ry, rz, my_arr)
-
-	my_arr = list(my_arr)
+	rx = beadj.r[0] - beadi.r[0]
+	ry = beadj.r[1] - beadi.r[1]
+	rz = beadj.r[2] - beadi.r[2]
+	# JO writes exactly 18 independent entries, expanded into the 6x6 matrix below.
+	my_arr = np.empty(18, dtype=np.float64)
+	lib.JO_2B_R_matrix(beadi.a, beadj.a, rx, ry, rz, my_arr)
 
 	R = np.zeros((6,6))
 
@@ -144,34 +108,11 @@ def JO_2B_R_matrix(beadi, beadj):
 
 def JO_R_lubrication_correction_matrix(beads, pointers, lubrication_cutoff, cichocki_correction):
 
-	c_double = ctypes.c_double
-
 	N = len(beads)
-
-	a_list = [b.a for b in beads]
-	v0 = array('d', a_list)
-	a = (c_double * len(v0)).from_buffer(v0)
-
-	p_list = np.ravel( -pointers[np.triu_indices(n=N, k=1)] ).tolist()
-	v1 = array('d', p_list)
-	p = (c_double * len(v1)).from_buffer(v1)
-
-	N_c = ctypes.c_int(N)
-	lubrication_cutoff_c = ctypes.c_double(lubrication_cutoff)
-
-	len_my_list = 9*N*N
-
-	my_list = [0.0]*len_my_list
-	v2 = array('d', my_list)
-	my_arr = (c_double * len(v2)).from_buffer(v2)
-
-	if cichocki_correction: cichocki = ctypes.c_int(1)
-	else: cichocki = ctypes.c_int(0)
-
-	lib.JO_R_lubrication_correction_matrix(a, p, N_c, lubrication_cutoff_c, cichocki, my_arr)
-
-	M = np.reshape(my_arr, (3*N, 3*N))
-
+	a, p = _pair_inputs(beads, pointers)
+	# The C kernel accumulates with +=, so zero initialization is essential.
+	M = np.zeros((3*N, 3*N), dtype=np.float64)
+	lib.JO_R_lubrication_correction_matrix(a, p, N, lubrication_cutoff, int(bool(cichocki_correction)), M)
 	return M
 
 #-------------------------------------------------------------------------------
