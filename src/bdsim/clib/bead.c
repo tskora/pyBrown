@@ -31,13 +31,11 @@ void pointer_pbc_matrix(double* positions, int number_of_beads, double box_lengt
 
 	double* shifted_pointers;
 
-	double* temp;
-
 	for (j = 0; j < number_of_beads; j++)
 	{
 		for (i = j + 1; i < number_of_beads; i++)
 		{
-			temp = calloc(3, sizeof(double));
+			double temp[3];
 
 			*temp = *(positions+3*i) - *(positions+3*j);
 
@@ -88,7 +86,6 @@ void pointer_pbc_matrix(double* positions, int number_of_beads, double box_lengt
 
 			*(shifted_pointers+2) = -*(temp+2);
 
-			free(temp);
 
 		}
 	}
@@ -103,13 +100,11 @@ void pointer_immobile_pbc_matrix(double* positions_mobile, double* positions_imm
 
 	double* shifted_pointers;
 
-	double* temp;
-
 	for (j = 0; j < number_of_immobile; j++)
 	{
 		for (i = 0; i < number_of_mobile; i++)
 		{
-			temp = calloc(3, sizeof(double));
+			double temp[3];
 
 			*temp = *(positions_immobile+3*j) - *(positions_mobile+3*i);
 
@@ -152,7 +147,6 @@ void pointer_immobile_pbc_matrix(double* positions_mobile, double* positions_imm
 
 			*(shifted_pointers+2) = *(temp+2);
 
-			free(temp);
 		}
 	}
 }

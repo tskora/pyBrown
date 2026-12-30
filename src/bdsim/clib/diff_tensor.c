@@ -64,7 +64,7 @@ static double JO_Xg_polynomial(double l, int degree);
 
 static double JO_Yg_polynomial(double l, int degree);
 
-static void inverse(double* matrix, int matrix_dimension);
+static void inverse_6x6(double* matrix);
 
 static inline int results_position(int i, int j, int N);
 
@@ -74,8 +74,6 @@ void RPY_M_matrix(double* as, double* pointers, int number_of_beads, double* M_m
 {
 	register int i = 0;
 	register int j = 0;
-
-	double* Mij_values;
 
 	double* results = calloc(3*(number_of_beads*number_of_beads+number_of_beads), sizeof(double));
 
@@ -101,7 +99,8 @@ void RPY_M_matrix(double* as, double* pointers, int number_of_beads, double* M_m
 
 		for (i = j + 1; i < number_of_beads; i++)
 		{
-			Mij_values = calloc(6, sizeof(double));
+			/* RPY may leave off-diagonal entries untouched for contained spheres. */
+			double Mij_values[6] = {0.0};
 
 			shift_results = 6*results_position(i,j,number_of_beads);
 			shift_pointers = 3*results_position(i-1,j,number_of_beads-1);
@@ -119,7 +118,6 @@ void RPY_M_matrix(double* as, double* pointers, int number_of_beads, double* M_m
 			*(results + shift_results + 4) = *(Mij_values + 4);
 			*(results + shift_results + 5) = *(Mij_values + 5);
 
-			free(Mij_values);
 		}
 	}
 
@@ -178,14 +176,13 @@ void RPY_Smith_M_matrix(double* as, double* pointers, double box_length, double 
 
 	double rx, ry, rz;
 
-	double* vector;
-
 	double* results = calloc(3*(number_of_beads*number_of_beads+number_of_beads), sizeof(double));
 
-	#pragma omp parallel for private(i, vector, shift_results, shift_pointers, rx, ry, rz)
+	#pragma omp parallel for private(i, shift_results, shift_pointers, rx, ry, rz)
 	for (j = 0; j < number_of_beads; j++)
 	{
-		vector = calloc(6, sizeof(double));
+		/* Iteration-local storage: private to this OpenMP worker. */
+		double vector[6] = {0.0};
 
 		RPY_Smith_Mii_block(*(as+j), box_length, alpha, m_max, n_max, vector);
 
@@ -214,7 +211,6 @@ void RPY_Smith_M_matrix(double* as, double* pointers, double box_length, double 
 			*(results + shift_results + 5) = *(vector + 5);
 		}
 
-		free(vector);
 	}
 
 	for (j = 0; j < number_of_beads; j++)
@@ -353,14 +349,6 @@ void JO_R_lubrication_correction_matrix(double* as, double* pointers, int number
 
 	double dist2, dist;
 
-	double* nf2b;
-
-	double* ff2b;
-
-	double* temp_nf2b;
-
-	double* temp_ff2b;
-
 	double rx, ry, rz;
 
 	int I, I1, I2, J, J1, J2, r;
@@ -368,8 +356,6 @@ void JO_R_lubrication_correction_matrix(double* as, double* pointers, int number
 	int N = 3*number_of_beads;
 
 	int shift_pointers;
-
-	double* results;
 
 	for (j = 0; j < number_of_beads; j++)
 	{
@@ -387,22 +373,20 @@ void JO_R_lubrication_correction_matrix(double* as, double* pointers, int number
 
 			if ( (dist - *(as+j) - *(as+i)) / ( *(as+j) + *(as+i) ) <= cutoff_distance)
 			{
-				nf2b = calloc(18, sizeof(double));
+				double nf2b[18] = {0.0};
 
-				ff2b = calloc(18, sizeof(double));
+				double ff2b[18] = {0.0};
 
 				if (cichocki_correction)
 				{
-					temp_nf2b = calloc(18, sizeof(double));
-					temp_ff2b = calloc(18, sizeof(double));
+					double temp_nf2b[18] = {0.0};
+					double temp_ff2b[18] = {0.0};
 
 					JO_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, temp_nf2b);
 					Cichocki_2B_R_correction(temp_nf2b, nf2b);
 					RPY_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, temp_ff2b);
 					Cichocki_2B_R_correction(temp_ff2b, ff2b);
 
-					free(temp_nf2b);
-					free(temp_ff2b);
 				}
 				else
 				{
@@ -410,7 +394,7 @@ void JO_R_lubrication_correction_matrix(double* as, double* pointers, int number
 					RPY_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, ff2b);
 				}
 
-				results = calloc(18, sizeof(double));
+				double results[18] = {0.0};
 
 				for (k = 0; k < 18; k++)
 				{
@@ -468,11 +452,6 @@ void JO_R_lubrication_correction_matrix(double* as, double* pointers, int number
 				correction_matrix[J2 + I1*N] += results[r + 5];
 
 
-				free(nf2b);
-
-				free(ff2b);
-
-				free(results);
 			}
 		}
 	}
@@ -556,8 +535,8 @@ static void RPY_Smith_Mii_block(double a, double box_length, double alpha, int m
 	double coef2 = 3 * a / ( 4 * box_length );
 	double coef3 = a * a * a / ( 2 * box_length * box_length * box_length );
 
-	double* comp1 = calloc(6, sizeof(double));
-	double* comp2 = calloc(6, sizeof(double));
+	double comp1[6] = {0.0};
+	double comp2[6] = {0.0};
 
 	RPY_Smith_Oii_block(a, box_length, alpha, m_max, n_max, comp1);
 	RPY_Smith_Qii_block(a, box_length, alpha, m_max, n_max, comp2);
@@ -570,8 +549,6 @@ static void RPY_Smith_Mii_block(double a, double box_length, double alpha, int m
 	*(matrix+4) = coef1 * ( coef2 * *(comp1+4) + coef3 * *(comp2+4) );
 	*(matrix+5) = coef1 * ( coef2 * *(comp1+5) + coef3 * *(comp2+5) );
 
-	free(comp1);
-	free(comp2);
 }
 
 // -------------------------------------------------------------------------------
@@ -597,8 +574,8 @@ static void RPY_Smith_Mij_block(double ai, double aj, double rx, double ry, doub
 		coef3 = ai * ( ai * ai + aj * aj ) / ( 4 * box_length * box_length * box_length );
 	}
 
-	double* comp1 = calloc(6, sizeof(double));
-	double* comp2 = calloc(6, sizeof(double));
+	double comp1[6] = {0.0};
+	double comp2[6] = {0.0};
 
 	RPY_Smith_Oij_block(sigmax, sigmay, sigmaz, alpha, m_max, n_max, comp1);
 	RPY_Smith_Qij_block(sigmax, sigmay, sigmaz, alpha, m_max, n_max, comp2);
@@ -617,7 +594,7 @@ static void RPY_Smith_Mij_block(double ai, double aj, double rx, double ry, doub
 
 		double aij2 = ai*ai + aj*aj;
 
-		double* Aij = calloc(6, sizeof(double));
+		double Aij[6] = {0.0};
 
 		RPY_Mij_block(ai, aj, rx, ry, rz, Aij);
 
@@ -639,12 +616,8 @@ static void RPY_Smith_Mij_block(double ai, double aj, double rx, double ry, doub
 		*(matrix+4) -= coef1 * coef3 * rx * rz;
 		*(matrix+5) -= coef1 * coef3 * ry * rz;
 
-		free(Aij);
 	}
 
-	free(comp1);
-
-	free(comp2);
 }
 
 // -------------------------------------------------------------------------------
@@ -662,7 +635,7 @@ static void RPY_Smith_Oii_block(double a, double box_length, double alpha, int m
 
 	int mbis, mtris, nbis, ntris;
 
-	double* O_values = calloc(6, sizeof(double));
+	double O_values[6] = {0.0};
 
 	double sqrt_pi = sqrt(M_PI);
 
@@ -740,7 +713,6 @@ static void RPY_Smith_Oii_block(double a, double box_length, double alpha, int m
 	*(matrix+1) -= temp;
 	*(matrix+2) -= temp;
 
-	free(O_values);
 }
 
 // -------------------------------------------------------------------------------
@@ -758,7 +730,7 @@ static void RPY_Smith_Qii_block(double a, double box_length, double alpha, int m
 
 	int mbis, mtris, nbis, ntris;
 
-	double* Q_values = calloc(6, sizeof(double));
+	double Q_values[6] = {0.0};
 
 	double sqrt_pi = sqrt(M_PI);
 
@@ -845,7 +817,6 @@ static void RPY_Smith_Qii_block(double a, double box_length, double alpha, int m
 	*(matrix+1) -= temp1;
 	*(matrix+2) -= temp1;
 
-	free(Q_values);
 }
 
 // -------------------------------------------------------------------------------
@@ -863,7 +834,7 @@ static void RPY_Smith_Oij_block(double sigmax, double sigmay, double sigmaz, dou
 
 	int mbis, mtris, nbis, ntris;
 
-	double* O_values = calloc(6, sizeof(double));
+	double O_values[6] = {0.0};
 
 	double alpha2 = alpha * alpha;
 
@@ -938,7 +909,6 @@ static void RPY_Smith_Oij_block(double sigmax, double sigmay, double sigmaz, dou
 		}
 	}
 
-	free(O_values);
 }
 
 // -------------------------------------------------------------------------------
@@ -956,7 +926,7 @@ static void RPY_Smith_Qij_block(double sigmax, double sigmay, double sigmaz, dou
 
 	int mbis, mtris, nbis, ntris;
 
-	double* Q_values = calloc(6, sizeof(double));
+	double Q_values[6] = {0.0};
 
 	double alpha2 = alpha * alpha;
 
@@ -1035,7 +1005,6 @@ static void RPY_Smith_Qij_block(double sigmax, double sigmay, double sigmaz, dou
 		}
 	}
 
-	free(Q_values);
 }
 
 // -------------------------------------------------------------------------------
@@ -1094,11 +1063,11 @@ static void RPY_2B_R_matrix(double ai, double aj, double rx, double ry, double r
 
 	double Mj = RPY_Mii_block(aj);
 
-	double* Mij = calloc(6, sizeof(double));
+	double Mij[6] = {0.0};
 
 	RPY_Mij_block(ai, aj, rx, ry, rz, Mij);
 
-	double* matrix = calloc(6*6, sizeof(double));
+	double matrix[6*6] = {0.0};
 
 	*matrix = Mi;
 	*(matrix+7) = Mi;
@@ -1127,7 +1096,7 @@ static void RPY_2B_R_matrix(double ai, double aj, double rx, double ry, double r
 	*(matrix+31) = *(Mij+5);
 	*(matrix+32) = *(Mij+2);
 
-	inverse(matrix,6);
+	inverse_6x6(matrix);
 
 	// block 00
 
@@ -1156,9 +1125,6 @@ static void RPY_2B_R_matrix(double ai, double aj, double rx, double ry, double r
 	*(R_matrix+16) = *(matrix+15);
 	*(R_matrix+17) = *(matrix+16);
 
-	free(Mij);
-
-	free(matrix);
 }
 
 // -------------------------------------------------------------------------------
@@ -1626,18 +1592,18 @@ static double JO_Yg_polynomial(double l, int degree)
 
 // -------------------------------------------------------------------------------
 
-static void inverse(double* matrix, int matrix_dimension)
+static void inverse_6x6(double* matrix)
 {
-    int *IPIV = calloc(matrix_dimension, sizeof(int));
-    int LWORK = matrix_dimension * matrix_dimension;
-    double *WORK = calloc(LWORK, sizeof(double));
+    /* Only RPY_2B_R_matrix calls this routine, for a 6x6 block. */
+    int matrix_dimension = 6;
+    int IPIV[6] = {0};
+    int LWORK = 36;
+    double WORK[36] = {0.0};
     int INFO;
 
     dgetrf_(&matrix_dimension, &matrix_dimension, matrix, &matrix_dimension, IPIV, &INFO);
     dgetri_(&matrix_dimension, matrix, &matrix_dimension, IPIV, WORK, &LWORK, &INFO);
 
-    free(IPIV);
-    free(WORK);
 }
 
 // -------------------------------------------------------------------------------

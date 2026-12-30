@@ -229,6 +229,39 @@ class TestNativeBuffers(unittest.TestCase):
 		compute_pointer_pbc_matrix(self.beads, self.L)
 		np.testing.assert_array_equal(p, saved)
 
+	def test_contained_rpy_pair_after_off_axis_pair(self):
+
+		from pyBrown.diffusion import RPY_M_matrix
+		beads = [Bead([0., 0., 0.], 2.), Bead([4., 3., 1.], 1.), Bead([.1, .2, .3], .5)]
+		p = compute_pointer_pbc_matrix(beads, self.L)
+		M = RPY_M_matrix(beads, p)
+		# The contained pair follows a general off-axis pair in the native loop.
+		# Its off-diagonal entries must not inherit values from the previous pair.
+		np.testing.assert_array_equal(M[:3, 6:9], np.eye(3) / (6 * np.pi * 2.))
+		for m, n in ((0, 0), (1, 2), (2, 1)):
+			M = RPY_Smith_M_matrix(beads, p, self.L, np.sqrt(np.pi), m, n)
+			pair = [beads[0], beads[2]]
+			ref = RPY_Smith_M_matrix(pair, compute_pointer_pbc_matrix(pair, self.L), self.L, np.sqrt(np.pi), m, n)
+			np.testing.assert_array_equal(M[:3, 6:9], ref[:3, 3:6])
+
+	def test_lubrication_pair_workspace_independence(self):
+
+		beads = [Bead([0., 0., 0.], 1.), Bead([2.5001, 0., 0.], 1.5), Bead([1., 3., .5], .75)]
+		p = compute_pointer_pbc_matrix(beads, self.L)
+		for correction in (False, True):
+			for cutoff in (.01, 2.):
+				with self.subTest(correction=correction, cutoff=cutoff):
+					R = JO_R_lubrication_correction_matrix(beads, p, cutoff, correction)
+					expected = np.zeros_like(R)
+					for j in range(len(beads)):
+						for i in range(j+1, len(beads)):
+							pair = [beads[j], beads[i]]
+							q = compute_pointer_pbc_matrix(pair, self.L)
+							block = JO_R_lubrication_correction_matrix(pair, q, cutoff, correction)
+							indices = [3*j+k for k in range(3)] + [3*i+k for k in range(3)]
+							expected[np.ix_(indices, indices)] += block
+					np.testing.assert_array_equal(R, expected)
+
 	def test_reject_invalid_buffer_sizes(self):
 
 		from pyBrown.bead import check_overlaps
