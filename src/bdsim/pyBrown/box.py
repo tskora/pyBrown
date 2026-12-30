@@ -266,13 +266,12 @@ class Box():
 
 		B0 = self.B
 
-		if self.hydrodynamics == "rpy_lub" or self.hydrodynamics == "rpy_smith_lub":
+		lubricated = self.hydrodynamics in ("rpy_lub", "rpy_smith_lub")
+		if lubricated:
 
 			Mff0 = self.Mff
 
 			Rff0 = self.Rff
-
-			R0 = self.R
 
 		# The initial diffusion matrix and force stay fixed during all trials.
 		deterministic_displacement = self._deterministic_displacement(dt)
@@ -306,26 +305,25 @@ class Box():
 			if self._hydrodynamic_geometry_needed(build_Dff, build_Dnf):
 				self._compute_rij_matrix()
 
-			if self.hydrodynamics != "nohi":
+			if self.hydrodynamics != "nohi" and build_Dff:
+				self._compute_Dff_matrix()
 
-				if build_Dff:
-					self._compute_Dff_matrix()
-
-				if self.hydrodynamics == "rpy_lub" or self.hydrodynamics == "rpy_smith_lub":
-
-					if build_Dnf:
-						self._compute_Dtot_matrix()
-
-			# The predictor's diffusion matrix is needed, but its Cholesky factor is not.
 			if self.hydrodynamics == "nohi":
 				# Constant diagonal diffusion: both midpoint corrections vanish.
 				deterministic_drift = np.zeros_like(self.F)
 				stochastic_drift = np.zeros_like(self.F)
 			else:
-				deterministic_drift = self.m_midpoint * dt / ( 2 * self.kBT ) * ( self.D - D0 ) @ self.F
-				# Solve B0.T @ z = N instead of explicitly inverting B0.T.
 				z = solve_triangular(B0.T, self.N, lower=False)
-				stochastic_drift = self.m_midpoint / 2 * math.sqrt(2 * dt) * (self.D @ z - noise_product)
+				if lubricated and build_Dnf:
+					# D* = kBT M*. Reuse the initial dt M0 F displacement.
+					Mz, MF = self._solve_midpoint_resistance(z)
+					predictor_noise = self.kBT * Mz
+					deterministic_drift = self.m_midpoint / 2 * (dt * MF - deterministic_displacement)
+				else:
+					# Plain RPY or a frozen total diffusion matrix.
+					predictor_noise = self.D @ z
+					deterministic_drift = self.m_midpoint * dt / ( 2 * self.kBT ) * ( self.D - D0 ) @ self.F
+				stochastic_drift = self.m_midpoint / 2 * math.sqrt(2 * dt) * (predictor_noise - noise_product)
 
 			if self.inp["debug"]: print('stochastic drift: {}'.format(stochastic_drift))
 
@@ -335,13 +333,11 @@ class Box():
 
 			self.B = B0
 
-			if self.hydrodynamics == "rpy_lub" or self.hydrodynamics == "rpy_smith_lub":
+			if lubricated:
 
 				self.Mff = Mff0
 
 				self.Rff = Rff0
-
-				self.R = R0
 
 			self._deterministic_step(dt, mult = 1.0 - 1.0 / self.m_midpoint, displacement = deterministic_displacement)
 
@@ -366,6 +362,20 @@ class Box():
 
 
 		if self.inp["verbose"]: print('move attempts: {}'.format(count_move_attempts))
+
+	#-------------------------------------------------------------------------------
+
+	def _solve_midpoint_resistance(self, z):
+		"""Apply M* = (R*)^-1 to z and F without forming the predictor inverse."""
+
+		R = self._total_resistance_matrix()
+		if np.any(self.F):
+			# Two right-hand sides use the same factorization of R*.
+			Mz, MF = np.linalg.solve(R, np.column_stack((z, self.F))).T
+		else:
+			Mz = np.linalg.solve(R, z)
+			MF = 0.0
+		return Mz, MF
 
 	#-------------------------------------------------------------------------------
 
@@ -565,14 +575,17 @@ class Box():
 
 	#-------------------------------------------------------------------------------
 
+	def _total_resistance_matrix(self):
+
+		R = JO_R_lubrication_correction_matrix(self.mobile_beads, self.rij, self.lubrication_cutoff, self.cichocki_correction) * self.viscosity / 10**19 + self.Rff
+		if self.inp["debug"]: print('total resistance matrix: {}\n'.format(R.tolist()))
+		return R
+
 	# @timing
 	def _compute_Dtot_matrix(self):
 
-		self.R = JO_R_lubrication_correction_matrix(self.mobile_beads, self.rij, self.lubrication_cutoff, self.cichocki_correction) * self.viscosity / 10**19 + self.Rff
-
+		self.R = self._total_resistance_matrix()
 		self.D = self.kBT * np.linalg.inv(self.R)
-
-		if self.inp["debug"]: print('total resistance matrix: {}\n'.format(self.R.tolist()))
 
 		if self.inp["debug"]: print('total diffusion matrix: {}\n'.format(self.D.tolist()))
 

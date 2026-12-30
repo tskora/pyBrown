@@ -588,6 +588,68 @@ class TestBox(unittest.TestCase):
 			self.assertIs(getattr(b, name), original, msg=name)
 			np.testing.assert_array_equal(original, values, err_msg=name)
 
+	def test_midpoint_lubrication_matches_explicit_predictor_inverse(self):
+
+		# Reference the old full D* formula, including a nonuniform force.
+		dt = .02
+		for hydro in ("rpy_lub", "rpy_smith_lub"):
+			for rebuild_ff in (False, True):
+				for forced in (False, True):
+					with self.subTest(hydro=hydro, rebuild_ff=rebuild_ff, forced=forced):
+						b, saved = self._box_with_saved_matrices(hydro)
+						b.F = np.array([3., 0., -1., 0., 2., .5]) * 1e-20 if forced else np.zeros(6)
+						ref = cp.deepcopy(b)
+						start = np.array([bead.r for bead in b.beads]).ravel()
+						m = b.m_midpoint
+						N = ref.pseudorandom_number_generator.normal(size=6)
+						deterministic = dt / b.kBT * b.D @ b.F
+						noise = b.B @ N
+						ref._translate_beads(deterministic / m)
+						ref._translate_beads(noise * math.sqrt(2*dt) / m)
+						ref._compute_rij_matrix()
+						if rebuild_ff:
+							ref._compute_Dff_matrix()
+						ref._compute_Dtot_matrix()
+						z = np.linalg.solve(b.B.T, N)
+						drift = m * dt / (2*b.kBT) * (ref.D - b.D) @ b.F
+						drift += m / 2 * math.sqrt(2*dt) * (ref.D @ z - noise)
+						expected = start + deterministic + noise * math.sqrt(2*dt) + drift
+
+						with patch.object(np.linalg, "solve", wraps=np.linalg.solve) as solve:
+							b._midpoint_step(dt, rebuild_ff, True, True)
+						self.assertEqual(solve.call_count, 1)
+						rhs = solve.call_args[0][1]
+						self.assertEqual(rhs.shape, (6, 2) if forced else (6,))
+						np.testing.assert_array_equal(b.N, N)
+						actual = np.array([bead.r for bead in b.beads]).ravel()
+						np.testing.assert_allclose(actual, expected, rtol=0., atol=2e-13)
+						self._assert_matrices_restored(b, saved)
+
+	def test_midpoint_lubrication_inverts_only_initial_resistance_on_retries(self):
+
+		for hydro in ("rpy_lub", "rpy_smith_lub"):
+			with self.subTest(hydro=hydro):
+				b, _ = self._box_with_saved_matrices(hydro)
+				# Reject a predictor, then a completed step, then accept.
+				with patch.object(b, "_check_overlaps", side_effect=[True, False, True, False, False]), \
+				     patch.object(np.linalg, "inv", wraps=np.linalg.inv) as inverse, \
+				     patch.object(np.linalg, "solve", wraps=np.linalg.solve) as solve:
+					b.propagate(1e-4, build_Dff=False, build_Dnf=True)
+				self.assertEqual(inverse.call_count, 1)
+				self.assertIs(inverse.call_args[0][0], b.R)
+				self.assertEqual(solve.call_count, 2)
+				self.assertEqual(b.draw_count, 18)
+
+	def test_midpoint_skips_resistance_solve_when_lubrication_frozen(self):
+
+		for hydro in ("rpy_lub", "rpy_smith_lub"):
+			for rebuild_ff in (False, True):
+				with self.subTest(hydro=hydro, rebuild_ff=rebuild_ff):
+					b, _ = self._box_with_saved_matrices(hydro)
+					with patch.object(np.linalg, "solve", side_effect=AssertionError("unexpected solve")), \
+					     patch.object(b, "_total_resistance_matrix", side_effect=AssertionError("unexpected rebuild")):
+						b.propagate(1e-4, build_Dff=rebuild_ff, build_Dnf=False, cholesky=False)
+
 	def test_midpoint_restores_matrix_references(self):
 
 		for hydro in ("nohi", "rpy", "rpy_smith", "rpy_lub", "rpy_smith_lub"):
