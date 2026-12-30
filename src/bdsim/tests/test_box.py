@@ -24,6 +24,7 @@ import shutil
 import sys
 sys.path.insert(0, os.path.abspath( os.path.join(os.path.dirname(__file__), '..') ))
 import unittest
+from unittest.mock import patch
 
 from scipy.constants import Boltzmann
 
@@ -511,6 +512,56 @@ class TestBox(unittest.TestCase):
 							self.assertAlmostEqual( beads[i].r[j], beads_copy[i].r[j], places = 9 )
 
 	#---------------------------------------------------------------------------
+
+	def test_midpoint_single_cholesky(self):
+
+		for hydrodynamics in ("rpy", "rpy_lub", "rpy_smith_lub"):
+			with self.subTest(hydrodynamics=hydrodynamics):
+				inp = dict(self.mock_input, seed=3, propagation_scheme="midpoint",
+				           hydrodynamics=hydrodynamics, m_midpoint=100,
+				           lubrication_cutoff=2, ewald_alpha=np.sqrt(np.pi),
+				           ewald_real=1, ewald_imag=1)
+				beads = [Bead(np.array([0., 0., 0.]), 1.), Bead(np.array([3., 1., 0.]), 1.)]
+				b = Box(beads, inp)
+				with patch.object(b, "_decompose_D_matrix", wraps=b._decompose_D_matrix) as decompose:
+					b.propagate(1e-4)
+					self.assertEqual(decompose.call_count, 1)
+				np.testing.assert_allclose(b.B @ b.B.T, b.D, rtol=1e-12, atol=1e-14)
+
+	def test_midpoint_nohi_matches_ermak(self):
+
+		inp = dict(self.mock_input, seed=7, check_overlaps=False,
+		           propagation_scheme="ermak", external_force=[1e-22, 2e-22, 0.])
+		beads = [Bead(np.array([0., 0., 0.]), 1.), Bead(np.array([3., 1., 0.]), 1.5)]
+		a = Box(cp.deepcopy(beads), inp)
+		b = Box(cp.deepcopy(beads), dict(inp, propagation_scheme="midpoint", m_midpoint=100))
+		for _ in range(10):
+			a.propagate(1e-3)
+			b.propagate(1e-3)
+		np.testing.assert_allclose([bead.r for bead in a.beads], [bead.r for bead in b.beads], rtol=1e-12, atol=1e-12)
+		self.assertEqual(a.draw_count, b.draw_count)
+
+	def test_labels_initialization_and_refresh(self):
+
+		beads = [Bead(np.array([0., 0., 0.]), 1., label="A", mobile=False),
+		         Bead(np.array([3., 0., 0.]), 1., label="A"),
+		         Bead(np.array([6., 0., 0.]), 1., label="B", mobile=False)]
+		b = Box(beads, dict(self.mock_input, seed=1))
+		for _ in range(2):
+			self.assertEqual(b.labels, ["A", "B"])
+			self.assertEqual(b.mobile_labels, ["A"])
+			b._refresh_box()
+
+	def test_midpoint_predictor_respects_attempt_limit(self):
+
+		inp = dict(self.mock_input, seed=1, propagation_scheme="midpoint",
+		           hydrodynamics="rpy", m_midpoint=100, max_move_attempts=3)
+		b = Box([Bead(np.array([0., 0., 0.]), 1.), Bead(np.array([3., 0., 0.]), 1.)], inp)
+		# Simulate a rejected predictor on every trial, without an unbounded loop.
+		with patch.object(b, "_check_overlaps", side_effect=[True, True, True, RuntimeError("too many trials")]) as check:
+			with self.assertRaisesRegex(AssertionError, "maximal number of move attempts"):
+				b.propagate(1e-4)
+			self.assertEqual(check.call_count, 3)
 
 	def tearDown(self):
 

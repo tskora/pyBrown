@@ -18,6 +18,7 @@ import math
 import numpy as np
 
 from scipy.constants import Boltzmann
+from scipy.linalg import solve_triangular
 
 from pyBrown.bead import compute_pointer_pbc_matrix, compute_pointer_immobile_pbc_matrix, check_overlaps, build_connection_matrix
 from pyBrown.diffusion import RPY_M_matrix, RPY_Smith_M_matrix, JO_R_lubrication_correction_matrix
@@ -48,7 +49,7 @@ class Box():
 		self._initialize_pseudorandom_number_generation()
 
 		self._handle_bead_mobility()
-		self.labels = self._handle_bead_labels()
+		self._handle_bead_labels()
 
 		self._set_physical_constants()
 
@@ -113,7 +114,7 @@ class Box():
 	def _refresh_box(self):
 
 		self._handle_bead_mobility()
-		self.labels = self._handle_bead_labels()
+		self._handle_bead_labels()
 
 		self.hydrodynamics = self.inp["hydrodynamics"]
 		if self.hydrodynamics == "nohi":
@@ -219,6 +220,8 @@ class Box():
 		while True:
 
 			count_move_attempts += 1
+			if count_move_attempts > self.inp["max_move_attempts"]:
+				raise AssertionError('maximal number of move attempts exceeded')
 
 			self._generate_random_vector()
 
@@ -245,7 +248,6 @@ class Box():
 
 				break
 
-			assert count_move_attempts < self.inp["max_move_attempts"], 'maximal number of move attepts exceeded'
 
 		if self.inp["verbose"]: print('move attempts: {}'.format(count_move_attempts))
 
@@ -272,6 +274,8 @@ class Box():
 		while True:
 
 			count_move_attempts += 1
+			if count_move_attempts > self.inp["max_move_attempts"]:
+				raise AssertionError('maximal number of move attempts exceeded')
 
 			self._generate_random_vector()
 
@@ -300,12 +304,16 @@ class Box():
 					if build_Dnf:
 						self._compute_Dtot_matrix()
 
-				if cholesky:
-					self._decompose_D_matrix()
-
-			deterministic_drift = self.m_midpoint * dt / ( 2 * self.kBT ) * ( self.D - D0 ) @ self.F
-
-			stochastic_drift = self.m_midpoint / 2 * math.sqrt(2 * dt) * ( self.D @ np.linalg.inv( np.transpose(B0) ) - B0 ) @ self.N
+			# The predictor's diffusion matrix is needed, but its Cholesky factor is not.
+			if self.hydrodynamics == "nohi":
+				# Constant diagonal diffusion: both midpoint corrections vanish.
+				deterministic_drift = np.zeros_like(self.F)
+				stochastic_drift = np.zeros_like(self.F)
+			else:
+				deterministic_drift = self.m_midpoint * dt / ( 2 * self.kBT ) * ( self.D - D0 ) @ self.F
+				# Solve B0.T @ z = N instead of explicitly inverting B0.T.
+				z = solve_triangular(B0.T, self.N, lower=False)
+				stochastic_drift = self.m_midpoint / 2 * math.sqrt(2 * dt) * (self.D @ z - B0 @ self.N)
 
 			if self.inp["debug"]: print('stochastic drift: {}'.format(stochastic_drift))
 
@@ -344,7 +352,6 @@ class Box():
 
 				break
 
-			assert count_move_attempts < self.inp["max_move_attempts"], 'maximal number of move attepts exceeded'
 
 		if self.inp["verbose"]: print('move attempts: {}'.format(count_move_attempts))
 
@@ -677,8 +684,8 @@ class Box():
 		for bead in self.beads:
 			if bead.label not in self.labels:
 				self.labels.append(bead.label)
-				if bead.mobile == True:
-					self.mobile_labels.append(bead.label)
+			if bead.mobile and bead.label not in self.mobile_labels:
+				self.mobile_labels.append(bead.label)
 
 	#-------------------------------------------------------------------------------
 
