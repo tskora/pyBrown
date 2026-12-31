@@ -28,7 +28,7 @@ import unittest
 from unittest.mock import patch
 
 from scipy.constants import Boltzmann
-from scipy.linalg.lapack import dpotrf
+from scipy.linalg.lapack import dpotrf, dposv
 
 from pyBrown.bead import Bead, compute_pointer_pbc_matrix
 from pyBrown.box import Box
@@ -777,7 +777,7 @@ class TestBox(unittest.TestCase):
 						drift += m / 2 * math.sqrt(2*dt) * (ref.D @ z - noise)
 						expected = start + deterministic + noise * math.sqrt(2*dt) + drift
 
-						with patch.object(np.linalg, "solve", wraps=np.linalg.solve) as solve:
+						with patch("pyBrown.box.dposv", wraps=dposv) as solve:
 							b._midpoint_step(dt, rebuild_ff, True, True)
 						self.assertEqual(solve.call_count, 1)
 						rhs = solve.call_args[0][1]
@@ -843,12 +843,42 @@ class TestBox(unittest.TestCase):
 				with patch.object(b, "_check_overlaps", side_effect=[True, False, True, False, False]), \
 				     patch.object(np.linalg, "inv", side_effect=AssertionError("unexpected full inverse")), \
 				     patch("pyBrown.box.dpotrf", wraps=dpotrf) as factor, \
-				     patch.object(np.linalg, "solve", wraps=np.linalg.solve) as solve:
+				     patch("pyBrown.box.dposv", wraps=dposv) as solve:
 					b.propagate(1e-4, build_Dff=False, build_Dnf=True)
 				self.assertEqual(factor.call_count, 1)
 				np.testing.assert_array_equal(factor.call_args[0][0], b.R[::-1, ::-1])
 				self.assertEqual(solve.call_count, 2)
 				self.assertEqual(b.draw_count, 18)
+
+	def test_midpoint_spd_solve_and_general_fallback(self):
+
+		b, _ = self._box_with_saved_matrices("rpy_lub")
+		z = np.arange(1., 7.)
+		spd = np.diag(np.arange(2., 8.)) + np.ones((6, 6))
+		indefinite = spd.copy()
+		indefinite[0, 0] = -3.
+		nonsymmetric = spd.copy()
+		nonsymmetric[0, 1] += 2.
+		for R, fallback in ((spd, False), (indefinite, True), (nonsymmetric, True)):
+			for forced in (False, True):
+				with self.subTest(fallback=fallback, forced=forced):
+					b.F = np.arange(6.) * 1e-20 if forced else np.zeros(6)
+					ref = R.copy()
+					with patch.object(b, "_total_resistance_matrix", return_value=R), \
+					     patch.object(np.linalg, "solve", wraps=np.linalg.solve) as general, \
+					     patch("pyBrown.box.dposv", wraps=dposv) as positive:
+						Mz, MF = b._solve_midpoint_resistance(z)
+					self.assertEqual(positive.call_count, 1)
+					self.assertEqual(general.call_count, int(fallback))
+					np.testing.assert_array_equal(R, ref)
+					np.testing.assert_allclose(Mz, np.linalg.solve(ref, z), rtol=1e-13, atol=1e-14)
+					if forced:
+						np.testing.assert_allclose(MF, np.linalg.solve(ref, b.F), rtol=1e-13, atol=1e-34)
+					else:
+						self.assertEqual(MF, 0.)
+		with patch.object(b, "_total_resistance_matrix", return_value=np.zeros((6, 6))):
+			with self.assertRaises(np.linalg.LinAlgError):
+				b._solve_midpoint_resistance(z)
 
 	def test_midpoint_skips_resistance_solve_when_lubrication_frozen(self):
 
@@ -856,7 +886,8 @@ class TestBox(unittest.TestCase):
 			for rebuild_ff in (False, True):
 				with self.subTest(hydro=hydro, rebuild_ff=rebuild_ff):
 					b, _ = self._box_with_saved_matrices(hydro)
-					with patch.object(np.linalg, "solve", side_effect=AssertionError("unexpected solve")), \
+					with patch("pyBrown.box.dposv", side_effect=AssertionError("unexpected SPD solve")), \
+					     patch.object(np.linalg, "solve", side_effect=AssertionError("unexpected general solve")), \
 					     patch.object(b, "_total_resistance_matrix", side_effect=AssertionError("unexpected rebuild")):
 						b.propagate(1e-4, build_Dff=rebuild_ff, build_Dnf=False, cholesky=False)
 

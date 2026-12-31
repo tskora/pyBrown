@@ -19,7 +19,7 @@ import numpy as np
 
 from scipy.constants import Boltzmann
 from scipy.linalg import solve_triangular
-from scipy.linalg.lapack import dpotrf, dtrtri
+from scipy.linalg.lapack import dpotrf, dtrtri, dposv
 
 from pyBrown.bead import compute_pointer_pbc_matrix, compute_pointer_immobile_pbc_matrix, check_overlaps, build_connection_matrix
 from pyBrown.diffusion import RPY_M_matrix, RPY_Smith_M_matrix, JO_R_lubrication_correction_matrix
@@ -366,13 +366,21 @@ class Box():
 		"""Apply M* = (R*)^-1 to z and F without forming the predictor inverse."""
 
 		R = self._total_resistance_matrix()
-		if np.any(self.F):
-			# Two right-hand sides use the same factorization of R*.
-			Mz, MF = np.linalg.solve(R, np.column_stack((z, self.F))).T
-		else:
-			Mz = np.linalg.solve(R, z)
-			MF = 0.0
-		return Mz, MF
+		forced = np.any(self.F)
+		rhs = np.column_stack((z, self.F)) if forced else z
+		# Resistance is symmetric positive definite in the physical regime.
+		# Factor once for both right-hand sides; keep R and rhs intact for fallback.
+		_, solution, info = dposv(R, rhs, lower=True)
+		if info < 0:
+			raise ValueError("Invalid argument to dposv: {}".format(-info))
+		# Check the actual full matrix, not just the triangle used by LAPACK.
+		# Separate RHS scales also protect a small force beside a large noise vector.
+		if info > 0 or not np.all(np.max(np.abs(R @ solution - rhs), axis=0)
+		                         <= 1e-10 * np.max(np.abs(rhs), axis=0)):
+			solution = np.linalg.solve(R, rhs)
+		if forced:
+			return solution[:, 0], solution[:, 1]
+		return solution, 0.0
 
 	#-------------------------------------------------------------------------------
 
