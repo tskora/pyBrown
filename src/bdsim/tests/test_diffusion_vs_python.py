@@ -614,6 +614,21 @@ class TestDiffusionVsPython(unittest.TestCase):
 						                           atol=5e-12*np.max(np.abs(expected)))
 						np.testing.assert_array_equal(actual[:3, :3], actual[3:, 3:])
 
+	def test_shared_pair_geometry_against_python(self):
+
+		# Both equal and unequal radii use shared separation terms.
+		for ai, aj in ((1., 1.), (.5, 2.), (2., .5), (51., 25.5), (25.5, 51.)):
+			for gap in (1e-4, .01, .5, 2.):
+				for axis in ([1., 0., 0.], [2., -3., 1.]):
+					with self.subTest(ai=ai, aj=aj, gap=gap, axis=axis):
+						u = np.asarray(axis) / np.linalg.norm(axis)
+						r = (ai+aj)*(1+gap)*u
+						beads = [Bead(np.zeros(3), ai), Bead(r, aj)]
+						actual = JO_2B_R_matrix(*beads)
+						expected = R_jeffrey_python(ai, aj, r)
+						np.testing.assert_allclose(actual, expected, rtol=1e-10,
+						                           atol=5e-12*np.max(np.abs(expected)))
+
 	def test_R_2B(self):
 
 		np.random.seed(0)

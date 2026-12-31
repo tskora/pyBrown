@@ -48,17 +48,17 @@ static void RPY_O_function(double rx, double ry, double rz, double* matrix);
 
 static void RPY_Q_function(double rx, double ry, double rz, double* matrix);
 
-static void RPY_2B_R_matrix(double ai, double aj, double rx, double ry, double rz, double* R_matrix);
+static void RPY_2B_R_matrix(double ai, double aj, double rx, double ry, double rz, double dist2, double dist, double* R_matrix);
 
 static void Cichocki_2B_R_correction(double* temp_2b, double* result_2b);
 
-static double JO_XA11_term(double s, double l);
+static double JO_XA11_term(double s, double l, double s2, double logs2, const double* powers);
 
-static double JO_YA11_term(double s, double l);
+static double JO_YA11_term(double s, double l, double s2, double logs2, const double* powers);
 
-static double JO_XA12_term(double s, double l);
+static double JO_XA12_term(double s, double l, double s2, double logs, const double* powers);
 
-static double JO_YA12_term(double s, double l);
+static double JO_YA12_term(double s, double l, double s2, double logs, const double* powers);
 
 static double JO_Xf_polynomial(double l, int degree);
 
@@ -275,15 +275,23 @@ void RPY_Smith_M_matrix(double* as, double* pointers, double box_length, double 
 
 // -------------------------------------------------------------------------------
 
-void JO_2B_R_matrix(double ai, double aj, double rx, double ry, double rz, double* R_matrix)
+/* Reuse the distance already computed for the lubrication cutoff. */
+static void JO_2B_R_matrix_geometry(double ai, double aj, double rx, double ry, double rz,
+                                    double dist2, double dist, double* R_matrix)
 {
-	double dist2 = rx*rx + ry*ry + rz*rz;
-
-	double dist = sqrt(dist2);
 
 	double s = 2*dist/(ai + aj);
 
 	double l = aj/ai;
+
+	/* All six scalar terms use the same separation. Do not cache across
+	 * configurations and do not replace pow by a different recurrence. */
+	double s2 = 1.0 - 4.0 / (s * s);
+	double logs2 = log(s2);
+	double logs = log((s + 2)/(s - 2));
+	double powers[12];
+	for (int m = 1; m < 12; m++)
+		powers[m] = pow(2/s, m);
 
 	double xa11l, ya11l, xa11linv, ya11linv, xa12l, ya12l;
 
@@ -291,21 +299,21 @@ void JO_2B_R_matrix(double ai, double aj, double rx, double ry, double rz, doubl
 	{
 		/* Equal radii: the inverse ratio is also one.  Use literal
 		 * constants so the compiler can fold ratio-only polynomials. */
-		xa11l = JO_XA11_term(s, 1.0);
-		ya11l = JO_YA11_term(s, 1.0);
+		xa11l = JO_XA11_term(s, 1.0, s2, logs2, powers);
+		ya11l = JO_YA11_term(s, 1.0, s2, logs2, powers);
 		xa11linv = xa11l;
 		ya11linv = ya11l;
-		xa12l = JO_XA12_term(s, 1.0);
-		ya12l = JO_YA12_term(s, 1.0);
+		xa12l = JO_XA12_term(s, 1.0, s2, logs, powers);
+		ya12l = JO_YA12_term(s, 1.0, s2, logs, powers);
 	}
 	else
 	{
-		xa11l = JO_XA11_term(s, l);
-		ya11l = JO_YA11_term(s, l);
-		xa11linv = l * JO_XA11_term(s, 1/l);
-		ya11linv = l * JO_YA11_term(s, 1/l);
-		xa12l = JO_XA12_term(s, l);
-		ya12l = JO_YA12_term(s, l);
+		xa11l = JO_XA11_term(s, l, s2, logs2, powers);
+		ya11l = JO_YA11_term(s, l, s2, logs2, powers);
+		xa11linv = l * JO_XA11_term(s, 1/l, s2, logs2, powers);
+		ya11linv = l * JO_YA11_term(s, 1/l, s2, logs2, powers);
+		xa12l = JO_XA12_term(s, l, s2, logs, powers);
+		ya12l = JO_YA12_term(s, l, s2, logs, powers);
 	}
 
 	double mult = 6 * M_PI * ai;
@@ -362,6 +370,15 @@ void JO_2B_R_matrix(double ai, double aj, double rx, double ry, double rz, doubl
 
 // -------------------------------------------------------------------------------
 
+/* Standalone interface keeps its original ABI. */
+void JO_2B_R_matrix(double ai, double aj, double rx, double ry, double rz, double* R_matrix)
+{
+	double dist2 = rx*rx + ry*ry + rz*rz;
+	JO_2B_R_matrix_geometry(ai, aj, rx, ry, rz, dist2, sqrt(dist2), R_matrix);
+}
+
+// -------------------------------------------------------------------------------
+
 /* Compute a pair independently of the global matrix.  The cutoff expression
  * and the arithmetic are deliberately unchanged from the serial kernel. */
 static int lubrication_pair(double* as, double* pointers, int number_of_beads,
@@ -389,15 +406,15 @@ static int lubrication_pair(double* as, double* pointers, int number_of_beads,
 		double temp_nf2b[18] = {0.0};
 		double temp_ff2b[18] = {0.0};
 
-		JO_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, temp_nf2b);
+		JO_2B_R_matrix_geometry(*(as+j), *(as+i), rx, ry, rz, dist2, dist, temp_nf2b);
 		Cichocki_2B_R_correction(temp_nf2b, nf2b);
-		RPY_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, temp_ff2b);
+		RPY_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, dist2, dist, temp_ff2b);
 		Cichocki_2B_R_correction(temp_ff2b, ff2b);
 	}
 	else
 	{
-		JO_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, nf2b);
-		RPY_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, ff2b);
+		JO_2B_R_matrix_geometry(*(as+j), *(as+i), rx, ry, rz, dist2, dist, nf2b);
+		RPY_2B_R_matrix(*(as+j), *(as+i), rx, ry, rz, dist2, dist, ff2b);
 	}
 
 	for (int k = 0; k < 18; k++)
@@ -1209,10 +1226,8 @@ static void RPY_2B_R_matrix_lapack(double ai, double aj, double rx, double ry, d
  * 6x6 inverse to a symmetric 2x2 inverse in particle space.
  * Output order per block: xx, yy, zz, xy, xz, yz; blocks: ii, jj, ji.
  */
-static void RPY_2B_R_matrix(double ai, double aj, double rx, double ry, double rz, double* R_matrix)
+static void RPY_2B_R_matrix(double ai, double aj, double rx, double ry, double rz, double dist2, double dist, double* R_matrix)
 {
-	double dist2 = rx*rx + ry*ry + rz*rz;
-	double dist = sqrt(dist2);
 	if (!(ai > 0.0 && aj > 0.0 && dist > ai + aj && isfinite(dist)))
 	{
 		RPY_2B_R_matrix_lapack(ai, aj, rx, ry, rz, R_matrix);
@@ -1271,13 +1286,9 @@ static void Cichocki_2B_R_correction(double* temp_2b, double* result_2b)
 
 // -------------------------------------------------------------------------------
 
-static double JO_XA11_term(double s, double l)
+static double JO_XA11_term(double s, double l, double s2, double logs2, const double* powers)
 {
 	double XA11_value = 0.0;
-
-	double s2 = 1.0 - 4.0 / ( s * s );
-
-	double logs2 = log(s2);
 
 	int m, m1;
 
@@ -1308,7 +1319,7 @@ static double JO_XA11_term(double s, double l)
 				m1 = m - 2;
 			}
 			
-			mult = pow(2/s, m);
+			mult = powers[m];
 
 			XA11_value += mult * ( pow(2, -m) * pow(1+l, -m) * JO_Xf_polynomial(l, m) - JO_Xg_polynomial(l, 1) );
 
@@ -1321,13 +1332,9 @@ static double JO_XA11_term(double s, double l)
 
 // -------------------------------------------------------------------------------
 
-static double JO_YA11_term(double s, double l)
+static double JO_YA11_term(double s, double l, double s2, double logs2, const double* powers)
 {
 	double YA11_value = 0.0;
-
-	double s2 = 1.0 - 4.0 / ( s * s );
-
-	double logs2 = log(s2);
 
 	int m, m1;
 
@@ -1356,7 +1363,7 @@ static double JO_YA11_term(double s, double l)
 				m1 = m - 2;
 			}
 
-			mult = pow(2/s, m);
+			mult = powers[m];
 
 			YA11_value += mult * ( pow(2, -m)*pow(1+l, -m)*JO_Yf_polynomial(l, m) - 2.0/m*JO_Yg_polynomial(l, 2) );
 
@@ -1369,13 +1376,9 @@ static double JO_YA11_term(double s, double l)
 
 // -------------------------------------------------------------------------------
 
-static double JO_XA12_term(double s, double l)
+static double JO_XA12_term(double s, double l, double s2, double logs, const double* powers)
 {
 	double XA12_value = 0.0;
-
-	double s2 = 1.0 - 4.0 / ( s * s );
-
-	double logs = log((s + 2)/(s - 2));
 
 	int m, m1;
 
@@ -1404,7 +1407,7 @@ static double JO_XA12_term(double s, double l)
 				m1 = m - 2;
 			}
 
-			mult = pow(2/s, m);
+			mult = powers[m];
 
 			XA12_value += mult * ( pow(2, -m)*pow(1 + l, -m)*JO_Xf_polynomial(l, m) - JO_Xg_polynomial(l, 1) );
 
@@ -1418,13 +1421,9 @@ static double JO_XA12_term(double s, double l)
 
 // -------------------------------------------------------------------------------
 
-static double JO_YA12_term(double s, double l)
+static double JO_YA12_term(double s, double l, double s2, double logs, const double* powers)
 {
 	double YA12_value = 0.0;
-
-	double s2 = 1.0 - 4.0 / ( s * s );
-
-	double logs = log((s + 2)/(s - 2));
 
 	int m, m1;
 
@@ -1453,7 +1452,7 @@ static double JO_YA12_term(double s, double l)
 				m1 = m - 2;
 			}
 
-			mult = pow(2/s, m);
+			mult = powers[m];
 
 			YA12_value += mult*(pow(2, -m)*pow(1+l, -m)*JO_Yf_polynomial(l, m) - 2.0/m*JO_Yg_polynomial(l, 2));
 
