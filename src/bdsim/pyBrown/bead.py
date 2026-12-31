@@ -117,39 +117,6 @@ class Bead():
 
 	#-------------------------------------------------------------------------------
 
-	def translate_and_return_flux(self, vector, plane):
-		"""Moves a bead by the provided vector and returns flux through the provided plane.
-		Plane is defined by its normal vector and any point lying on the plane. `1` is returned
-		if particle goes through the plana in the direction of the normal vector, `-1` if in the
-		opposite direction and `0` if the particle does not go through the plane whatsoever.
-		
-		:param vector: translation vector
-		:type vector: class: `numpy.ndarray(3)`
-		:param normal: plane normal vector
-		:type noraal: class: `numpy.ndarray(3)`
-		:param plane_point: any point in the plane
-		:type plane_point: class: `numpy.ndarray(3)`
-		
-		:return: flux through the provided plane
-		:rtype: `int`
-		"""
-
-		r0 = np.array( [self.r[0], self.r[1], self.r[2]] )
-
-		f0 = np.dot( plane.normal_vector, (r0 - plane.plane_point) ) > 0.0
-
-		self.translate(vector)
-
-		f1 = np.dot( plane.normal_vector, (self.r - plane.plane_point) ) > 0.0
-
-		if f0 == f1: return 0
-
-		if f0: return -1
-
-		else: return 1
-
-	#-------------------------------------------------------------------------------
-
 	def translate_and_check_for_plane_crossing(self, vector, planes):
 
 		r0 = np.array( [self.r[0], self.r[1], self.r[2]] )

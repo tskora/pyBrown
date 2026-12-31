@@ -87,10 +87,6 @@ class Box():
 
 		self._initialize_reactions()
 
-		self._set_flux_measurement_parameters()
-
-		self._set_concentration_measurement_parameters()
-
 		if self.inp["hydrodynamics"] != "nohi" or len(self.interactions) > 0 or len(self.reactions) > 0:
 			self.rij_is_needed = True
 			if len(self.immobile_beads) > 0:
@@ -116,8 +112,14 @@ class Box():
 	def __setstate__(self, state):
 
 		# Pickle bypasses __init__. Check old restarts before any output is truncated.
+		if state.get("is_flux", False) or state.get("is_concentration", False):
+			raise ValueError("Online flux/concentration measurements were removed. "
+			                 "Use the previous pyBrown version to resume this restart.")
 		self.__dict__.update(state)
 		self.inp = normalize_simulation_options(self.inp)
+		# Old inactive measurement flags did not add records to the restart stream.
+		self.__dict__.pop("is_flux", None)
+		self.__dict__.pop("is_concentration", None)
 
 	#-------------------------------------------------------------------------------
 
@@ -173,10 +175,6 @@ class Box():
 
 		if self.is_wall:
 			self.crossed_wall = False
-		if self.is_flux:
-			self.net_flux = {label: 0 for label in self.mobile_labels}
-		if self.is_concentration:
-			self.concentration = {label: 0 for label in self.mobile_labels}
 
 		# Forces and reactions need current geometry even when hydrodynamics is frozen.
 		geometry_for_interactions = bool(self.interactions or self.reactions)
@@ -206,8 +204,6 @@ class Box():
 		if self.propagation_scheme == "midpoint": self._midpoint_step(dt, build_Dff, build_Dnf, cholesky)
 
 		self._keep_beads_in_box()
-
-		if self.is_concentration: self._compute_concentration_in_region()
 
 	#-------------------------------------------------------------------------------
 
@@ -419,9 +415,7 @@ class Box():
 	def _translate_beads(self, vector):
 
 		for i, bead in enumerate( self.mobile_beads ):
-			if self.is_flux:
-				self.net_flux[bead.label] += bead.translate_and_return_flux( vector[3 * i: 3 * (i + 1)], self.planes )
-			elif self.is_wall:
+			if self.is_wall:
 				crossed_wall_now = bead.translate_and_check_for_plane_crossing( vector[3 * i: 3 * (i + 1)], self.planes )
 				self.crossed_wall = self.crossed_wall or crossed_wall_now
 			else: bead.translate( vector[3 * i: 3 * (i + 1)] )
@@ -769,58 +763,6 @@ class Box():
 		self.reactions = set_reactions(self.inp)
 
 		self.end_simulation = False
-
-	#-------------------------------------------------------------------------------
-
-	def _set_flux_measurement_parameters(self):
-
-		self.is_flux = False
-		if "measure_flux" in self.inp.keys():
-			self.is_flux = True
-			self.flux_normal = np.array(self.inp["measure_flux"]["normal"], float)
-			self.flux_plane_point = np.array(self.inp["measure_flux"]["plane_point"], float)
-			self.net_flux = {label: 0 for label in self.mobile_labels}
-
-	#-------------------------------------------------------------------------------
-
-	def _set_concentration_measurement_parameters(self):
-
-		self.is_concentration = False
-		if "measure_concentration" in self.inp.keys():
-			self.is_concentration = True
-			if "x" in self.inp["measure_concentration"].keys():
-				self.is_concentration_region_x = True
-				self.concentration_region_x = self.inp["measure_concentration"]["x"]
-			else:
-				self.is_concentration_region_x = False
-			if "y" in self.inp["measure_concentration"].keys():
-				self.is_concentration_region_y = True
-				self.concentration_region_y = self.inp["measure_concentration"]["y"]
-			else:
-				self.is_concentration_region_y = False
-			if "z" in self.inp["measure_concentration"].keys():
-				self.is_concentration_region_z = True
-				self.concentration_region_z = self.inp["measure_concentration"]["z"]
-			else:
-				self.is_concentration_region_z = False
-			self.concentration = {label: 0 for label in self.mobile_labels}
-
-	#-------------------------------------------------------------------------------
-
-	def _compute_concentration_in_region(self):
-
-		for bead in self.mobile_beads:
-			if self.is_concentration_region_x:
-				if bead.r[0] < self.concentration_region_x[0] or bead.r[0] > self.concentration_region_x[1]:
-					continue
-			if self.is_concentration_region_y:
-				if bead.r[1] < self.concentration_region_y[0] or bead.r[1] > self.concentration_region_y[1]:
-					continue
-			if self.is_concentration_region_z:
-				if bead.r[2] < self.concentration_region_z[0] or bead.r[2] > self.concentration_region_z[1]:
-					continue
-
-			self.concentration[bead.label] += 1
 
 	#-------------------------------------------------------------------------------
 

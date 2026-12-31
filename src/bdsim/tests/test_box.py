@@ -54,6 +54,126 @@ class TestBox(unittest.TestCase):
 
 	#---------------------------------------------------------------------------
 
+	def test_removed_online_measurements_rejected(self):
+
+		for key in ("measure_flux", "measure_concentration"):
+			with self.subTest(key=key):
+				inp = dict(self.mock_input, seed=3, **{key: {}})
+				with open(self.test_filename, "w") as cfg:
+					json.dump(inp, cfg)
+				with self.assertRaisesRegex(ValueError, key):
+					InputData(self.test_filename)
+				with self.assertRaisesRegex(ValueError, key):
+					Box([Bead(np.zeros(3), 1.)], inp)
+
+	def test_legacy_measurement_flags_in_restart(self):
+
+		b, _ = self._box_with_saved_matrices("rpy_lub")
+		b.is_flux = b.is_concentration = False
+		restored = pickle.loads(pickle.dumps(b))
+		for key in ("is_flux", "is_concentration", "net_flux", "concentration"):
+			self.assertFalse(hasattr(restored, key))
+		for i in range(5):
+			for box in (b, restored):
+				box.propagate(1e-4, i%3==0, True, True)
+			np.testing.assert_array_equal(b.N, restored.N)
+			np.testing.assert_array_equal([x.r for x in b.beads], [x.r for x in restored.beads])
+		for key in ("is_flux", "is_concentration"):
+			setattr(b, key, True)
+			with self.assertRaisesRegex(ValueError, "measurements were removed"):
+				pickle.loads(pickle.dumps(b))
+			setattr(b, key, False)
+
+	def test_wall_translation_without_measurements(self):
+
+		inp = dict(self.mock_input, seed=3, walls={"normal": [[1., 0., 0.]],
+		                                          "plane_point": [[0., 0., 0.]]})
+		b = Box([Bead([-2., 0., 0.], 0.5)], inp)
+		b.crossed_wall = False
+		b._translate_beads(np.array([.25, 0., 0.]))
+		self.assertFalse(b.crossed_wall)
+		b._translate_beads(np.array([2., 0., 0.]))
+		self.assertTrue(b.crossed_wall)
+		self.assertFalse(hasattr(b, "is_flux"))
+		self.assertFalse(hasattr(b, "is_concentration"))
+
+	def test_removed_measurements_cli_and_restart_protect_files(self):
+
+		from pathlib import Path
+		from tempfile import TemporaryDirectory
+		from click.testing import CliRunner
+		import runpy
+		from pyBrown.output import write_to_restart_file
+		root = Path(__file__).resolve().parents[1]
+		runner = CliRunner()
+		with TemporaryDirectory() as tmp:
+			p = Path(tmp)
+			xyz, enr, rst, cfg, st = [p / n for n in ("run.xyz", "run.enr", "run.rst", "run.json", "run.str")]
+			st.write_text("sub A 1 0 0 0 1 0 2 0 1\n")
+			inp = dict(self.mock_input, seed=3, dt=.01, number_of_steps=5, progress_bar=False,
+			           input_str_filename=str(st), output_xyz_filename=str(xyz), output_enr_filename=str(enr),
+			           output_rst_filename=str(rst), xyz_write_freq=1, enr_write_freq=1,
+			           rst_write_freq=2, diff_freq=1, lub_freq=1, chol_freq=1)
+			flx, con = p / "run.flx", p / "run.con"
+			flx.write_text("old flux\n")
+			con.write_text("old concentration\n")
+			# Fresh BD/NAM inputs and both restart readers must reject before touching output.
+			for key in ("measure_flux", "measure_concentration"):
+				xyz.write_text("original trajectory\n")
+				enr.write_text("original energy\n")
+				cfg.write_text(json.dumps(dict(inp, **{key: {"output_flux_filename": str(flx),
+				                                                       "output_concentration_filename": str(con)}})))
+				for script in ("BD.py", "BD-NAM.py"):
+					result = runner.invoke(runpy.run_path(str(root / script))["main"], [str(cfg)])
+					self.assertIsInstance(result.exception, ValueError)
+					self.assertIn(key, str(result.exception))
+				b = Box([Bead(np.zeros(3), 1.)], inp)
+				setattr(b, "is_flux" if key == "measure_flux" else "is_concentration", True)
+				write_to_restart_file(str(rst), 0, 0, b, str(xyz), [str(enr)])
+				for script in ("BD-restart.py", "BD-NAM-restart.py"):
+					result = runner.invoke(runpy.run_path(str(root / script))["main"], [str(rst)])
+					self.assertIsInstance(result.exception, ValueError)
+					self.assertIn("measurements were removed", str(result.exception))
+				self.assertEqual(xyz.read_text(), "original trajectory\n")
+				self.assertEqual(enr.read_text(), "original energy\n")
+				self.assertEqual(flx.read_text(), "old flux\n")
+				self.assertEqual(con.read_text(), "old concentration\n")
+			# Valid BD restart retains the energy record and reproduces the full trajectory.
+			cfg.write_text(json.dumps(inp))
+			result = runner.invoke(runpy.run_path(str(root / "BD.py"))["main"], [str(cfg)])
+			self.assertEqual(result.exit_code, 0, repr(result.exception))
+			# Checkpoint after step 4, then extend the trajectory from an old-format pickle.
+			with rst.open("rb") as f:
+				index, step, b, xyz_length, enr_length = [pickle.load(f) for _ in range(5)]
+			b.is_flux = b.is_concentration = False
+			b.inp["number_of_steps"] = 8
+			with rst.open("wb") as f:
+				for item in (index, step, b, xyz_length, enr_length):
+					pickle.dump(item, f)
+			xyz_before, enr_before = xyz.read_text(), enr.read_text()
+			result = runner.invoke(runpy.run_path(str(root / "BD-restart.py"))["main"], [str(rst)])
+			self.assertEqual(result.exit_code, 0, repr(result.exception))
+			self.assertTrue(xyz.read_text().startswith(xyz_before))
+			self.assertTrue(enr.read_text().startswith(enr_before))
+			self.assertEqual(len(xyz.read_text().splitlines()), 8*3)
+			self.assertEqual(len(enr.read_text().splitlines()), 9)
+			resumed = xyz.read_bytes(), enr.read_bytes()
+			cfg.write_text(json.dumps(dict(inp, number_of_steps=8)))
+			result = runner.invoke(runpy.run_path(str(root / "BD.py"))["main"], [str(cfg)])
+			self.assertEqual(result.exit_code, 0, repr(result.exception))
+			self.assertEqual((xyz.read_bytes(), enr.read_bytes()), resumed)
+			# NAM restart stream ends with pathway counts, not an energy record.
+			nam_inp = dict(inp)
+			del nam_inp["enr_write_freq"]
+			b = Box([Bead(np.zeros(3), 1.)], nam_inp)
+			b.is_flux = b.is_concentration = False
+			b.end_simulation = True
+			b.which_reaction_happened = "done"
+			write_to_restart_file(str(rst), 0, 0, b, str(xyz), [], {"done": 0})
+			result = runner.invoke(runpy.run_path(str(root / "BD-NAM-restart.py"))["main"], [str(rst)])
+			self.assertEqual(result.exit_code, 0, repr(result.exception))
+			self.assertIn("'done': 1", result.output)
+
 	def test_legacy_divergence_option_in_json_and_box(self):
 
 		for value in (False, True):

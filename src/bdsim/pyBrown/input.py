@@ -22,7 +22,11 @@ from pyBrown.bead import Bead
 #-------------------------------------------------------------------------------
 
 def normalize_simulation_options(data):
-    """Accept legacy inputs with the retired diagnostic switched off."""
+    """Reject removed online measurements and accept the disabled legacy diagnostic."""
+    for key in ("measure_flux", "measure_concentration"):
+        if key in data:
+            raise ValueError(f"{key} was removed from the integrator. "
+                             "Remove the option and analyze the trajectory in postprocessing.")
     if "divergence_term" not in data:
         return data
     if data["divergence_term"]:

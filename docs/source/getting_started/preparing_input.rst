@@ -200,16 +200,12 @@ Some more specific options are activated by keywords which are of ``JSON`` struc
    - ``"y": [float, float]`` -- ``y`` range defining the region
    - ``"z": [float, float]`` -- ``z`` range defining the region
 
-- ``"measure_flux": {...}`` -- measure the flux through a defined plane
-   - ``"flux_normal": [float, float, float]`` -- normal to the plane (defines the direction of positive flux)
-   - ``"flux_plane_point": [float, float, float]`` -- any point on the plane,
-   - ``"output_flux_filename": string`` -- the name of the output ``.flx`` file to which ``pyBrown`` writes the net flux
-
-- ``"measure_concentration": {...}`` -- measure the concentration in a selected region
-   - ``"x": [float, float]`` -- ``x`` range defining the region
-   - ``"y": [float, float]`` -- ``y`` range defining the region
-   - ``"z": [float, float]`` -- ``z`` range defining the region
-   - ``"output_concentration_filename"`` -- the name of the output ``.con`` file to which ``pyBrown`` writes the concentration in selected region
+Online flux and regional concentration measurements have been removed.
+Remove ``measure_flux`` and ``measure_concentration`` from new inputs and
+compute these observables in postprocessing. Restarts with either measurement
+active require the previous version. Physical walls are unaffected. For exact
+flux under periodic boundaries, unwrapped coordinates or image counters may be
+necessary; wrapped XYZ snapshots alone do not generally suffice.
 
 ``.json`` file for ``BD-NAM.py``
 *********************************

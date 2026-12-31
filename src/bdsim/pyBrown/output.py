@@ -85,26 +85,6 @@ def write_to_restart_file(restart_filename, index, j, box, xyz_filename, extra_o
 
 #-------------------------------------------------------------------------------
 
-def write_to_con_file(con_file, j, dt, concentration):
-
-	concentration_labels = list(concentration.keys())
-
-	if j == 0:
-
-		first_line_string = 'time/ps' + ' {}' * len(concentration_labels) + '\n'
-
-		con_file.write(first_line_string.format(*concentration_labels))
-
-	else:
-
-		line_string = '{}' + ' {}' * len(concentration) + '\n'
-
-		concentration_for_given_label = [ concentration[key] for key in concentration_labels ]
-
-		con_file.write(line_string.format(j*dt, *concentration_for_given_label))
-
-#-------------------------------------------------------------------------------
-
 def write_to_enr_file(enr_file, j, dt, E, energy_unit_string):
 
 	if j == 0:
@@ -116,26 +96,6 @@ def write_to_enr_file(enr_file, j, dt, E, energy_unit_string):
 	line_string = '{} {}\n'
 
 	enr_file.write(line_string.format(j*dt, E))
-
-#-------------------------------------------------------------------------------
-
-def write_to_flux_file(flux_file, j, dt, net_flux):
-
-	net_flux_labels = list(net_flux.keys())
-
-	if j == 0:
-
-		first_line_string = 'time/ps' + ' {}' * len(net_flux_labels) + '\n'
-
-		flux_file.write(first_line_string.format(*net_flux_labels))
-
-	else:
-
-		line_string = '{}' + ' {}'*len(net_flux) + '\n'
-
-		net_flux_for_given_label = [ net_flux[key] for key in net_flux_labels ]
-
-		flux_file.write(line_string.format(j*dt, *net_flux_for_given_label))
 
 #-------------------------------------------------------------------------------
 

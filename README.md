@@ -8,7 +8,6 @@ Copyright &copy;2021- Tomasz Skóra [tskora@ichf.edu.pl](mailto:tskora@ichf.edu.
 - [x] Brownian dynamics w/o hydrodynamic interactions
 - [x] Brownian dynamics w hydrodynamic interactions
 - [x] Stokesian dynamics
-- [x] flux through an arbitrary plane
 - [x] immobile beads
 - [ ] bead-bead interactions (inter- and intramolecular)
 - [ ] bead chemistry
@@ -79,6 +78,19 @@ The explicit finite-difference diagnostic has been removed. Older inputs and
 restarts with `"divergence_term": false` still work. An enabled diagnostic
 raises an error before simulation output is modified.
 
+## Trajectory analysis
+
+Flux through planes and regional particle counts are postprocessing observables,
+not part of the integrator. The legacy `measure_flux` and
+`measure_concentration` input blocks are rejected before output is modified;
+remove them from new simulation inputs. Restarts with either measurement
+active require the previous pyBrown version. Restarts without these measurements
+remain compatible. Physical `walls` and energy output remain supported.
+Regional counts can be computed from saved XYZ frames; divide by the region
+volume for number concentration. Exact net flux under periodic boundaries may
+require unwrapped trajectories or image counters; sparsely saved wrapped XYZ
+frames do not in general contain sufficient information.
+
 ## Example input
 
 ```json
@@ -96,11 +108,7 @@ raises an error before simulation output is modified.
 	"box_length": 750.0,
 	"hydrodynamics": "nohi",
 	"seed": 0,
-	"progress_bar": false,
-	"measure_flux": {
-		"normal": [1.0, 0.0, 0.0],
-		"plane_point": [0.0, 0.0, 0.0]
-	}
+	"progress_bar": false
 }
 ```
 

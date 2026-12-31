@@ -26,7 +26,6 @@ from tqdm import tqdm
 from pyBrown.box import Box
 from pyBrown.input import read_str_file, InputData
 from pyBrown.output import timestamp, write_to_xyz_file, write_to_restart_file,\
-						   write_to_con_file, write_to_enr_file, write_to_flux_file,\
 						   truncate_output_file_during_restart
 
 @click.command()
@@ -44,9 +43,7 @@ def main(restart_filename, json_filename):
 		j_rst = pickle.load(restart_file)
 		box_rst = pickle.load(restart_file)
 		xyz_file_length_rst = pickle.load(restart_file)
-		if box_rst.is_concentration: con_file_length_rst = pickle.load(restart_file)
 		if box_rst.is_energy: enr_file_length_rst = pickle.load(restart_file)
-		if box_rst.is_flux: flux_file_length_rst = pickle.load(restart_file)
 		pathway_count = pickle.load(restart_file)
 
 	input_data = box_rst.inp
