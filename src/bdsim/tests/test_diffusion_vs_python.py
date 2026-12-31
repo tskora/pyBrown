@@ -596,6 +596,24 @@ class TestDiffusionVsPython(unittest.TestCase):
 
 	#---------------------------------------------------------------------------
 
+	def test_equal_radius_jeffrey_against_python(self):
+
+		# Exercise the equal-radius fast path at several scales and gaps,
+		# including a generic off-axis orientation. The reference evaluates
+		# the full Jeffrey--Onishi formula independently in Python.
+		for radius in (0.5, 1., 51.):
+			for gap in (1e-4, .01, .1, 1., 2.):
+				for axis in ([1., 0., 0.], [2., -3., 1.]):
+					with self.subTest(radius=radius, gap=gap, axis=axis):
+						u = np.asarray(axis) / np.linalg.norm(axis)
+						r = 2*radius*(1+gap)*u
+						beads = [Bead(np.zeros(3), radius), Bead(r, radius)]
+						actual = JO_2B_R_matrix(*beads)
+						expected = R_jeffrey_python(radius, radius, r)
+						np.testing.assert_allclose(actual, expected, rtol=1e-10,
+						                           atol=5e-12*np.max(np.abs(expected)))
+						np.testing.assert_array_equal(actual[:3, :3], actual[3:, 3:])
+
 	def test_R_2B(self):
 
 		np.random.seed(0)

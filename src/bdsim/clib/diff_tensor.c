@@ -285,17 +285,28 @@ void JO_2B_R_matrix(double ai, double aj, double rx, double ry, double rz, doubl
 
 	double l = aj/ai;
 
-	double xa11l = JO_XA11_term(s, l);
+	double xa11l, ya11l, xa11linv, ya11linv, xa12l, ya12l;
 
-	double ya11l = JO_YA11_term(s, l);
-
-	double xa11linv = l * JO_XA11_term(s, 1/l);
-
-	double ya11linv = l * JO_YA11_term(s, 1/l);
-
-	double xa12l = JO_XA12_term(s, l);
-
-	double ya12l = JO_YA12_term(s, l);
+	if (l == 1.0)
+	{
+		/* Equal radii: the inverse ratio is also one.  Use literal
+		 * constants so the compiler can fold ratio-only polynomials. */
+		xa11l = JO_XA11_term(s, 1.0);
+		ya11l = JO_YA11_term(s, 1.0);
+		xa11linv = xa11l;
+		ya11linv = ya11l;
+		xa12l = JO_XA12_term(s, 1.0);
+		ya12l = JO_YA12_term(s, 1.0);
+	}
+	else
+	{
+		xa11l = JO_XA11_term(s, l);
+		ya11l = JO_YA11_term(s, l);
+		xa11linv = l * JO_XA11_term(s, 1/l);
+		ya11linv = l * JO_YA11_term(s, 1/l);
+		xa12l = JO_XA12_term(s, l);
+		ya12l = JO_YA12_term(s, l);
+	}
 
 	double mult = 6 * M_PI * ai;
 
