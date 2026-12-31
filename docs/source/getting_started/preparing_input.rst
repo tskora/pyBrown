@@ -189,7 +189,8 @@ interactions. The available RPY models are
 - ``"rpy_beenakker"`` and ``"rpy_beenakker_lub"`` for the periodic tensor of
   `Beenakker (1986) <https://doi.org/10.1063/1.451199>`_, Eqs. (4)–(6).
 
-For example, set ``"hydrodynamics": "rpy_beenakker_lub"`` and
+See :ref:`beenakker` for runnable inputs, the cutoff convention and a numerical
+convergence check. Set ``"hydrodynamics": "rpy_beenakker_lub"`` and
 ``"propagation_scheme": "midpoint"`` in the input to include lubrication
 and stochastic drift. All ``_lub`` modes require separated spheres.
 Rebuild and reinstall ``libpyBrown`` to enable the Beenakker modes.

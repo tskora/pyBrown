@@ -1,0 +1,11 @@
+{
+  "input_str_filename": "pair.str",
+  "output_xyz_filename": "beenakker.xyz",
+  "box_length": 750.0,
+  "T": 293.15,
+  "viscosity": 0.01005,
+  "dt": 0.1,
+  "number_of_steps": 100,
+  "seed": 42,
+  "hydrodynamics": "rpy_beenakker"
+}
