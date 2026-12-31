@@ -54,28 +54,12 @@ def compute_pointer_immobile_pbc_matrix_python(mobile_beads, immobile_beads, box
 
 def check_overlaps_python(beads, box_length, overlap_treshold, connection_matrix):
 
-	overlaps = False
-
+	# Reference all non-excluded pairs without the C kernel's early exits.
 	for i in range(len(beads)-1):
 		for j in range(i+1, len(beads)):
-			pointer = beads[i].r - beads[j].r
-			radii_sum = beads[i].a + beads[j].a
-			radii_sum_pbc = box_length - radii_sum
-
-			if connection_matrix[i][j]:
-				continue
-
-			if ( pointer[0] > radii_sum and pointer[0] < radii_sum_pbc ) or ( pointer[0] < -radii_sum and pointer[0] > -radii_sum_pbc ):
-				continue
-			elif ( pointer[1] > radii_sum and pointer[1] < radii_sum_pbc ) or ( pointer[1] < -radii_sum and pointer[1] > -radii_sum_pbc ):
-				continue
-			elif ( pointer[2] > radii_sum and pointer[2] < radii_sum_pbc ) or ( pointer[2] < -radii_sum and pointer[2] > -radii_sum_pbc ):
-				continue
-			else:
-				if overlap_pbc(beads[i], beads[j], box_length, overlap_treshold):
-					return True
-
-	return overlaps
+			if not connection_matrix[i][j] and overlap_pbc(beads[i], beads[j], box_length, overlap_treshold):
+				return True
+	return False
 
 #-------------------------------------------------------------------------------
 
@@ -461,6 +445,39 @@ class TestBead(unittest.TestCase):
 			python_ish = check_overlaps_python(beads, box_length, overlap_treshold, connection_matrix)
 
 			self.assertEqual(c_ish, python_ish)
+
+	#---------------------------------------------------------------------------
+
+	def test_overlap_threshold_orientation_and_pbc(self):
+
+		L, threshold = 750., .001
+		directions = list(np.eye(3)) + [np.array([1., 1., 0.])/np.sqrt(2.)]
+		for direction in directions:
+			for gap, expected in ((.0005, True), (.0015, False)):
+				for wrapped in (False, True):
+					start = np.full(3, 350. if wrapped else 0.)
+					end = start + (102. + gap)*direction
+					end -= L*np.rint(end/L)
+					beads = [Bead(start, 51.), Bead(end, 51.)]
+					for pair in (beads, beads[::-1]):
+						with self.subTest(gap=gap, start=pair[0].r, end=pair[1].r):
+							cm = build_connection_matrix(pair)
+							self.assertEqual(overlap_pbc(*pair, L, threshold), expected)
+							self.assertEqual(check_overlaps(pair, L, threshold, cm), expected)
+
+	#---------------------------------------------------------------------------
+
+	def test_overlap_threshold_boundary_and_exclusions(self):
+
+		# Binary fractions put the pair exactly at the inclusive cutoff.
+		for threshold in (.125, 0., -.125):
+			for distance in (3. + threshold, 16. - (3. + threshold)):
+				with self.subTest(threshold=threshold, distance=distance):
+					beads = [Bead([0., 0., 0.], 1., bead_id=1), Bead([distance, 0., 0.], 2., bead_id=2)]
+					cm = build_connection_matrix(beads)
+					self.assertTrue(check_overlaps(beads, 16., threshold, cm))
+					beads[0].bonded_with.append(2)
+					self.assertFalse(check_overlaps(beads, 16., threshold, build_connection_matrix(beads)))
 
 	#---------------------------------------------------------------------------
 

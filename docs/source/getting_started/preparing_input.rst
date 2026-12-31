@@ -164,7 +164,11 @@ Propagation
 - ``"propagation_scheme": option`` -- propagation algorithm for the trajectory generation, options: ``"ermak"``, ``"midpoint"``, default: ``"ermak"``
 - ``"m_midpoint": int`` -- inverse of a fraction of the time step made in a prediction part of midpoint algorithm (setting to ``2`` means that half of a time step will be made in a prediction part), default: ``100``
 - ``"check_overlaps": boolean`` -- whether to check overlaps in every simulation step, default: ``true``
-- ``"overlap_treshold": float`` -- how small distance is treated as overlap, default: ``0.0``
+- ``"overlap_treshold": float`` -- extra separation in Å, default ``0.0``.
+  When overlap checks are enabled, a pair is rejected if its nearest-image
+  center distance is less than or equal to :math:`a_i + a_j` plus this value.
+  For example, ``0.001`` requires a surface gap greater than 0.001 Å.
+  Bonded pairs and pairs of two immobile beads are excluded.
 
 .. warning::
 

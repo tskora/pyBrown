@@ -18,8 +18,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-static int overlap_pbc(double ai, double aj, double rx, double ry, double rz, double box_length, double overlap_treshold);
-
 static double distance_pbc(double rx, double ry, double rz, double box_length);
 
 // -------------------------------------------------------------------------------
@@ -165,8 +163,6 @@ int check_overlaps(double* positions, double *as, int number_of_beads, double bo
 	register int i = 0;
 	register int j = 0;
 
-	double rx, ry, rz, radii_sum, radii_sum_pbc;
-
 	for (j = 0; j < number_of_beads; j++)
 	{
 		for (i = j + 1; i < number_of_beads; i++)
@@ -175,49 +171,29 @@ int check_overlaps(double* positions, double *as, int number_of_beads, double bo
 			{
 				continue;
 			}
-			
-			rx = *(positions + 3*i) - *(positions + 3*j);
 
-			ry = *(positions + 3*i + 1) - *(positions + 3*j + 1);
+			/* The axis filter and the exact PBC test share the inclusive cutoff. */
+			const double cutoff = as[i] + as[j] + overlap_treshold;
+			const double image_cutoff = box_length - cutoff;
+			const double rx = positions[3*i] - positions[3*j];
+			const double ry = positions[3*i+1] - positions[3*j+1];
+			const double rz = positions[3*i+2] - positions[3*j+2];
 
-			rz = *(positions + 3*i + 2) - *(positions + 3*j + 2);
-
-			radii_sum = *(as+i) + *(as+j);
-
-			radii_sum_pbc = box_length - radii_sum;
-
-			if ( ( (rx > radii_sum) && (rx < radii_sum_pbc) ) || ( (rx < -radii_sum) && (rx > -radii_sum_pbc) ) )
+			if ((fabs(rx) > cutoff && fabs(rx) < image_cutoff) ||
+			    (fabs(ry) > cutoff && fabs(ry) < image_cutoff) ||
+			    (fabs(rz) > cutoff && fabs(rz) < image_cutoff))
 			{
 				continue;
 			}
-			else if ( ( (ry > radii_sum) && (ry < radii_sum_pbc) ) || ( (ry < -radii_sum) && (ry > -radii_sum_pbc) ) )
+
+			if (distance_pbc(rx, ry, rz, box_length) <= cutoff)
 			{
-				continue;
-			}
-			else if ( ( (rz > radii_sum) && (rz < radii_sum_pbc) ) || ( (rz < -radii_sum) && (rz > -radii_sum_pbc) ) )
-			{
-				continue;
-			}
-			else
-			{
-				if (overlap_pbc(*(as+i), *(as+j), rx, ry, rz, box_length, overlap_treshold))
-				{
-					return 1;
-				}
+				return 1;
 			}
 		}
 	}
 
 	return 0;
-}
-
-// -------------------------------------------------------------------------------
-
-static int overlap_pbc(double ai, double aj, double rx, double ry, double rz, double box_length, double overlap_treshold)
-{
-	double dist = distance_pbc(rx, ry, rz, box_length);
-
-	return ( dist <= ai + aj + overlap_treshold );
 }
 
 // -------------------------------------------------------------------------------
