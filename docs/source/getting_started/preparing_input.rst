@@ -164,8 +164,10 @@ Propagation
 - ``"propagation_scheme": option`` -- propagation algorithm for the trajectory generation, options: ``"ermak"``, ``"midpoint"``, default: ``"ermak"``
 - ``"m_midpoint": int`` -- inverse of a fraction of the time step made in a prediction part of midpoint algorithm (setting to ``2`` means that half of a time step will be made in a prediction part), default: ``100``
 - ``"check_overlaps": boolean`` -- whether to check overlaps in every simulation step, default: ``true``
+- ``"collision_method": string`` -- choose ``"resample"`` (default) or
+  ``"reflect"`` for :ref:`sphere-reflections`.
 - ``"overlap_treshold": float`` -- extra separation in Å, default ``0.0``.
-  When overlap checks are enabled, a pair is rejected if its nearest-image
+  When overlap checks are enabled, a pair overlaps if its nearest-image
   center distance is less than or equal to :math:`a_i + a_j` plus this value.
   For example, ``0.001`` requires a surface gap greater than 0.001 Å.
   Bonded pairs and pairs of two immobile beads are excluded.
@@ -174,9 +176,84 @@ Propagation
 
     If you turn on lubrication interactions, ``"overlap_treshold"`` should be slightly larger than ``0.0`` because small separations will lead to very small eigenvalues of diffusion matrix, and consequently to breakdown of the Choleski decomposition.
 
-- ``"max_move_attempts": int`` -- maximal number of move attempts, if exceeded ``pyBrown`` will stop, default: ``1000000``
+- ``"max_move_attempts": int`` -- maximum number of trials in ``resample``
+  or collisions per path in ``reflect`` (predictor and full step separately).
+  Default ``1000000``. Exceeding the limit stops the run.
 - ``"immobile_labels": [string, ..., string]`` -- label of beads which are to be immobile in simulation, default: ``[]``
 - ``"seed": int`` -- seed for pseudorandom number generation algorithm, default ``np.random.randint(2**32 - 1)``
+
+.. _sphere-reflections:
+
+Hard-sphere collisions
+^^^^^^^^^^^^^^^^^^^^^^
+
+Both ``BD.py`` and ``BD-NAM.py`` accept ``"collision_method": "resample"``
+(default) and ``"collision_method": "reflect"``. Rebuild and reinstall
+``libpyBrown`` together with the Python modules when upgrading. To try
+reflections with lubrication, merge the following fields into your input.
+
+.. code-block:: json
+
+   {
+       "collision_method": "reflect",
+       "check_overlaps": true,
+       "overlap_treshold": 0.001,
+       "hydrodynamics": "rpy_smith_lub",
+       "propagation_scheme": "midpoint",
+       "m_midpoint": 100
+   }
+
+``resample`` redraws the stochastic vector until the checked positions are
+admissible. This conditions the step on acceptance and can deplete the
+near-contact population. See `Szymczak and Ladd (2003), section III A
+<https://doi.org/10.1103/PhysRevE.68.036704>`_ for the distinction between
+repeated draws, staying at the initial position and specular reflection.
+
+``reflect`` uses one Gaussian vector per step. The path follows the proposed
+displacement to the first sphere contact, reflects the remaining part, then
+searches again. This catches paths crossing a sphere even when the endpoint
+is admissible. Periodic images, fixed spheres and the same bonded-pair
+exclusions as ``check_overlaps`` are included. Geometric ties are processed
+sequentially in bead order. The option requires ``"check_overlaps": true``.
+The separate ``walls`` model is unsupported. Reaction checks keep their
+original timing. A reflection does not trigger a reaction check at impact.
+
+For a remaining displacement :math:`u`, let :math:`g` be the gradient of
+the pair separation with respect to the mobile coordinates. Its only nonzero
+blocks are the opposite unit normals of the two spheres, omitting any fixed
+sphere. With the step-start diffusion matrix :math:`D`, the reflected
+displacement is
+
+.. math::
+
+   u' = u - 2 Dg \frac{g^\mathsf{T}u}{g^\mathsf{T}Dg}.
+
+For equal free diffusivities the two spheres exchange their normal
+displacements. Unequal diffusivities weight the correction. With
+hydrodynamic interactions (HI), other spheres can also move. See
+`Scala, Voigtmann and De Michele (2007)
+<https://doi.org/10.1063/1.2719190>`_ for event-driven hard spheres and
+`Singer et al. (2008) <https://doi.org/10.1137/060663258>`_ for the
+conormal direction at a flat boundary with constant anisotropic diffusion.
+
+Both ``ermak`` and ``midpoint`` reflect the complete proposed displacement,
+including any force contribution. When the midpoint predictor needs a
+new diffusion matrix, it follows a separate reflected path. The corrected
+step starts at the original configuration with the same noise. A constant
+or frozen matrix needs no predictor. In reflection mode the noise factor
+is refreshed whenever the total diffusion matrix changes, even if
+``chol_freq`` would otherwise skip the update.
+
+.. warning::
+
+   This is a finite-step approximation for curved surfaces, drift and
+   multiple contacts. The extension to configuration-dependent HI is
+   experimental. It freezes the reflection metric during the step.
+   Lubrication can make the normal diffusivity change appreciably over
+   one step. Use a small positive ``overlap_treshold`` with lubrication.
+   Check the near-contact distribution and the observable of interest
+   at decreasing ``dt``, initially rebuilding all HI matrices every step.
+   Avoid inferring accuracy at long times from the absence of overlaps.
 
 Hydrodynamic interactions
 ^^^^^^^^^^^^^^^^^^^^^^^^^^

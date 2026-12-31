@@ -21,7 +21,8 @@ from scipy.constants import Boltzmann
 from scipy.linalg import solve_triangular
 from scipy.linalg.lapack import dpotrf, dtrtri, dposv
 
-from pyBrown.bead import compute_pointer_pbc_matrix, compute_pointer_immobile_pbc_matrix, check_overlaps, build_connection_matrix
+from pyBrown.bead import (compute_pointer_pbc_matrix, compute_pointer_immobile_pbc_matrix,
+                          check_overlaps, build_connection_matrix, reflect_sphere_step)
 from pyBrown.diffusion import (RPY_M_matrix, RPY_Smith_M_matrix, RPY_Beenakker_M_matrix,
                                JO_R_lubrication_correction_matrix, validate_beenakker_parameters)
 from pyBrown.input import BEENAKKER_MODES, normalize_simulation_options
@@ -84,7 +85,8 @@ class Box():
 
 		if self.overlaps:
 			self.connection_matrix = build_connection_matrix(self.beads)
-			assert not self._check_overlaps(), 'starting configuration contains overlaps'
+			if self._check_overlaps():
+				raise AssertionError('starting configuration contains overlaps')
 
 		self.is_energy = False
 		if "enr_write_freq" in self.inp.keys():
@@ -144,7 +146,8 @@ class Box():
 
 		if self.overlaps:
 			self.connection_matrix = build_connection_matrix(self.beads)
-			assert not self._check_overlaps(), 'starting configuration contains overlaps'
+			if self._check_overlaps():
+				raise AssertionError('starting configuration contains overlaps')
 
 		self._initialize_force()
 
@@ -192,9 +195,20 @@ class Box():
 		if self.rik_is_needed and geometry_for_interactions:
 			self._compute_rik_matrix()
 
+		previous_mobile = self.mobile_bead_indices
 		self._check_for_reactions()
 
 		if self.rij_is_needed and not self.mobile_beads: return
+
+		reflect = self.inp.get("collision_method") == "reflect"
+		if reflect:
+			# A reaction can change which beads the stored HI matrices describe.
+			if previous_mobile != self.mobile_bead_indices:
+				build_Dff = build_Dnf = True
+			# The reflected noise and the contact normal must use the same D.
+			update_diffusion = self.hydrodynamics != "nohi" and (
+				build_Dnf if self.hydrodynamics in _LUBRICATED else build_Dff)
+			cholesky = cholesky or update_diffusion
 
 		if self.hydrodynamics != "nohi":
 
@@ -208,9 +222,12 @@ class Box():
 
 		self._compute_forces()
 
-		if self.propagation_scheme == "ermak": self._ermak_step(dt)
-
-		if self.propagation_scheme == "midpoint": self._midpoint_step(dt, build_Dff, build_Dnf, cholesky)
+		if reflect:
+			self._reflected_step(dt, build_Dff, build_Dnf, update_diffusion)
+		elif self.propagation_scheme == "ermak":
+			self._ermak_step(dt)
+		elif self.propagation_scheme == "midpoint":
+			self._midpoint_step(dt, build_Dff, build_Dnf, cholesky)
 
 		self._keep_beads_in_box()
 
@@ -319,17 +336,8 @@ class Box():
 				deterministic_drift = np.zeros_like(self.F)
 				stochastic_drift = np.zeros_like(self.F)
 			else:
-				z = solve_triangular(B0.T, self.N, lower=False)
-				if lubricated and build_Dnf:
-					# D* = kBT M*. Reuse the initial dt M0 F displacement.
-					Mz, MF = self._solve_midpoint_resistance(z)
-					predictor_noise = self.kBT * Mz
-					deterministic_drift = self.m_midpoint / 2 * (dt * MF - deterministic_displacement)
-				else:
-					# Plain RPY or a frozen total diffusion matrix.
-					predictor_noise = self.D @ z
-					deterministic_drift = self.m_midpoint * dt / ( 2 * self.kBT ) * ( self.D - D0 ) @ self.F
-				stochastic_drift = self.m_midpoint / 2 * math.sqrt(2 * dt) * (predictor_noise - noise_product)
+				deterministic_drift, stochastic_drift = self._midpoint_corrections(
+					dt, D0, B0, deterministic_displacement, noise_product, lubricated and build_Dnf)
 
 			if self.inp["debug"]: print('stochastic drift: {}'.format(stochastic_drift))
 
@@ -368,6 +376,68 @@ class Box():
 
 
 		if self.inp["verbose"]: print('move attempts: {}'.format(count_move_attempts))
+
+	#-------------------------------------------------------------------------------
+
+	def _reflected_step(self, dt, build_Dff, build_Dnf, update_diffusion):
+		"""Use one Wiener increment for the predictor and the full step."""
+		deterministic = self._deterministic_displacement(dt)
+		self._generate_random_vector()
+		noise = self._stochastic_product()
+		proposal = deterministic + math.sqrt(2 * dt) * noise
+
+		def reflect(displacement):
+			return reflect_sphere_step(
+				self.beads, self.mobile_bead_indices, self.connection_matrix,
+				self.box_length, self.inp["overlap_treshold"], displacement,
+				self.D, self.inp["max_move_attempts"])
+
+		if self.propagation_scheme == "midpoint" and update_diffusion:
+			# Never evaluate lubrication inside a hard core. The predictor
+			# is temporary: the corrected path starts at the original q.
+			predictor = reflect(proposal / self.m_midpoint)
+			positions = [bead.r for bead in self.mobile_beads]
+			D0, rij0 = self.D, self.rij
+			lubricated = self.hydrodynamics in _LUBRICATED
+			if lubricated:
+				Mff0, Rff0 = self.Mff, self.Rff
+			try:
+				for bead, xyz in zip(self.mobile_beads, predictor):
+					bead.r = xyz
+				self._compute_rij_matrix()
+				if build_Dff:
+					self._compute_Dff_matrix()
+				force_drift, noise_drift = self._midpoint_corrections(
+					dt, D0, self.B, deterministic, noise, lubricated and build_Dnf)
+				proposal += force_drift + noise_drift
+			finally:
+				for bead, xyz in zip(self.mobile_beads, positions):
+					bead.r = xyz
+				self.D, self.rij = D0, rij0
+				if lubricated:
+					self.Mff, self.Rff = Mff0, Rff0
+
+		for bead, xyz in zip(self.mobile_beads, reflect(proposal)):
+			if bead.r.dtype == np.float64:
+				bead.r[:] = xyz
+			else:
+				bead.r = xyz.copy()
+
+	#-------------------------------------------------------------------------------
+
+	def _midpoint_corrections(self, dt, D0, B0, deterministic_displacement, noise_product, use_resistance):
+		z = solve_triangular(B0.T, self.N, lower=False)
+		if use_resistance:
+			# D* = kBT M*. Reuse the initial dt M0 F displacement.
+			Mz, MF = self._solve_midpoint_resistance(z)
+			predictor_noise = self.kBT * Mz
+			deterministic_drift = self.m_midpoint / 2 * (dt * MF - deterministic_displacement)
+		else:
+			# Plain RPY or a frozen total diffusion matrix.
+			predictor_noise = self.D @ z
+			deterministic_drift = self.m_midpoint * dt / ( 2 * self.kBT ) * ( self.D - D0 ) @ self.F
+		stochastic_drift = self.m_midpoint / 2 * math.sqrt(2 * dt) * (predictor_noise - noise_product)
+		return deterministic_drift, stochastic_drift
 
 	#-------------------------------------------------------------------------------
 

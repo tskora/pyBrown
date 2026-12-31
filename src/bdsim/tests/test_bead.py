@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.abspath( os.path.join(os.path.dirname(__file__), '..'
 import unittest
 
 from pyBrown.bead import Bead, overlap, overlap_pbc, distance, distance_pbc, pointer_pbc, pole_pointer_pbc, pole_distance_pbc, compute_pointer_pbc_matrix, compute_pointer_immobile_pbc_matrix, check_overlaps, build_connection_matrix, angle_pbc
+from pyBrown.bead import reflect_sphere_step
 from pyBrown.plane import Plane
 
 #-------------------------------------------------------------------------------
@@ -538,6 +539,91 @@ class TestBead(unittest.TestCase):
 		self.assertFalse( check_overlaps(beads, box_length, overlap_treshold, connection_matrix) )
 
 	#---------------------------------------------------------------------------
+
+
+	def _reflected(self, beads, displacement, diffusion=None, gap=0., limit=10, L=40.):
+		indices = [i for i, b in enumerate(beads) if b.mobile]
+		if diffusion is None:
+			diffusion = np.ones(3 * len(indices))
+		return reflect_sphere_step(beads, indices, build_connection_matrix(beads), L, gap,
+		                           displacement, diffusion, limit)
+
+	def test_reflection_uses_first_contact_and_only_unspent_path(self):
+		# Initial separation 3.2, contact at 2.2, unused distance 0.5.
+		beads = [Bead([0., 0., 0.], 1.), Bead([3.2, 0., 0.], 1.)]
+		step = [1.5, 0., 0., 0., 0., 0.]
+		q = self._reflected(beads, step, gap=.2)
+		np.testing.assert_allclose(q, [[1., 0., 0.], [3.7, 0., 0.]], atol=1e-12)
+		# D1:D2 = 2:1, so 2/3 of the correction goes to the first sphere.
+		beads[0].a, beads[1].a = .5, 1.5
+		q = self._reflected(beads, step, np.repeat([2., 1.], 3), gap=.2)
+		np.testing.assert_allclose(q[:, 0], [1.5-2./3., 3.2+1./3.], atol=1e-12)
+
+	def test_reflection_oblique_incidence_fixed_sphere(self):
+		# At (-sqrt(3), 1) the incident x direction deflects by 120 degrees.
+		beads = [Bead([0., 0., 0.], 1., mobile=False), Bead([-3., 1., 0.], 1.)]
+		q = self._reflected(beads, [3., 0., 0.])
+		np.testing.assert_allclose(q[0], [-1.5*np.sqrt(3), 2.5, 0.], atol=1e-12)
+		np.testing.assert_array_equal(beads[0].r, np.zeros(3))
+
+	def test_reflection_hidden_crossing_periodic_image_and_bond(self):
+		# Both endpoints are legal. The nearest image changes during the step.
+		beads = [Bead([-4., 0., 0.], 1., bead_id=1),
+		         Bead([4., 0., 0.], 1., mobile=False, bead_id=2)]
+		q = self._reflected(beads, [-15., 0., 0.], L=20.)
+		np.testing.assert_allclose(q[0], [-9., 0., 0.], atol=1e-12)
+		beads[0].bonded_with.append(2)
+		q = self._reflected(beads, [-15., 0., 0.], L=20.)
+		np.testing.assert_allclose(q[0], [-19., 0., 0.], atol=1e-12)
+
+	def test_reflection_pass_through_and_long_step(self):
+		beads = [Bead([-3., 0., 0.], 1.), Bead([0., 0., 0.], 1., mobile=False)]
+		q = self._reflected(beads, [6., 0., 0.])
+		np.testing.assert_allclose(q[0], [-7., 0., 0.], atol=1e-12)
+		q = self._reflected(beads, [22., 0., 0.], L=20.)
+		np.testing.assert_allclose(q[0], [-13., 0., 0.], atol=1e-12)
+
+	def test_reflection_tangent_and_endpoint_at_contact(self):
+		beads = [Bead([-3., 2., 0.], 1.), Bead([0., 0., 0.], 1., mobile=False)]
+		q = self._reflected(beads, [6., 0., 0.])
+		np.testing.assert_array_equal(q[0], [3., 2., 0.])
+		beads[0].r[1] = 0.
+		q = self._reflected(beads, [1., 0., 0.])
+		self.assertLess(q[0, 0], -2.)
+		self.assertAlmostEqual(q[0, 0], -2., places=11)
+
+	def test_reflection_multiple_contacts_and_limit(self):
+		beads = [Bead([-3., 0., 0.], 1., mobile=False), Bead([0., 0., 0.], 1.),
+		         Bead([3., 0., 0.], 1., mobile=False)]
+		# Hits x=1 first (later pair in the loop), then x=-1.
+		q = self._reflected(beads, [4.5, 0., 0.], limit=2)
+		np.testing.assert_allclose(q[0], [.5, 0., 0.], atol=1e-12)
+		with self.assertRaisesRegex(RuntimeError, "reflections exceeded"):
+			self._reflected(beads, [4.5, 0., 0.], limit=1)
+		np.testing.assert_array_equal(beads[1].r, np.zeros(3))
+
+	def test_reflection_conormal_and_spectator_motion(self):
+		beads = [Bead([0., 0., 0.], 1.), Bead([11., 0., 0.], 1., mobile=False),
+		         Bead([3., 0., 0.], 1.), Bead([0., 8., 0.], 1.)]
+		start = np.array([b.r for b in beads if b.mobile]).ravel()
+		D = np.eye(9)
+		D[0, 7] = D[7, 0] = .25
+		D[3, 7] = D[7, 3] = -.1
+		v = np.zeros(9)
+		v[0] = 2.
+		q = self._reflected(beads, v, D)
+		unspent = v/2
+		out = q.ravel() - start - unspent
+		# Independently whiten the coordinates, reflect, then transform back.
+		B = np.linalg.cholesky(D)
+		g = np.array([1., 0., 0., -1., 0., 0., 0., 0., 0.])
+		n = B.T @ g
+		H = np.eye(9) - 2*np.outer(n, n)/(n @ n)
+		expected = B @ H @ np.linalg.solve(B, unspent)
+		np.testing.assert_allclose(out, expected, rtol=0., atol=1e-12)
+		self.assertAlmostEqual(out[7], -.35)
+		self.assertAlmostEqual(g @ out, -g @ unspent)
+		self.assertAlmostEqual(out @ np.linalg.solve(D, out), unspent @ np.linalg.solve(D, unspent))
 
 	def test_angle_pbc_0(self):
 

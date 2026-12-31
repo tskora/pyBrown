@@ -702,6 +702,137 @@ class TestBox(unittest.TestCase):
 		with self.assertRaisesRegex(ValueError, "hydrodynamics"):
 			Box(beads, dict(self.mock_input, seed=7, hydrodynamics="rpybeenakker"))
 
+
+	def test_reflection_options(self):
+		for opts, reason in [({"collision_method": "retry"}, "collision_method"),
+		                     ({"check_overlaps": False}, "check_overlaps"), ({"walls": {}}, "walls"),
+		                     ({"max_move_attempts": 0}, "max_move_attempts"),
+		                     ({"hydrodynamics": "rpy_lub", "overlap_treshold": -.01}, "overlap_treshold")]:
+			inp = dict(self.mock_input, seed=5, collision_method="reflect")
+			inp.update(opts)
+			with self.subTest(opts=opts), self.assertRaisesRegex(ValueError, reason):
+				Box([Bead(np.zeros(3), 1.)], inp)
+
+	def test_reflection_needs_updated_library(self):
+		with patch("pyBrown.bead._first_contact", None):
+			inp = dict(self.mock_input, seed=3)
+			Box([Bead(np.zeros(3), 1.)], inp)
+			with self.assertRaisesRegex(RuntimeError, "libpyBrown"):
+				Box([Bead(np.zeros(3), 1.)], dict(inp, collision_method="reflect"))
+
+	def test_reflection_refreshes_hi_on_reaction(self):
+		for hydro in ("rpy", "rpy_lub"):
+			inp = dict(self.mock_input, seed=3, collision_method="reflect", hydrodynamics=hydro,
+			           propagation_scheme="midpoint", m_midpoint=100, lubrication_cutoff=2)
+			beads = [Bead([3.*i, 0., 0.], 1., label=label, bead_id=i)
+			         for i, label in enumerate("ABCD")]
+			b = Box(beads, inp)
+			b.propagate(.0001)
+			b.inp["reaction_configuration_strings"] = ["freeze | A+B->C | dist A B < 4 | freeze"]
+			b._initialize_reactions()
+			pos = np.array([v.r for v in beads[:2]])
+			b.propagate(.0001, False, False, False)
+			self.assertEqual(b.mobile_bead_indices, [2, 3])
+			self.assertEqual(b.D.shape, (6, 6))
+			self.assertEqual(b.draw_count, 18)
+			np.testing.assert_array_equal(pos, [v.r for v in beads[:2]])
+
+	def test_reflection_no_collision_matches_free_step(self):
+		for hydro in ALL_MODES:
+			for scheme in ("ermak", "midpoint"):
+				with self.subTest(hydro=hydro, scheme=scheme):
+					b, _ = self._box_with_saved_matrices(hydro)
+					b.propagation_scheme = scheme
+					r = cp.deepcopy(b)
+					r.inp["collision_method"] = "reflect"
+					for i in range(4):
+						for box in (b, r):
+							box.propagate(.0001, i%2 == 0, i != 3, True)
+						np.testing.assert_array_equal(b.N, r.N)
+						np.testing.assert_allclose([v.r for v in b.beads], [v.r for v in r.beads],
+						                           rtol=0., atol=2.e-11)
+
+	def test_reflection_ermak_full_hydrodynamic_response(self):
+		# Prescribe a collision. A third, off-axis bead has a nonzero response.
+		for hydro in ALL_MODES:
+			with self.subTest(hydro=hydro):
+				inp = dict(self.mock_input, seed=4, collision_method="reflect", hydrodynamics=hydro,
+				           lubrication_cutoff=2, ewald_alpha=np.sqrt(np.pi), ewald_real=2, ewald_imag=2)
+				x = np.array([[0., 0., 0.], [2.05, 0., 0.], [1., 3., 0.]])
+				b = Box([Bead(r, 1.) for r in x], inp)
+				v = np.zeros(9)
+				v[0] = .1
+				with patch.object(b, "_stochastic_product", return_value=v):
+					b.propagate(.5, cholesky=False)
+				D = b.D if b.D.ndim == 2 else np.diag(b.D)
+				g = np.array([1., 0., 0., -1., 0., 0., 0., 0., 0.])
+				expected = x.ravel() + v - .1*(D @ g)/(g @ D @ g)
+				np.testing.assert_allclose(np.array([bead.r for bead in b.beads]).ravel(),
+				                           expected, rtol=0., atol=1e-11)
+				self.assertEqual(b.draw_count, 9)
+				self.assertFalse(b._check_overlaps())
+				if hydro != "nohi":
+					np.testing.assert_allclose(b.B @ b.B.T, b.D, rtol=1e-12, atol=1e-14)
+					self.assertGreater(np.linalg.norm(b.beads[2].r-x[2]), 1.e-6)
+
+	def test_reflection_single_draw_and_restart(self):
+		for hydro in ALL_MODES:
+			for scheme in ("ermak", "midpoint"):
+				with self.subTest(hydro=hydro, scheme=scheme):
+					inp = dict(self.mock_input, seed=1, collision_method="reflect", hydrodynamics=hydro,
+					           propagation_scheme=scheme, m_midpoint=100, overlap_treshold=.01,
+					           lubrication_cutoff=2, ewald_alpha=np.sqrt(np.pi), ewald_real=2, ewald_imag=2)
+					b = Box([Bead([0., 0., 0.], 1.), Bead([2.010001, 0., 0.], 1.)], inp)
+					b.propagate(.0001)
+					self.assertEqual(b.draw_count, 6)
+					self.assertFalse(b._check_overlaps())
+					r = pickle.loads(pickle.dumps(b))
+					for i in range(6):
+						for box in (b, r):
+							box.propagate(.0001, i%3==0, i%2==0, i%4==0)
+							self.assertFalse(box._check_overlaps())
+						self.assertEqual(r.draw_count, 6*(i+2))
+						np.testing.assert_array_equal([v.r for v in b.beads], [v.r for v in r.beads])
+
+	def test_reflection_midpoint_predictor_is_safe_and_temporary(self):
+		# The raw predictor moves 0.1 into a gap of 0.06. A failed
+		# resistance solve must leave both coordinates and matrices intact.
+		b, _ = self._box_with_saved_matrices("rpy_lub")
+		b.inp.update(collision_method="reflect", overlap_treshold=.01)
+		b.m_midpoint = 2
+		b.beads[1].r[:] = [2.57, 0., 0.]
+		b.F[:] = 0.
+		start = [v.r.copy() for v in b.beads]
+		b._compute_rij_matrix()
+		b._compute_Dff_matrix()
+		b._compute_Dtot_matrix(cholesky=True)
+		saved = {key: (getattr(b, key), getattr(b, key).copy()) for key in ("D", "B", "Mff", "Rff", "R")}
+		rij = b.rij
+		def observe(z):
+			self.assertFalse(b._check_overlaps())
+			self.assertAlmostEqual(np.linalg.norm(b.beads[1].r-b.beads[0].r), 2.55, places=10)
+			raise RuntimeError("predictor test")
+		with patch.object(b, "_stochastic_product", return_value=np.array([.2, 0., 0., 0., 0., 0.])), \
+		     patch.object(b, "_solve_midpoint_resistance", side_effect=observe):
+			with self.assertRaisesRegex(RuntimeError, "predictor test"):
+				b._reflected_step(.5, True, True, True)
+		self._assert_matrices_restored(b, saved)
+		self.assertIs(b.rij, rij)
+		np.testing.assert_array_equal([v.r for v in b.beads], start)
+
+	def test_reflection_includes_external_force_and_fixed_bead(self):
+		for scheme in ("ermak", "midpoint"):
+			inp = dict(self.mock_input, seed=1, collision_method="reflect",
+			           propagation_scheme=scheme, m_midpoint=2, immobile_labels=["fixed"])
+			beads = [Bead([0., 0., 0.], 1., label="fixed"), Bead([-3., 0., 0.], 1.)]
+			b = Box(beads, inp)
+			b.Fex = np.array([1.5*b.kBT/b.D[0], 0., 0.])
+			with patch.object(b, "_stochastic_product", return_value=np.zeros(3)):
+				b.propagate(1.)
+			np.testing.assert_allclose(beads[1].r, [-2.5, 0., 0.], rtol=0., atol=1.e-12)
+			np.testing.assert_array_equal(beads[0].r, np.zeros(3))
+			self.assertEqual(b.draw_count, 3)
+
 	def test_beenakker_cli_and_restart(self):
 
 		from pathlib import Path
@@ -713,12 +844,15 @@ class TestBox(unittest.TestCase):
 		with TemporaryDirectory() as tmp:
 			st, xyz, rst, cfg = [Path(tmp)/name for name in ("in.str", "out.xyz", "out.rst", "run.json")]
 			st.write_text("sub A 1 0 0 0 1 0 2 0 1\nsub B 2 3 1 0 1 0 2 0 1\n")
-			for hydro in ("rpy_beenakker", "rpy_beenakker_lub"):
-				with self.subTest(hydro=hydro):
+			for hydro, method in (("rpy_beenakker", None), ("rpy_beenakker_lub", None),
+			                      ("rpy_beenakker", "reflect"), ("rpy_beenakker_lub", "reflect")):
+				with self.subTest(hydro=hydro, method=method):
 					inp = dict(input_str_filename=str(st), output_xyz_filename=str(xyz),
 					           output_rst_filename=str(rst), rst_write_freq=2, number_of_steps=5,
 					           box_length=35., T=298., viscosity=0.01, dt=1e-4, seed=19,
 					           hydrodynamics=hydro, propagation_scheme="midpoint", diff_freq=3)
+					if method:
+						inp["collision_method"] = method
 					cfg.write_text(json.dumps(inp))
 					run = runpy.run_path(str(root / "BD.py"))["main"]
 					restart = runpy.run_path(str(root / "BD-restart.py"))["main"]
@@ -728,6 +862,12 @@ class TestBox(unittest.TestCase):
 						_, step, b = [pickle.load(f) for _ in range(3)]
 					self.assertEqual((step, b.hydrodynamics, b.m_max, b.n_max), (4, hydro, 3, 3))
 					self.assertEqual(b.alpha, np.sqrt(np.pi))
+					self.assertEqual(b.inp["collision_method"], method or "resample")
+					before = xyz.read_bytes()
+					cfg.write_text(json.dumps({"collision_method": "reflect", "check_overlaps": False}))
+					result = runner.invoke(restart, [str(rst), "-j", str(cfg)])
+					self.assertIsInstance(result.exception, ValueError)
+					self.assertEqual(before, xyz.read_bytes())
 					cfg.write_text(json.dumps({"number_of_steps": 8}))
 					result = runner.invoke(restart, [str(rst), "-j", str(cfg)])
 					self.assertEqual(result.exit_code, 0, repr(result.exception))

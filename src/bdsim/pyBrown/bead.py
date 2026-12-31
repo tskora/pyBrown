@@ -389,3 +389,96 @@ def get_bead_with_id(beads, bead_id):
 	return None
 
 #-------------------------------------------------------------------------------
+
+_first_contact = getattr(lib, "first_sphere_contact", None)
+if _first_contact is not None:
+	_first_contact.argtypes = [_double_input, _double_input, _double_input, _int_input,
+	                           ctypes.c_int, ctypes.c_double, ctypes.c_double, _double_output]
+	_first_contact.restype = ctypes.c_int
+
+
+def require_reflection_library():
+	"""Check for the swept-sphere kernel before opening output files."""
+	if _first_contact is None:
+		raise RuntimeError("Rebuild and reinstall libpyBrown for collision_method='reflect'")
+
+
+def _reflect_remaining(step, diffusion, mobile, i, j, normal):
+	"""Reflect in diffusion-scaled coordinates using the sparse contact normal."""
+	# g has +normal at i, -normal at j and no entries for fixed spheres.
+	# Compute Dg from at most six columns. Dense HI can move other beads too.
+	dg = np.zeros_like(step)
+	speed = 0.
+	for bead, sign in ((i, 1.), (j, -1.)):
+		k = mobile[bead]
+		if k < 0:
+			continue
+		index = slice(3*k, 3*k+3)
+		speed += sign * (normal @ step[index])
+		if diffusion.ndim == 1:
+			dg[index] = sign * diffusion[index] * normal
+		else:
+			dg += sign * (diffusion[:, index] @ normal)
+
+	rate = 0.
+	for bead, sign in ((i, 1.), (j, -1.)):
+		k = mobile[bead]
+		if k >= 0:
+			rate += sign * (normal @ dg[3*k:3*k+3])
+	if not np.isfinite(rate) or rate <= 0.:
+		raise ValueError("Nonpositive diffusion along the contact normal")
+	step -= (2.*speed/rate)*dg
+
+
+def reflect_sphere_step(beads, mobile_indices, connections, box_length, gap,
+                        displacement, diffusion, max_events):
+	"""Return final mobile positions after sequential hard-sphere reflections.
+
+	Each collision reflects the unspent displacement using the diffusion
+	matrix at the beginning of the step. Fixed beads and excluded pairs
+	use the same conventions as check_overlaps. No bead is modified here.
+	"""
+	require_reflection_library()
+	n = len(beads)
+	q = np.array([b.r for b in beads], dtype=np.float64).reshape(n, 3)
+	radii = np.fromiter((b.a for b in beads), dtype=np.float64, count=n)
+	indices = np.asarray(mobile_indices, dtype=np.intp)
+	connections = np.require(connections, dtype=np.intc, requirements=['C', 'A'])
+	remaining = np.array(displacement, dtype=np.float64, copy=True).reshape(-1)
+	if connections.shape != (n, n) or remaining.size != 3*len(indices):
+		raise ValueError("Inconsistent particle or displacement dimensions")
+	if not np.isfinite(box_length) or box_length <= 0. or not np.isfinite(gap):
+		raise ValueError("Reflections require a positive finite box length and a finite gap")
+	if not np.isfinite(q).all() or not np.isfinite(radii).all() or (radii <= 0.).any():
+		raise ValueError("Reflections require finite positions and positive radii")
+	if len(indices) == 0:
+		return q[indices]
+	mobile = np.full(n, -1, dtype=np.intp)
+	mobile[indices] = np.arange(len(indices))
+	step = np.zeros_like(q)
+	hit = np.empty(6)
+	events = 0
+	while True:
+		# Split unusually long paths without splitting the stochastic time step.
+		speed = np.max(np.abs(remaining))
+		if not np.isfinite(speed):
+			raise ValueError("Non-finite displacement during reflection")
+		fraction = 1. if speed <= box_length/2 else (box_length/2)/speed
+		if fraction < 1.e-6:
+			raise ValueError("Excessive displacement during reflection, reduce the time step")
+		step[indices] = (remaining*fraction).reshape(-1, 3)
+		if _first_contact(q, step, radii, connections, n, box_length, gap, hit):
+			if events >= max_events:
+				raise RuntimeError("Maximum number of sphere reflections exceeded")
+			q += hit[0]*step
+			remaining *= 1. - fraction*hit[0]
+			_reflect_remaining(remaining, diffusion, mobile, int(hit[1]), int(hit[2]), hit[3:])
+			events += 1
+		else:
+			q += step
+			if fraction == 1.:
+				break
+			remaining *= 1. - fraction
+	if events and lib.check_overlaps(q, radii, n, box_length, gap, connections):
+		raise RuntimeError("Unresolved overlap after sphere reflection")
+	return q[indices]

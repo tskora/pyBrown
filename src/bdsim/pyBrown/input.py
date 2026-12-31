@@ -17,7 +17,7 @@
 import numpy as np
 import json
 
-from pyBrown.bead import Bead
+from pyBrown.bead import Bead, require_reflection_library
 
 #-------------------------------------------------------------------------------
 
@@ -26,6 +26,22 @@ BEENAKKER_MODES = ("rpy_beenakker", "rpy_beenakker_lub")
 
 def normalize_simulation_options(data):
     """Apply method-specific defaults and handle retired options."""
+    collision = data.get("collision_method", "resample")
+    if collision not in ("resample", "reflect"):
+        raise ValueError(f"Unknown collision_method: {collision!r}")
+    if collision == "reflect":
+        if not data.get("check_overlaps", True):
+            raise ValueError("collision_method='reflect' requires check_overlaps=true")
+        if "walls" in data:
+            raise ValueError("collision_method='reflect' handles spheres only, not walls")
+        if data.get("propagation_scheme", "ermak") not in ("ermak", "midpoint"):
+            raise ValueError("Sphere reflections require ermak or midpoint")
+        if data.get("m_midpoint", 100) <= 0 or data.get("max_move_attempts", 1) <= 0:
+            raise ValueError("Sphere reflections require positive m_midpoint and max_move_attempts")
+        if str(data.get("hydrodynamics", "")).endswith("_lub") and data.get("overlap_treshold", 0) < 0:
+            raise ValueError("Sphere reflections with lubrication require overlap_treshold >= 0")
+        require_reflection_library()
+
     if data.get("hydrodynamics") in BEENAKKER_MODES:
         # Apply before the CLI fills in the legacy Smith cutoffs of zero.
         data = data.copy()

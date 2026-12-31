@@ -45,7 +45,7 @@ def main(input_filename):
 				"lubrication_cutoff": 1,
 				"seed": None, "immobile_labels": [],
 				"propagation_scheme": "ermak", "m_midpoint": 100,
-				"check_overlaps": True,
+				"check_overlaps": True, "collision_method": "resample",
 				"external_force": [0.0, 0.0, 0.0],
 				"lennard_jones_6": False, "lennard_jones_12": False,
 				"lennard_jones_alpha": 4.0, "energy_unit": "joule",

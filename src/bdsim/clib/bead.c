@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see https://www.gnu.org/licenses.
 
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -230,3 +231,78 @@ static double distance_pbc(double rx, double ry, double rz, double box_length)
 }
 
 // -------------------------------------------------------------------------------
+
+/* Earliest intersection of a relative displacement segment with any
+ * periodic image of a hard sphere. The caller limits each segment to at
+ * most half a box per bead. Return (t, i, j, nx, ny, nz) in hit.
+ * q and step have one row per bead, including zero steps for fixed beads. */
+int first_sphere_contact(const double *q, const double *step, const double *radii,
+                         const int *excluded, int count, double L, double gap,
+                         double *hit)
+{
+	const double invL = 1.0 / L;
+	/* Leave a roundoff margin because the overlap test rejects equality. */
+	const double pad = 16.0 * DBL_EPSILON * L;
+	double earliest = 1.0;
+	int found = 0;
+	for (int i = 0; i < count; ++i)
+	for (int j = i + 1; j < count; ++j)
+	{
+		if (excluded[(size_t)i*count + j]) continue;
+		const double radius = radii[i] + radii[j] + gap;
+		if (radius <= 0.0) continue;
+		const double R = radius + pad;
+		double d[3], v[3];
+		int k;
+		/* Reject only when the whole swept segment misses on this axis.
+		 * Checking the final distance alone would miss pass-throughs. */
+		for (k = 0; k < 3; ++k)
+		{
+			d[k] = q[3*i+k] - q[3*j+k];
+			v[k] = step[3*i+k] - step[3*j+k];
+			const double reach = R + earliest*fabs(v[k]);
+			if (fabs(d[k]) > reach && fabs(d[k]) < L - reach) break;
+		}
+		if (k < 3) continue;
+		const double vv = v[0]*v[0] + v[1]*v[1] + v[2]*v[2];
+		if (vv == 0.0) continue;
+
+		/* Only enumerate image centres inside the padded bounding box.
+		 * The closest image can change during the segment. */
+		double lo[3], hi[3];
+		for (k = 0; k < 3; ++k)
+		{
+			d[k] -= L * nearbyint(d[k] * invL);
+			const double end = d[k] + earliest*v[k];
+			lo[k] = ceil((fmin(d[k], end) - R) * invL);
+			hi[k] = floor((fmax(d[k], end) + R) * invL);
+		}
+		for (double ix = lo[0]; ix <= hi[0]; ++ix)
+		for (double iy = lo[1]; iy <= hi[1]; ++iy)
+		for (double iz = lo[2]; iz <= hi[2]; ++iz)
+		{
+			const double x = d[0] - ix*L, y = d[1] - iy*L, z = d[2] - iz*L;
+			const double b = x*v[0] + y*v[1] + z*v[2];
+			if (b >= 0.0) continue;
+			const double rr = x*x + y*y + z*z;
+			/* A tangent with a clear endpoint needs no impulse. Otherwise
+			 * the roundoff margin alone would deflect it by O(sqrt(eps)). */
+			if (b*b <= vv*(rr - radius*radius) && rr + 2*b + vv > R*R) continue;
+			const double c = rr - R*R;
+			const double discriminant = b*b - vv*c;
+			if (discriminant <= 0.0) continue;
+			/* Stable smaller root of vv*t^2 + 2*b*t + c = 0. */
+			const double t = fmax(0., c / (sqrt(discriminant) - b));
+			if (t > earliest || (found && t == earliest)) continue;
+			earliest = t;
+			found = 1;
+			hit[0] = t;
+			hit[1] = i;
+			hit[2] = j;
+			hit[3] = (x + t*v[0])/R;
+			hit[4] = (y + t*v[1])/R;
+			hit[5] = (z + t*v[2])/R;
+		}
+	}
+	return found;
+}

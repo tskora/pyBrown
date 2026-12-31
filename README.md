@@ -85,6 +85,20 @@ of **each** lattice index. Smith bounds the sum of absolute indices. Explicit
 cutoffs, including zero, are respected. Check convergence when changing these
 parameters.
 
+## Hard-sphere reflections
+
+Set `"collision_method": "reflect"` with `"check_overlaps": true` to reflect
+the unused part of each step at the first sphere contact and continue
+through subsequent collisions. The default `"resample"` retains the original
+redraw algorithm. Rebuild and reinstall `libpyBrown` when upgrading.
+
+Reflections support `ermak`, `midpoint` and all existing hydrodynamics modes.
+They exclude bonded pairs and cannot be combined with `walls`. The extension
+to configuration-dependent diffusion is experimental. With lubrication use a
+small positive `overlap_treshold` and check time-step convergence near
+contact. See [Hard-sphere collisions](docs/source/getting_started/preparing_input.rst#hard-sphere-collisions)
+for the algorithm, noise refresh rules and limitations.
+
 ## Stochastic drift
 
 For lubricated dynamics with stochastic drift, choose `"propagation_scheme": "midpoint"`.
