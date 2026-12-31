@@ -21,8 +21,18 @@ from pyBrown.bead import Bead
 
 #-------------------------------------------------------------------------------
 
+BEENAKKER_MODES = ("rpy_beenakker", "rpy_beenakker_lub")
+
+
 def normalize_simulation_options(data):
-    """Reject removed online measurements and accept the disabled legacy diagnostic."""
+    """Apply method-specific defaults and handle retired options."""
+    if data.get("hydrodynamics") in BEENAKKER_MODES:
+        # Apply before the CLI fills in the legacy Smith cutoffs of zero.
+        data = data.copy()
+        data.setdefault("ewald_alpha", np.sqrt(np.pi))
+        data.setdefault("ewald_real", 3)
+        data.setdefault("ewald_imag", 3)
+
     for key in ("measure_flux", "measure_concentration"):
         if key in data:
             raise ValueError(f"{key} was removed from the integrator. "

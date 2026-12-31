@@ -24,7 +24,7 @@ import unittest
 from scipy.special import erfc
 
 from pyBrown.bead import Bead, compute_pointer_pbc_matrix
-from pyBrown.diffusion import RPY_M_matrix, RPY_Smith_M_matrix, JO_2B_R_matrix, JO_R_lubrication_correction_matrix
+from pyBrown.diffusion import RPY_M_matrix, RPY_Smith_M_matrix, RPY_Beenakker_M_matrix, JO_2B_R_matrix, JO_R_lubrication_correction_matrix
 
 #-------------------------------------------------------------------------------
 
@@ -728,6 +728,125 @@ class TestDiffusionVsPython(unittest.TestCase):
 				self.assertAlmostEqual(c_ish[i][j], python_ish[i][j], places = 7)
 
 #-------------------------------------------------------------------------------
+
+class TestBeenakker(unittest.TestCase):
+	"""Periodic mobilities at unit viscosity. All distances use the same units."""
+
+	def matrix(self, beads, L=750., alpha=np.sqrt(np.pi), m=3, n=3):
+		pointers = compute_pointer_pbc_matrix(beads, L)
+		return RPY_Beenakker_M_matrix(beads, pointers, L, alpha, m, n)
+
+	def test_cubic_self_mobility(self):
+		# Regular part of the cubic periodic Green function plus the RPY Faxen term.
+		for a, L in ((51., 375.), (51., 750.), (2., 200.)):
+			z = a/L
+			expected = 1 - 2.837297479480619*z + 4*np.pi*z**3/3
+			M = self.matrix([Bead(np.zeros(3), a)], L)
+			np.testing.assert_allclose(6*np.pi*a*M, expected*np.eye(3), rtol=0, atol=2e-13)
+
+	def test_equal_pair_and_smith_regression(self):
+		beads = [Bead([0., 0., 0.], 51.), Bead([150., 0., 0.], 51.)]
+		# Independent sums of Beenakker (4)-(6) with forces +F and -F.
+		relative = np.diag([0.516650650470049, 0.722617674622113, 0.722617674622113])
+		M = self.matrix(beads) * (6*np.pi*51)
+		np.testing.assert_allclose(M[:3, :3] - M[:3, 3:], relative, rtol=0, atol=2e-13)
+		# Preserve the old BD_BOX convention even when both modes are used together.
+		p = compute_pointer_pbc_matrix(beads, 750.)
+		legacy = RPY_Smith_M_matrix(beads, p, 750., np.sqrt(np.pi), 2, 2) * (6*np.pi*51)
+		self.assertAlmostEqual(legacy[0, 0], 1.005852587, places=8)
+		self.assertAlmostEqual(legacy[0, 3], 0.391723650, places=8)
+
+	def test_direct_lattice_sum_for_balanced_forces(self):
+		# A fourth difference cancels moments through order three. The flow
+		# from each distant cell is O(r^-5), so we can sum free RPY directly.
+		a, L, d = 51., 750., 150.
+		indices = np.arange(-2, 3)
+		forces = np.array([1., -4., 6., -4., 1.])
+		beads = [Bead([i*d, 0., 0.], a) for i in indices]
+		velocity = (6*np.pi*a) * (self.matrix(beads, L)[6, ::3] @ forces)
+
+		x, y, z = np.mgrid[-32:33, -32:33, -32:33]
+		sphere = x*x + y*y + z*z <= 32**2
+		X = L*x[sphere]
+		transverse2 = L**2 * (y[sphere]**2 + z[sphere]**2)
+		direct = np.zeros_like(X)
+		for i, force in zip(indices, forces):
+			dx = X + i*d
+			r = np.sqrt(dx*dx + transverse2)
+			other = r > 0
+			q = a/r[other]
+			cos2 = (dx[other]/r[other])**2
+			direct[other] += force * (.75*q*(1+cos2) + .5*q**3*(1-3*cos2))
+			direct[~other] += force
+		# Allow for the finite spherical cutoff in the reference.
+		self.assertAlmostEqual(velocity/6, direct.sum()/6, delta=2e-9)
+
+	def test_unequal_pairs_against_independent_ewald_split(self):
+		# Use the Python O,Q pair sums with their uniform parts removed.
+		# No self terms from the legacy Smith implementation enter this reference.
+		L, alpha = 40., np.sqrt(np.pi)
+		ai, aj = 3., 1.5
+		for delta in ([16., -9., 7.], [4.5, 0., 0.], [2., -2., 1.], [.7, .3, -.5]):
+			with self.subTest(delta=delta):
+				beads = [Bead(np.zeros(3), ai), Bead(delta, aj)]
+				ref = Mij_rpy_smith_python(ai, aj, np.array(delta), L, alpha, 8, 8)
+				ref += np.eye(3) * (-1/(4*alpha**2*L) + (ai**2 + aj**2)/(6*L**3))
+				np.testing.assert_allclose(self.matrix(beads, L)[:3, 3:], ref, rtol=0, atol=2e-14)
+
+	def test_coincident_and_nearly_coincident_centers(self):
+		for a, b in ((2., 2.), (2., 1.)):
+			for r in (0., 1e-10):
+				beads = [Bead(np.zeros(3), a), Bead([r, -r, 0.], b)]
+				M = self.matrix(beads, 40.)
+				self.assertTrue(np.all(np.isfinite(M)))
+				# At coincidence the free-space term uses the larger sphere and
+				# the smooth periodic correction is the mean of both self corrections.
+				free = np.eye(3) / (6*np.pi)
+				ref = (M[:3, :3] + M[3:, 3:])/2 + free*(1/max(a,b) - .5/a - .5/b)
+				np.testing.assert_allclose(M[:3, 3:], ref, rtol=0, atol=1e-12)
+
+	def test_alpha_invariance_symmetry_and_permutation(self):
+		beads = [Bead([0., 0., 0.], 2.), Bead([5., 1., -4.], 1.5),
+		         Bead([8., 7., 2.], 1.), Bead([-9., 4., 7.], 2.5)]
+		M = self.matrix(beads, 20.)
+		np.testing.assert_array_equal(M, M.T)
+		self.assertGreater(np.linalg.eigvalsh(M).min(), 0.)
+		for alpha in (1.2, 2.3, 3.):
+			other = self.matrix(beads, 20., alpha, 6, 6)
+			np.testing.assert_allclose(other, M, rtol=0, atol=2e-14)
+		beads[1].translate(np.array([20., -40., 20.]))
+		permuted = self.matrix(beads[::-1], 20.)
+		idx = np.arange(12).reshape(4, 3)[::-1].ravel()
+		np.testing.assert_allclose(permuted, M[np.ix_(idx, idx)], rtol=0, atol=2e-14)
+
+	def test_independent_cutoffs(self):
+		# With zero cutoffs a single bead retains just Eq. (4)'s explicit term.
+		a, L, alpha = 1., 10., 1.7
+		beads = [Bead(np.zeros(3), a)]
+		def self_mobility(m, n):
+			return self.matrix(beads, L, alpha, m, n)[0, 0]*6*np.pi*a
+		u = alpha*a/L
+		self.assertAlmostEqual(self_mobility(0, 0), 1 + (-6*u + 40*u**3/3)/np.sqrt(np.pi), places=13)
+		self.assertNotAlmostEqual(self_mobility(1, 0), self_mobility(0, 1))
+		self.assertAlmostEqual(self_mobility(1, 0) + self_mobility(0, 1),
+		                       self_mobility(1, 1) + self_mobility(0, 0), places=13)
+
+	def test_buffer_and_parameter_checks(self):
+		beads = [Bead(np.zeros(3), 1.), Bead([2., 3., 1.], 1.)]
+		p = compute_pointer_pbc_matrix(beads, 10.)
+		args = 10., np.sqrt(np.pi), 3, 3
+		np.testing.assert_array_equal(RPY_Beenakker_M_matrix(beads, np.asfortranarray(p), *args),
+		                              self.matrix(beads, 10.))
+		with self.assertRaises(ValueError):
+			RPY_Beenakker_M_matrix(beads, p[:1], *args)
+		for L, alpha, m, n in ((0, 1., 1, 1), (10., 0., 1, 1), (10., np.nan, 1, 1),
+		                       (10., 1., -1, 1), (10., 1., 1, 1.5), (10., 1., 1, 2**32)):
+			with self.assertRaises(ValueError):
+				RPY_Beenakker_M_matrix(beads, p, L, alpha, m, n)
+		with self.assertRaises(ValueError):
+			self.matrix([Bead(np.zeros(3), 0.)])
+		self.assertEqual(self.matrix([]).shape, (0, 0))
+
 
 if __name__ == '__main__':
 

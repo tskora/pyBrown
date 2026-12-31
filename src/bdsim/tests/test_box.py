@@ -33,9 +33,13 @@ from scipy.linalg.lapack import dpotrf, dposv
 from pyBrown.bead import Bead, compute_pointer_pbc_matrix
 from pyBrown.box import Box
 from pyBrown.input import InputData
-from pyBrown.diffusion import RPY_M_matrix, RPY_Smith_M_matrix, JO_R_lubrication_correction_matrix
+from pyBrown.diffusion import RPY_M_matrix, RPY_Smith_M_matrix, RPY_Beenakker_M_matrix, JO_R_lubrication_correction_matrix
 
 #-------------------------------------------------------------------------------
+
+LUBRICATED_MODES = ("rpy_lub", "rpy_smith_lub", "rpy_beenakker_lub")
+ALL_MODES = ("nohi", "rpy", "rpy_smith", "rpy_beenakker") + LUBRICATED_MODES
+
 
 class TestBox(unittest.TestCase):
 
@@ -195,7 +199,7 @@ class TestBox(unittest.TestCase):
 
 	def test_legacy_lubricated_restart(self):
 
-		for hydro in ("rpy_lub", "rpy_smith_lub"):
+		for hydro in LUBRICATED_MODES:
 			with self.subTest(hydro=hydro):
 				b, _ = self._box_with_saved_matrices(hydro)
 				b.propagate(1e-4)
@@ -673,9 +677,76 @@ class TestBox(unittest.TestCase):
 
 	#---------------------------------------------------------------------------
 
+	def test_beenakker_input_and_diffusion(self):
+
+		beads = [Bead([0., 0., 0.], 2.), Bead([4., 1., 0.], 1.5)]
+		p = compute_pointer_pbc_matrix(beads, self.mock_input["box_length"])
+		for hydro in ("rpy_beenakker", "rpy_beenakker_lub"):
+			for scheme in ("midpoint", "ermak"):
+				with self.subTest(hydro=hydro, scheme=scheme):
+					inp = dict(self.mock_input, seed=7, hydrodynamics=hydro, propagation_scheme=scheme,
+					           m_midpoint=100, lubrication_cutoff=2, ewald_alpha=1.6, ewald_real=2, ewald_imag=3)
+					with open(self.test_filename, "w") as cfg:
+						json.dump(inp, cfg)
+					b = Box(cp.deepcopy(beads), InputData(self.test_filename).input_data)
+					M = RPY_Beenakker_M_matrix(beads, p, b.box_length, 1.6, 2, 3) * 1e19 / b.viscosity
+					if hydro.endswith("_lub"):
+						lub = JO_R_lubrication_correction_matrix(beads, p, 2, True)
+						self.assertGreater(np.linalg.norm(lub), 0.)
+						M = np.linalg.inv(np.linalg.inv(M) + lub * b.viscosity / 1e19)
+					with patch("pyBrown.box.RPY_Smith_M_matrix", side_effect=AssertionError("unexpected Smith call")):
+						b.propagate(1e-4)
+					np.testing.assert_allclose(b.D, b.kBT*M, rtol=2e-13, atol=1e-14)
+					np.testing.assert_allclose(b.B @ b.B.T, b.D, rtol=2e-13, atol=1e-14)
+					self.assertEqual(b.draw_count, 6)
+		with self.assertRaisesRegex(ValueError, "hydrodynamics"):
+			Box(beads, dict(self.mock_input, seed=7, hydrodynamics="rpybeenakker"))
+
+	def test_beenakker_cli_and_restart(self):
+
+		from pathlib import Path
+		from tempfile import TemporaryDirectory
+		from click.testing import CliRunner
+		import runpy
+		root = Path(__file__).resolve().parents[1]
+		runner = CliRunner()
+		with TemporaryDirectory() as tmp:
+			st, xyz, rst, cfg = [Path(tmp)/name for name in ("in.str", "out.xyz", "out.rst", "run.json")]
+			st.write_text("sub A 1 0 0 0 1 0 2 0 1\nsub B 2 3 1 0 1 0 2 0 1\n")
+			for hydro in ("rpy_beenakker", "rpy_beenakker_lub"):
+				with self.subTest(hydro=hydro):
+					inp = dict(input_str_filename=str(st), output_xyz_filename=str(xyz),
+					           output_rst_filename=str(rst), rst_write_freq=2, number_of_steps=5,
+					           box_length=35., T=298., viscosity=0.01, dt=1e-4, seed=19,
+					           hydrodynamics=hydro, propagation_scheme="midpoint", diff_freq=3)
+					cfg.write_text(json.dumps(inp))
+					run = runpy.run_path(str(root / "BD.py"))["main"]
+					restart = runpy.run_path(str(root / "BD-restart.py"))["main"]
+					result = runner.invoke(run, [str(cfg)])
+					self.assertEqual(result.exit_code, 0, repr(result.exception))
+					with rst.open("rb") as f:
+						_, step, b = [pickle.load(f) for _ in range(3)]
+					self.assertEqual((step, b.hydrodynamics, b.m_max, b.n_max), (4, hydro, 3, 3))
+					self.assertEqual(b.alpha, np.sqrt(np.pi))
+					cfg.write_text(json.dumps({"number_of_steps": 8}))
+					result = runner.invoke(restart, [str(rst), "-j", str(cfg)])
+					self.assertEqual(result.exit_code, 0, repr(result.exception))
+					resumed = xyz.read_bytes()
+					cfg.write_text(json.dumps(dict(inp, number_of_steps=8)))
+					result = runner.invoke(run, [str(cfg)])
+					self.assertEqual(result.exit_code, 0, repr(result.exception))
+					self.assertEqual(xyz.read_bytes(), resumed)
+					# NAM uses the same mode, but a reaction stops propagation.
+					del inp["number_of_steps"]
+					inp["reaction_configuration_strings"] = ["done | A+B->C | dist A B < 5 | end_simulation"]
+					cfg.write_text(json.dumps(inp))
+					result = runner.invoke(runpy.run_path(str(root / "BD-NAM.py"))["main"], [str(cfg)])
+					self.assertEqual(result.exit_code, 0, repr(result.exception))
+					self.assertIn("'done': 1", result.output)
+
 	def test_midpoint_single_cholesky(self):
 
-		for hydrodynamics in ("rpy", "rpy_lub", "rpy_smith_lub"):
+		for hydrodynamics in ("rpy", "rpy_lub", "rpy_smith_lub", "rpy_beenakker", "rpy_beenakker_lub"):
 			with self.subTest(hydrodynamics=hydrodynamics):
 				inp = dict(self.mock_input, seed=3, propagation_scheme="midpoint",
 				           hydrodynamics=hydrodynamics, m_midpoint=100,
@@ -754,7 +825,7 @@ class TestBox(unittest.TestCase):
 
 		# Reference the old full D* formula, including a nonuniform force.
 		dt = .02
-		for hydro in ("rpy_lub", "rpy_smith_lub"):
+		for hydro in LUBRICATED_MODES:
 			for rebuild_ff in (False, True):
 				for forced in (False, True):
 					with self.subTest(hydro=hydro, rebuild_ff=rebuild_ff, forced=forced):
@@ -790,7 +861,7 @@ class TestBox(unittest.TestCase):
 	def test_lubrication_factor_matches_dense_cholesky(self):
 
 		# A different square root would give the same covariance but change seeded paths.
-		for hydro in ("rpy_lub", "rpy_smith_lub"):
+		for hydro in LUBRICATED_MODES:
 			for scheme in ("midpoint", "ermak"):
 				with self.subTest(hydro=hydro, scheme=scheme):
 					b, saved = self._box_with_saved_matrices(hydro)
@@ -806,7 +877,7 @@ class TestBox(unittest.TestCase):
 
 	def test_lubrication_and_cholesky_can_refresh_independently(self):
 
-		for hydro in ("rpy_lub", "rpy_smith_lub"):
+		for hydro in LUBRICATED_MODES:
 			with self.subTest(hydro=hydro):
 				b, saved = self._box_with_saved_matrices(hydro)
 				b.beads[1].translate(np.array([.1, -.2, .3]))
@@ -836,7 +907,7 @@ class TestBox(unittest.TestCase):
 
 	def test_midpoint_lubrication_factors_initial_resistance_once_on_retries(self):
 
-		for hydro in ("rpy_lub", "rpy_smith_lub"):
+		for hydro in LUBRICATED_MODES:
 			with self.subTest(hydro=hydro):
 				b, _ = self._box_with_saved_matrices(hydro)
 				# Reject a predictor, then a completed step, then accept.
@@ -882,7 +953,7 @@ class TestBox(unittest.TestCase):
 
 	def test_midpoint_skips_resistance_solve_when_lubrication_frozen(self):
 
-		for hydro in ("rpy_lub", "rpy_smith_lub"):
+		for hydro in LUBRICATED_MODES:
 			for rebuild_ff in (False, True):
 				with self.subTest(hydro=hydro, rebuild_ff=rebuild_ff):
 					b, _ = self._box_with_saved_matrices(hydro)
@@ -893,7 +964,7 @@ class TestBox(unittest.TestCase):
 
 	def test_midpoint_restores_matrix_references(self):
 
-		for hydro in ("nohi", "rpy", "rpy_smith", "rpy_lub", "rpy_smith_lub"):
+		for hydro in ALL_MODES:
 			for build_Dff, build_Dnf in ((True, True), (False, True), (True, False), (False, False)):
 				with self.subTest(hydro=hydro, build_Dff=build_Dff, build_Dnf=build_Dnf):
 					b, saved = self._box_with_saved_matrices(hydro)
@@ -905,7 +976,7 @@ class TestBox(unittest.TestCase):
 
 	def test_midpoint_reuses_products(self):
 
-		for hydro in ("nohi", "rpy", "rpy_smith", "rpy_lub", "rpy_smith_lub"):
+		for hydro in ALL_MODES:
 			with self.subTest(hydro=hydro):
 				b, saved = self._box_with_saved_matrices(hydro)
 				# One rejected predictor, one rejected final move, one accepted move.
@@ -920,7 +991,7 @@ class TestBox(unittest.TestCase):
 
 	def test_ermak_reuses_products_on_rejection(self):
 
-		for hydro in ("nohi", "rpy", "rpy_smith", "rpy_lub", "rpy_smith_lub"):
+		for hydro in ALL_MODES:
 			with self.subTest(hydro=hydro):
 				b, saved = self._box_with_saved_matrices(hydro)
 				with patch.object(b, "_check_overlaps", side_effect=[True, False]), \
@@ -932,7 +1003,7 @@ class TestBox(unittest.TestCase):
 
 	def test_geometry_updates_follow_hydrodynamic_flags(self):
 
-		for hydro in ("nohi", "rpy", "rpy_smith", "rpy_lub", "rpy_smith_lub"):
+		for hydro in ALL_MODES:
 			for scheme in ("ermak", "midpoint"):
 				for ff, nf in ((True, True), (False, True), (True, False), (False, False)):
 					with self.subTest(hydro=hydro, scheme=scheme, ff=ff, nf=nf):

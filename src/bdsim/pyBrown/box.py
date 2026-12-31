@@ -22,14 +22,19 @@ from scipy.linalg import solve_triangular
 from scipy.linalg.lapack import dpotrf, dtrtri, dposv
 
 from pyBrown.bead import compute_pointer_pbc_matrix, compute_pointer_immobile_pbc_matrix, check_overlaps, build_connection_matrix
-from pyBrown.diffusion import RPY_M_matrix, RPY_Smith_M_matrix, JO_R_lubrication_correction_matrix
-from pyBrown.input import normalize_simulation_options
+from pyBrown.diffusion import (RPY_M_matrix, RPY_Smith_M_matrix, RPY_Beenakker_M_matrix,
+                               JO_R_lubrication_correction_matrix, validate_beenakker_parameters)
+from pyBrown.input import BEENAKKER_MODES, normalize_simulation_options
 from pyBrown.interactions import set_interactions, kcal_per_mole_to_joule, eV_to_joule
 from pyBrown.output import timing
 from pyBrown.plane import Plane
 from pyBrown.reactions import set_reactions
 
 #-------------------------------------------------------------------------------
+
+_LUBRICATED = ("rpy_lub", "rpy_smith_lub", "rpy_beenakker_lub")
+_SMITH = ("rpy_smith", "rpy_smith_lub")
+
 
 class Box():
 	"""This is a class representing simulation box and allowing to propagate dynamics.
@@ -60,10 +65,14 @@ class Box():
 			self._compute_Dff_matrix()
 			self._decompose_D_matrix()
 
-		if self.hydrodynamics == "rpy_smith" or self.hydrodynamics == "rpy_smith_lub":
+		elif self.hydrodynamics in _SMITH or self.hydrodynamics in BEENAKKER_MODES:
 			self._set_ewald_summation_parameters()
+			if self.hydrodynamics in BEENAKKER_MODES:
+				validate_beenakker_parameters(self.box_length, self.alpha, self.m_max, self.n_max)
+		elif self.hydrodynamics not in ("rpy", "rpy_lub"):
+			raise ValueError(f"Unknown hydrodynamics mode: {self.hydrodynamics!r}")
 
-		if self.hydrodynamics == "rpy_lub" or self.hydrodynamics == "rpy_smith_lub":
+		if self.hydrodynamics in _LUBRICATED:
 			self.lubrication_cutoff = self.inp["lubrication_cutoff"]
 			self.cichocki_correction = self.inp["cichocki_correction"]
 
@@ -192,7 +201,7 @@ class Box():
 			if build_Dff:
 				self._compute_Dff_matrix()
 
-			if build_Dnf and self.hydrodynamics in ("rpy_lub", "rpy_smith_lub"):
+			if build_Dnf and self.hydrodynamics in _LUBRICATED:
 				self._compute_Dtot_matrix(cholesky=cholesky)
 			elif cholesky:
 				self._decompose_D_matrix()
@@ -263,7 +272,7 @@ class Box():
 
 		B0 = self.B
 
-		lubricated = self.hydrodynamics in ("rpy_lub", "rpy_smith_lub")
+		lubricated = self.hydrodynamics in _LUBRICATED
 		if lubricated:
 
 			Mff0 = self.Mff
@@ -513,7 +522,7 @@ class Box():
 	def _hydrodynamic_geometry_needed(self, build_Dff, build_Dnf):
 
 		return self.hydrodynamics != "nohi" and (
-			build_Dff or (build_Dnf and self.hydrodynamics in ("rpy_lub", "rpy_smith_lub")))
+			build_Dff or (build_Dnf and self.hydrodynamics in _LUBRICATED))
 
 	#-------------------------------------------------------------------------------
 
@@ -540,41 +549,28 @@ class Box():
 
 			if self.inp["debug"]: print('far field diffusion matrix: {}\n'.format(self.D.tolist()))
 
-		elif self.hydrodynamics == "rpy":
+			return
 
-			self.D = RPY_M_matrix(self.mobile_beads, self.rij)
+		if self.hydrodynamics in _SMITH:
+			mobility = RPY_Smith_M_matrix(self.mobile_beads, self.rij, self.box_length, self.alpha, self.m_max, self.n_max)
+		elif self.hydrodynamics in BEENAKKER_MODES:
+			mobility = RPY_Beenakker_M_matrix(self.mobile_beads, self.rij, self.box_length, self.alpha, self.m_max, self.n_max)
+		else:
+			mobility = RPY_M_matrix(self.mobile_beads, self.rij)
 
-			self.D *= self.kBT * 10**19 / self.viscosity
-
-			if self.inp["debug"]: print('far field diffusion matrix: {}\n'.format(self.D.tolist()))
-
-		elif self.hydrodynamics == "rpy_smith":
-
-			self.D = RPY_Smith_M_matrix(self.mobile_beads, self.rij, self.box_length, self.alpha, self.m_max, self.n_max)
-
-			self.D *= self.kBT * 10**19 / self.viscosity
-
-			if self.inp["debug"]: print('far field diffusion matrix: {}\n'.format(self.D.tolist()))
-
-		elif self.hydrodynamics == "rpy_lub":
-
-			self.Mff = RPY_M_matrix(self.mobile_beads, self.rij) * 10**19 / self.viscosity
-
+		if self.hydrodynamics in _LUBRICATED:
+			self.Mff = mobility
+			self.Mff *= 10**19
+			self.Mff /= self.viscosity
 			self.Rff = np.linalg.inv( self.Mff )
 
 			if self.inp["debug"]: print('far field mobility matrix: {}\n'.format(self.Mff.tolist()))
-
 			if self.inp["debug"]: print('far field resistance matrix: {}\n'.format(self.Rff.tolist()))
+		else:
+			self.D = mobility
+			self.D *= self.kBT * 10**19 / self.viscosity
 
-		elif self.hydrodynamics == "rpy_smith_lub":
-
-			self.Mff = RPY_Smith_M_matrix(self.mobile_beads, self.rij, self.box_length, self.alpha, self.m_max, self.n_max) * 10**19 / self.viscosity
-
-			self.Rff = np.linalg.inv( self.Mff )
-
-			if self.inp["debug"]: print('far field mobility matrix: {}\n'.format(self.Mff.tolist()))
-
-			if self.inp["debug"]: print('far field resistance matrix: {}\n'.format(self.Rff.tolist()))
+			if self.inp["debug"]: print('far field diffusion matrix: {}\n'.format(self.D.tolist()))
 
 	#-------------------------------------------------------------------------------
 

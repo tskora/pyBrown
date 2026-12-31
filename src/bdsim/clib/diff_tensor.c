@@ -15,6 +15,7 @@
 // along with this program.  If not, see https://www.gnu.org/licenses.
 
 #include <math.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -1721,6 +1722,161 @@ static void inverse_6x6(double* matrix)
     dgetrf_(&matrix_dimension, &matrix_dimension, matrix, &matrix_dimension, IPIV, &INFO);
     dgetri_(&matrix_dimension, matrix, &matrix_dimension, IPIV, WORK, &LWORK, &INFO);
 
+}
+
+// -------------------------------------------------------------------------------
+
+/* Periodic RPY from C.W.J. Beenakker, JCP 85, 1581 (1986), Eqs. (4)-(6).
+ * Use lengths in units of L, xi*L = alpha and accumulate 6*pi*L*M (eta=1).
+ * The unequal-radius rule on p. 1582 replaces a^2 by (ai^2+aj^2)/2 after
+ * removing the common factor a. Blocks are packed as xx, yy, zz, xy, xz, yz.
+ */
+typedef struct {
+	double kx, ky, kz, k2_over_3, projector[6];
+} BeenakkerWave;
+
+static void beenakker_waves(BeenakkerWave *waves, int n, double alpha)
+{
+	/* Omit k=0 (zero mean flow). Combine each +/- pair into one cosine.
+	 * The weighted transverse projectors are shared by all bead pairs. */
+	for (int x = 0; x <= n; ++x)
+	for (int y = x == 0 ? 0 : -n; y <= n; ++y)
+	for (int z = x == 0 && y == 0 ? 1 : -n; z <= n; ++z)
+	{
+		const double kx = 2*M_PI*x, ky = 2*M_PI*y, kz = 2*M_PI*z;
+		const double k2 = kx*kx + ky*ky + kz*kz;
+		const double u = k2 / (4*alpha*alpha);
+		const double w = (12*M_PI/k2) * (1 + u + 2*u*u) * exp(-u);
+		BeenakkerWave *wave = waves++;
+		wave->kx = kx;
+		wave->ky = ky;
+		wave->kz = kz;
+		wave->k2_over_3 = k2 / 3;
+		wave->projector[0] = w * (1 - kx*kx/k2);
+		wave->projector[1] = w * (1 - ky*ky/k2);
+		wave->projector[2] = w * (1 - kz*kz/k2);
+		wave->projector[3] = -w * kx*ky/k2;
+		wave->projector[4] = -w * kx*kz/k2;
+		wave->projector[5] = -w * ky*kz/k2;
+	}
+}
+
+static void beenakker_real(double ai, double aj, double a2, double alpha,
+                           double x, double y, double z, double *block)
+{
+	const double r2 = x*x + y*y + z*z;
+	const double alpha2 = alpha*alpha;
+	const double c = alpha / sqrt(M_PI);
+	if (r2 == 0.0)
+	{
+		/* Eq. (4) for self. For coincident centers the free-space mobility
+		 * is that of the larger sphere, with the same smooth Ewald part. */
+		const double self = 1 / fmax(ai, aj) + c * (-6 + (40.0/3)*alpha2*a2);
+		for (int k = 0; k < 3; ++k)
+			block[k] += self;
+		return;
+	}
+
+	const double r = sqrt(r2);
+	const double t = alpha*r, u = t*t;
+	const double e = c * exp(-u);
+	/* For an overlapping image replace only the free-space kernel by the
+	 * regularized RPY block. erfc(t)-1 = -erf(t) avoids subtracting poles. */
+	const int overlap = r < ai + aj;
+	const double h = (overlap ? -erf(t) : erfc(t)) / r;
+	double g;
+	if (overlap)
+	{
+		double free_space[6] = {0.0};
+		RPY_Mij_block(ai, aj, x, y, z, free_space);
+		for (int k = 0; k < 6; ++k)
+			block[k] += 6*M_PI * free_space[k];
+	}
+	/* Taylor series for (e-erf(t)/(2*r))/r^2 near the origin. */
+	if (overlap && u < 1e-3)
+		g = c*alpha2 * (-2.0/3 + u*(2.0/5 + u*(-1.0/7 + u*(1.0/27 - u/132))));
+	else
+		g = (0.5*h + e) / r2;
+
+	/* Eq. (5), grouped as A I + B r_hat r_hat. */
+	const double A = 0.75*h + (3*u - 4.5)*e
+	               + a2*(g + alpha2*e*(4*u*u - 20*u + 14));
+	const double B = (0.75*h + (1.5 - 3*u)*e
+	               + a2*(-3*g + alpha2*e*(-4*u*u + 16*u - 2))) / r2;
+	block[0] += A + B*x*x;
+	block[1] += A + B*y*y;
+	block[2] += A + B*z*z;
+	block[3] += B*x*y;
+	block[4] += B*x*z;
+	block[5] += B*y*z;
+}
+
+int RPY_Beenakker_M_matrix(const double *radii, const double *pointers,
+                           double L, double alpha, int m, int n, int count, double *M)
+{
+	const size_t side = 2*(size_t)n + 1;
+	if (side > SIZE_MAX / side / side / sizeof(BeenakkerWave))
+		return -1;
+	const size_t nwaves = (side*side*side - 1)/2;
+	BeenakkerWave *waves = nwaves ? malloc(nwaves * sizeof(*waves)) : NULL;
+	if (nwaves && !waves)
+		return -1;
+	beenakker_waves(waves, n, alpha);
+
+	const size_t stride = 3*(size_t)count;
+	const double scale = 1 / (6*M_PI*L);
+	const int slot[3][3] = {{0,3,4}, {3,1,5}, {4,5,2}};
+#ifdef _OPENMP
+	int threads = omp_get_max_threads();
+	if (threads > (count+1)/2)
+		threads = (count+1)/2;
+	if (threads < 1)
+		threads = 1;
+	#pragma omp parallel for schedule(static,1) num_threads(threads) if(threads > 1)
+#endif
+	for (int j = 0; j < count; ++j)
+	{
+		for (int i = j; i < count; ++i)
+		{
+			const double ai = radii[i]/L, aj = radii[j]/L;
+			const double a2 = 0.5*(ai*ai + aj*aj);
+			double x = 0, y = 0, z = 0;
+			double block[6] = {0.0};
+			if (i != j)
+			{
+				const size_t pair = (size_t)j * (2*count-j-1) / 2 + (i-j-1);
+				const double *p = pointers + 3*pair;
+				x = p[0]/L;
+				y = p[1]/L;
+				z = p[2]/L;
+			}
+			for (int mx = -m; mx <= m; ++mx)
+			for (int my = -m; my <= m; ++my)
+			for (int mz = -m; mz <= m; ++mz)
+				beenakker_real(ai, aj, a2, alpha, x+mx, y+my, z+mz, block);
+
+			for (size_t w = 0; w < nwaves; ++w)
+			{
+				const BeenakkerWave *wave = &waves[w];
+				const double phase = wave->kx*x + wave->ky*y + wave->kz*z;
+				const double weight = (1 - a2*wave->k2_over_3) * cos(phase);
+				for (int k = 0; k < 6; ++k)
+					block[k] += weight * wave->projector[k];
+			}
+
+			/* Cubic symmetry makes each self block isotropic. Each worker
+			 * owns both transposed blocks and needs no matrix-sized scratch. */
+			for (int u = 0; u < 3; ++u)
+			for (int v = 0; v < 3; ++v)
+			{
+				const double value = i == j && u != v ? 0 : scale*block[slot[u][v]];
+				M[(3*i+u)*stride + 3*j+v] = value;
+				M[(3*j+v)*stride + 3*i+u] = value;
+			}
+		}
+	}
+	free(waves);
+	return 0;
 }
 
 // -------------------------------------------------------------------------------

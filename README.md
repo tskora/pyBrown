@@ -68,8 +68,22 @@ export MKL_NUM_THREADS=1
 Set `--cpus-per-task=4` in the Slurm submission to request those CPUs.
 The lubrication kernel uses a serial path for small systems; in the parallel
 path, pair contributions are evaluated independently and summed in the
-original order. The Smith Ewald kernel distributes triangular rows cyclically.
+original order. The Smith and Beenakker kernels distribute triangular rows cyclically.
 Benchmark the thread count on your system: more threads need not be faster.
+
+## Periodic RPY hydrodynamics
+
+Set `"hydrodynamics": "rpy_beenakker"` for the periodic Rotne-Prager-Yamakawa
+mobility or `"hydrodynamics": "rpy_beenakker_lub"` to include the existing
+lubrication correction. Rebuild and reinstall `libpyBrown` when upgrading.
+The existing `rpy_smith` and `rpy_smith_lub` modes retain their BD_BOX formulas.
+
+The Beenakker modes implement [Beenakker (1986), Eqs. (4)–(6)](https://doi.org/10.1063/1.451199)
+with the zero wave vector omitted. They default to `ewald_alpha` = √π,
+`ewald_real` = 3 and `ewald_imag` = 3. Each cutoff bounds the absolute value
+of **each** lattice index. Smith bounds the sum of absolute indices. Explicit
+cutoffs, including zero, are respected. Check convergence when changing these
+parameters.
 
 ## Stochastic drift
 

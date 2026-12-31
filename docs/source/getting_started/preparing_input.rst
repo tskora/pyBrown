@@ -133,9 +133,16 @@ Simulation box
 .. todo::
     Turning on and off periodic boundary conditions would be nice.
 
-- ``"ewald_alpha": float`` -- parameter controling the convergence of Ewald summation, default: ``np.sqrt(np.pi)``
-- ``"ewald_real": int`` -- the maximal magnitude of the real lattice vectors in Ewald summation of the diffusion tensor, default: ``0``
-- ``"ewald_imag": int`` -- the maximal magnitude of the reciprocal lattice vectors in Ewald summation of the diffusion tensor, default: ``0``
+- ``"ewald_alpha": float`` -- dimensionless Ewald splitting parameter :math:`\alpha`, default :math:`\sqrt{\pi}`
+- ``"ewald_real": int`` -- real-space lattice cutoff
+- ``"ewald_imag": int`` -- reciprocal-space lattice cutoff
+
+For Beenakker, both cutoffs default to 3. A cutoff of :math:`m` includes
+indices from :math:`-m` to :math:`m` on each axis. The splitting parameter
+in inverse length units is :math:`\xi=\alpha/L`. For Smith, both cutoffs
+default to 0 and bound the sum of the three absolute index values.
+Explicit cutoffs override these defaults. Increase both cutoffs to check
+convergence, especially when changing :math:`\alpha`.
 
 Forces
 ^^^^^^^
@@ -170,7 +177,24 @@ Propagation
 Hydrodynamic interactions
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-- ``"hydrodynamics": option`` -- the method used to compute diffusion tensor, options: ``"nohi"``, ``"rpy"``, ``"rpy_smith"``, ``"rpy_lub"``, ``rpy_smith_lub``, default: ``"nohi"``
+Choose ``"hydrodynamics": "nohi"`` (the default) to disable hydrodynamic
+interactions. The available RPY models are
+
+- ``"rpy"`` and ``"rpy_lub"`` for the nearest image,
+- ``"rpy_smith"`` and ``"rpy_smith_lub"`` for the original BD_BOX convention,
+- ``"rpy_beenakker"`` and ``"rpy_beenakker_lub"`` for the periodic tensor of
+  `Beenakker (1986) <https://doi.org/10.1063/1.451199>`_, Eqs. (4)–(6).
+
+For example, set ``"hydrodynamics": "rpy_beenakker_lub"`` and
+``"propagation_scheme": "midpoint"`` in the input to include lubrication
+and stochastic drift. All ``_lub`` modes require separated spheres.
+Rebuild and reinstall ``libpyBrown`` to enable the Beenakker modes.
+
+Beenakker assumes zero net force per cell. The implementation always omits
+the zero wave vector, corresponding to a compensating background for a
+nonzero total force. It supports unequal radii and replaces the free-space
+part for overlapping pairs with the regularized RPY mobility.
+
 - ``"m_midpoint": int`` -- the inverse of the timestep fraction made in the first stage of the midpoint propagation scheme
 - ``"diff_freq": int`` -- the frequency of computing far field diffusion tensor (every ... timesteps), default: ``1``
 - ``"lub_freq": int`` -- the frequency of computing near field resistance tensor and total diffusion matrix (every ... timesteps), default: ``1``

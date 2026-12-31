@@ -33,6 +33,12 @@ lib.RPY_M_matrix.argtypes = [_double_input, _double_input, ctypes.c_int, _double
 lib.RPY_M_matrix.restype = None
 lib.RPY_Smith_M_matrix.argtypes = [_double_input, _double_input, ctypes.c_double, ctypes.c_double, ctypes.c_int, ctypes.c_int, ctypes.c_int, _double_output]
 lib.RPY_Smith_M_matrix.restype = None
+# Keep the existing modes usable with older installations of the C library.
+_beenakker = getattr(lib, "RPY_Beenakker_M_matrix", None)
+if _beenakker is not None:
+	_beenakker.argtypes = [_double_input, _double_input, ctypes.c_double, ctypes.c_double,
+	                       ctypes.c_int, ctypes.c_int, ctypes.c_int, _double_output]
+	_beenakker.restype = ctypes.c_int
 lib.JO_2B_R_matrix.argtypes = [ctypes.c_double]*5 + [_double_output]
 lib.JO_2B_R_matrix.restype = None
 lib.JO_R_lubrication_correction_matrix.argtypes = [_double_input, _double_input, ctypes.c_int, ctypes.c_double, ctypes.c_int, _double_output]
@@ -87,6 +93,37 @@ def RPY_Smith_M_matrix(beads, pointers, box_length, alpha, m, n):
 	a, p = _pair_inputs(beads, pointers)
 	M = np.zeros((3*N, 3*N), dtype=np.float64)
 	lib.RPY_Smith_M_matrix(a, p, box_length, alpha, m, n, N, M)
+	return M
+
+#-------------------------------------------------------------------------------
+
+def validate_beenakker_parameters(box_length, alpha, m, n):
+
+	for name, x in (("box_length", box_length), ("ewald_alpha", alpha)):
+		if not isinstance(x, (int, float, np.integer, np.floating)) or isinstance(x, bool) or not np.isfinite(x) or x <= 0:
+			raise ValueError(f"{name} must be finite and positive for Beenakker RPY")
+	for name, x in (("ewald_real", m), ("ewald_imag", n)):
+		if not isinstance(x, (int, np.integer)) or isinstance(x, bool) or not 0 <= x < np.iinfo(np.intc).max:
+			raise ValueError(f"{name} must be a nonnegative integer in C int range")
+
+
+def RPY_Beenakker_M_matrix(beads, pointers, box_length, alpha, m, n):
+	"""Periodic RPY mobility at unit viscosity, using Beenakker (1986), Eqs. (4)-(6).
+
+	The zero wave vector is omitted. The splitting parameter is alpha / box_length.
+	Real and reciprocal sums span [-m, m] and [-n, n] along each axis.
+	"""
+
+	validate_beenakker_parameters(box_length, alpha, m, n)
+	if _beenakker is None:
+		raise RuntimeError("Rebuild and reinstall libpyBrown to enable rpy_beenakker")
+	N = len(beads)
+	a, p = _pair_inputs(beads, pointers)
+	if not np.all(np.isfinite(a) & (a > 0)):
+		raise ValueError("Beenakker RPY requires finite positive hydrodynamic radii")
+	M = np.empty((3*N, 3*N), dtype=np.float64)
+	if _beenakker(a, p, box_length, alpha, m, n, N, M):
+		raise MemoryError("Cannot allocate the Beenakker reciprocal lattice")
 	return M
 
 #-------------------------------------------------------------------------------
