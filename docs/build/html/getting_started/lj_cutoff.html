@@ -1,0 +1,328 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lennard-Jones cutoffs &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Weeks–Chandler–Andersen repulsion" href="wca.html" />
+    <link rel="prev" title="Preparing input" href="preparing_input.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Lennard-Jones cutoffs</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#choosing-distances">Choosing distances</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#energy-and-force-at-the-cutoff">Energy and force at the cutoff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#example-with-two-different-beads">Example with two different beads</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cosine_angle.html">Cosine angles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dihedrals.html">Harmonic and periodic dihedrals</a></li>
+<li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Lennard-Jones cutoffs</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/getting_started/lj_cutoff.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="lennard-jones-cutoffs">
+<span id="lj-cutoffs"></span><h1>Lennard-Jones cutoffs<a class="headerlink" href="#lennard-jones-cutoffs" title="Link to this heading"></a></h1>
+<p>Omit <code class="docutils literal notranslate"><span class="pre">lennard_jones_cutoff</span></code> to keep the original Lennard-Jones (LJ)
+calculation over all nearest-image pairs. To enable a finite range in
+<code class="docutils literal notranslate"><span class="pre">BD.py</span></code> or <code class="docutils literal notranslate"><span class="pre">BD-NAM.py</span></code>, select at least one LJ power and specify
+the cutoff. This example keeps the full LJ force up to
+<span class="math notranslate nohighlight">\(2\sigma_{ij}\)</span> and smoothly turns it off by <span class="math notranslate nohighlight">\(2.5\sigma_{ij}\)</span>.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"lennard_jones_6"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"lennard_jones_12"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"lennard_jones_cutoff"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"distance"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sigma"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"switch"</span><span class="p">,</span><span class="w"> </span><span class="nt">"switch_from"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.0</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The same setting works for the attractive term alone or the repulsive
+term alone. It leaves hydrodynamics, hard contacts, bonds and custom
+potentials unchanged. <a class="reference internal" href="wca.html#wca"><span class="std std-ref">Weeks–Chandler–Andersen repulsion</span></a> already has its own cutoff and cannot
+be combined with this option.</p>
+<section id="choosing-distances">
+<h2>Choosing distances<a class="headerlink" href="#choosing-distances" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">unit</span></code> set to <code class="docutils literal notranslate"><span class="pre">&quot;sigma&quot;</span></code> scales both distances by
+<span class="math notranslate nohighlight">\(\sigma_{ij}=(\sigma_i+\sigma_j)/2\)</span>, the mean of the LJ
+<strong>diameters</strong> from the two <code class="docutils literal notranslate"><span class="pre">sub</span></code> records. Larger pairs have a longer
+range, even if the hydrodynamic radii are equal.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">unit</span></code> set to <code class="docutils literal notranslate"><span class="pre">&quot;angstrom&quot;</span></code> uses the same center distances in Å
+for every pair. For example, <code class="docutils literal notranslate"><span class="pre">{&quot;method&quot;:</span> <span class="pre">&quot;shift&quot;,</span> <span class="pre">&quot;unit&quot;:</span> <span class="pre">&quot;angstrom&quot;,</span>
+<span class="pre">&quot;distance&quot;:</span> <span class="pre">12.0}</span></code> shifts the energy to zero at 12 Å.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">distance</span></code> must be positive. Supply <code class="docutils literal notranslate"><span class="pre">switch_from</span></code> only for
+<code class="docutils literal notranslate"><span class="pre">switch</span></code>, with <span class="math notranslate nohighlight">\(0\leq r_s &lt; r_c\)</span> in the same units as
+<code class="docutils literal notranslate"><span class="pre">distance</span></code>. Use finite numbers for all distances.</p></li>
+</ul>
+<p>pyBrown uses the nearest periodic image. It issues a warning if an
+interacting pair has <span class="math notranslate nohighlight">\(r_c &gt; L/2\)</span>. Increasing the box size or
+reducing the cutoff keeps a second image outside the interaction range.
+A bond does not suppress LJ. Pairs of two fixed beads are omitted.
+Sites with zero well depth do not contribute.</p>
+</section>
+<section id="energy-and-force-at-the-cutoff">
+<h2>Energy and force at the cutoff<a class="headerlink" href="#energy-and-force-at-the-cutoff" title="Link to this heading"></a></h2>
+<p>Let <span class="math notranslate nohighlight">\(U(r)\)</span> be the LJ energy for the selected powers, with the
+mixing and scaling conventions in <a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.interactions.LJ_6_12_energy()</span></code></a>.
+At and beyond <span class="math notranslate nohighlight">\(r_c\)</span>, <strong>all three methods return exactly zero
+energy and force</strong>. For smaller distances they differ as follows.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 32.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Energy below <span class="math notranslate nohighlight">\(r_c\)</span></p></th>
+<th class="head"><p>Behavior at the cutoff</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">truncate</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(U(r)\)</span></p></td>
+<td><p>Energy and force generally jump. The stepper applies no impulse.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shift</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(U(r)-U(r_c)\)</span></p></td>
+<td><p>Energy is continuous. The unmodified force generally jumps.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">switch</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(S(r)U(r)\)</span></p></td>
+<td><p>Energy and force both approach zero continuously.</p></td>
+</tr>
+</tbody>
+</table>
+<p>With <code class="docutils literal notranslate"><span class="pre">shift</span></code> the offset is computed separately for each pair. With
+both LJ powers and <span class="math notranslate nohighlight">\(r_c=2^{1/6}\sigma_{ij}\)</span> this reproduces the
+WCA potential. At a general cutoff <code class="docutils literal notranslate"><span class="pre">truncate</span></code> and <code class="docutils literal notranslate"><span class="pre">shift</span></code> give the
+same forces and different reported energies.</p>
+<p>For <code class="docutils literal notranslate"><span class="pre">switch</span></code> the potential is unchanged up to <span class="math notranslate nohighlight">\(r_s\)</span>. Inside
+the switching interval, define</p>
+<div class="math notranslate nohighlight">
+\[t = \frac{r-r_s}{r_c-r_s}, \qquad
+S = 1-10t^3+15t^4-6t^5, \qquad
+S' = \frac{-30t^2(1-t)^2}{r_c-r_s}.\]</div>
+<p>The first two derivatives of the switch vanish at both ends. With the
+pointer from bead 1 to bead 2, the force on bead 1 is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf F_1 =
+\left[S(r) U'(r) + S'(r) U(r)\right]\frac{\mathbf r_{12}}{r}.\]</div>
+<p>The second term can increase the attractive force in the switching
+interval. A narrow interval increases the magnitude of <span class="math notranslate nohighlight">\(S'\)</span>.
+Check timestep convergence when changing the switching width.</p>
+</section>
+<section id="example-with-two-different-beads">
+<h2>Example with two different beads<a class="headerlink" href="#example-with-two-different-beads" title="Link to this heading"></a></h2>
+<p>Download <a class="reference download internal" download="" href="../_downloads/8a566beaf8704e5b8c19a73a93346529/lj_cutoff.str"><code class="xref download docutils literal notranslate"><span class="pre">lj_cutoff.str</span></code></a>
+and <a class="reference download internal" download="" href="../_downloads/8bc73b653418cbc15701be3f07101226/lj_cutoff.json"><code class="xref download docutils literal notranslate"><span class="pre">lj_cutoff.json</span></code></a>
+into the same directory.</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">lj_cutoff.str</span><a class="headerlink" href="#id1" title="Link to this code"></a></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sub A 8   9.00 0 0 0.75 0 2 0.25 1
+sub B 31 -8.25 0 0 1.25 0 4 1.00 1
+</pre></div>
+</div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">lj_cutoff.json</span><a class="headerlink" href="#id2" title="Link to this code"></a></div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"input_str_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lj_cutoff.str"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"output_xyz_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lj_cutoff.xyz"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"output_enr_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lj_cutoff.enr"</span><span class="p">,</span><span class="w"> </span><span class="nt">"enr_write_freq"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"energy_unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kcal/mol"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"lennard_jones_6"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"lennard_jones_12"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"lennard_jones_cutoff"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"distance"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.5</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sigma"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"switch"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"switch_from"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.0</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"box_length"</span><span class="p">:</span><span class="w"> </span><span class="mf">24.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"T"</span><span class="p">:</span><span class="w"> </span><span class="mf">298.15</span><span class="p">,</span><span class="w"> </span><span class="nt">"viscosity"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.01</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dt"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.001</span><span class="p">,</span><span class="w"> </span><span class="nt">"number_of_steps"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">17</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD.py<span class="w"> </span>lj_cutoff.json
+</pre></div>
+</div>
+<p>The nearest-image distance is 6.75 Å. The mixed diameter is 3 Å and
+the mixed well depth is 0.5 kcal/mol. The switch runs from 6 to 7.5 Å,
+so <span class="math notranslate nohighlight">\(S=1/2\)</span> at the initial position. Compare the first energy in
+<code class="docutils literal notranslate"><span class="pre">lj_cutoff.enr</span></code> with the values below. To change to <code class="docutils literal notranslate"><span class="pre">shift</span></code> or
+<code class="docutils literal notranslate"><span class="pre">truncate</span></code>, change <code class="docutils literal notranslate"><span class="pre">method</span></code> and remove <code class="docutils literal notranslate"><span class="pre">switch_from</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Energy (kcal/mol)</p></th>
+<th class="head"><p>Force on A along x (kcal/mol/Å)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">truncate</span></code></p></td>
+<td><p>−0.01529589</p></td>
+<td><p>+0.01349074</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shift</span></code></p></td>
+<td><p>−0.00713744</p></td>
+<td><p>+0.01349074</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">switch</span></code></p></td>
+<td><p>−0.00764794</p></td>
+<td><p>+0.02586523</p></td>
+</tr>
+</tbody>
+</table>
+<p>To check the first frame from Python, set <code class="docutils literal notranslate"><span class="pre">sample_dir</span></code> to the
+<code class="docutils literal notranslate"><span class="pre">pathlib.Path</span></code> containing the example files.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">compute_pointer_pbc_matrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_str_file</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.interactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">LJ_6_12_energy</span><span class="p">,</span> <span class="n">LJ_6_12_force</span>
+
+<span class="n">settings</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">sample_dir</span> <span class="o">/</span> <span class="s2">"lj_cutoff.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">read_str_file</span><span class="p">(</span><span class="n">sample_dir</span> <span class="o">/</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"input_str_filename"</span><span class="p">])</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">compute_pointer_pbc_matrix</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">],</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"box_length"</span><span class="p">])[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">cutoff</span> <span class="o">=</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"lennard_jones_cutoff"</span><span class="p">]</span>
+<span class="n">alpha</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lennard_jones_alpha"</span><span class="p">,</span> <span class="mf">4.</span><span class="p">)</span>
+<span class="n">u</span> <span class="o">=</span> <span class="n">LJ_6_12_energy</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">lennard_jones_cutoff</span><span class="o">=</span><span class="n">cutoff</span><span class="p">)</span>
+<span class="n">f</span> <span class="o">=</span> <span class="n">LJ_6_12_force</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">lennard_jones_cutoff</span><span class="o">=</span><span class="n">cutoff</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.007647943437195388</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.025865227699772324</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>The saved box retains the LJ evaluator. Start a fresh run to change
+the cutoff, selected powers or prefactor. <code class="docutils literal notranslate"><span class="pre">BD-restart.py</span></code> rejects
+such changes to a finite-range model before trimming the output files.</p>
+<p>The cutoff acts on current displacements at every step, even when the
+far-field mobility is reused. Pair selection scans the displacement
+matrices in blocks and still takes quadratic time. No long-range energy
+correction is added.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="preparing_input.html" class="btn btn-neutral float-left" title="Preparing input" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="wca.html" class="btn btn-neutral float-right" title="Weeks–Chandler–Andersen repulsion" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2e9fb165).
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

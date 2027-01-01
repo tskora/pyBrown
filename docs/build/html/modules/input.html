@@ -49,6 +49,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -63,6 +64,8 @@
 <li class="toctree-l1"><a class="reference internal" href="plane.html">Plane</a></li>
 <li class="toctree-l1"><a class="reference internal" href="diffusion.html">Diffusion</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Input</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.validate_lj_cutoff"><code class="docutils literal notranslate"><span class="pre">validate_lj_cutoff()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.lj_cutoff_options"><code class="docutils literal notranslate"><span class="pre">lj_cutoff_options()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.wca_prefactor"><code class="docutils literal notranslate"><span class="pre">wca_prefactor()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.normalize_simulation_options"><code class="docutils literal notranslate"><span class="pre">normalize_simulation_options()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.InputData"><code class="docutils literal notranslate"><span class="pre">InputData</span></code></a></li>
@@ -112,18 +115,48 @@
 The command-line drivers provide required keys, defaults and allowed
 keys to <a class="reference internal" href="#pyBrown.input.InputData" title="pyBrown.input.InputData"><code class="xref py py-class docutils literal notranslate"><span class="pre">InputData</span></code></a>. See <a class="reference internal" href="../getting_started/preparing_input.html#preparing-input"><span class="std std-ref">Preparing input</span></a> for file formats.</p>
 <dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.input.validate_lj_cutoff">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">validate_lj_cutoff</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cutoff</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/input.html#validate_lj_cutoff"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.input.validate_lj_cutoff" title="Link to this definition"></a></dt>
+<dd><p>Check the length convention and method of a finite LJ potential.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>cutoff</strong> (<em>dict</em>) – The JSON object described in <a class="reference internal" href="../getting_started/lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones cutoffs</span></a>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – A key, method, unit or distance is invalid.</p>
+</dd>
+</dl>
+<p>The switch starts and ends in the same units. The physical distances
+for the <code class="docutils literal notranslate"><span class="pre">sigma</span></code> convention are resolved separately for each pair.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.input.lj_cutoff_options">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">lj_cutoff_options</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/input.html#lj_cutoff_options"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.input.lj_cutoff_options" title="Link to this definition"></a></dt>
+<dd><p>Return the complete finite-range LJ settings, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for a legacy run.</p>
+<p>Check the switches on the complete model, after merging any restart
+patch. A cutoff never implicitly enables an attractive or repulsive term.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The two LJ switches, the prefactor and a copy of the cutoff
+specification, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when no cutoff was supplied.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.input.wca_prefactor">
 <span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">wca_prefactor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/input.html#wca_prefactor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.input.wca_prefactor" title="Link to this definition"></a></dt>
 <dd><p>Return the WCA prefactor (default 4) or <code class="docutils literal notranslate"><span class="pre">None</span></code> when WCA is off.</p>
 <p>Both drivers and direct calls to <a class="reference internal" href="interactions.html#pyBrown.interactions.set_interactions" title="pyBrown.interactions.set_interactions"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.interactions.set_interactions()</span></code></a>
 use the same check. WCA already contains both powers of the Lennard-Jones
-potential. Enabling either untruncated term would change the pair law.</p>
+potential. Enabling either LJ term would change the pair law.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.input.normalize_simulation_options">
 <span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">normalize_simulation_options</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/input.html#normalize_simulation_options"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.input.normalize_simulation_options" title="Link to this definition"></a></dt>
-<dd><p>Validate collision and WCA options and apply model-specific defaults.</p>
+<dd><p>Validate collision and pair potential options and apply model-specific defaults.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>data</strong> (<em>dict</em>) – Settings from JSON, a direct box constructor or a restart.</p>
@@ -134,7 +167,7 @@ can make a shallow copy. General driver defaults are applied separately.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ValueError</strong> – Incompatible WCA or reflection settings, an unknown collision
+<li><p><strong>ValueError</strong> – Invalid pair or reflection settings, an unknown collision
 method or a retired option that cannot be honored.</p></li>
 <li><p><strong>RuntimeError</strong> – Reflection is requested with an older native library.</p></li>
 </ul>
@@ -226,7 +259,7 @@ parameter order and the two different phase conventions.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 0b8a16dc).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2e9fb165).
       </span></p>
   </div>
 

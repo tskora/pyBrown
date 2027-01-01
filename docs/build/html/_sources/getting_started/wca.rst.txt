@@ -7,6 +7,8 @@ Set ``"wca": true`` in the JSON file to retain the repulsive branch of
 the Lennard-Jones (LJ) potential. Both ``BD.py`` and ``BD-NAM.py`` accept
 this option. Leave ``lennard_jones_6`` and ``lennard_jones_12`` off.
 WCA includes both powers, so either additional term is an input error.
+Omit ``lennard_jones_cutoff`` with WCA. To retain part of the attractive
+tail, use :ref:`lj-cutoffs` with both LJ switches instead.
 
 Pair parameters and cutoff
 ^^^^^^^^^^^^^^^^^^^^^^^^^^

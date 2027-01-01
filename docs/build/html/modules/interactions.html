@@ -50,6 +50,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -228,7 +229,7 @@ Lennard-Jones interaction precedes bonds, angles, dihedrals and custom
 potentials.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ValueError</strong> – WCA parameters are invalid or WCA is combined with an LJ term.</p>
+<dd class="field-odd"><p><strong>ValueError</strong> – The WCA or LJ cutoff configuration is invalid.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -381,38 +382,42 @@ the force below the cutoff is <span class="math notranslate nohighlight">\(-12\a
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.LJ_6_attractive_force">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_attractive_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_attractive_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_attractive_force" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_attractive_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_attractive_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_attractive_force" title="Link to this definition"></a></dt>
 <dd><p>Return the attractive force <span class="math notranslate nohighlight">\(6\alpha\epsilon(\sigma/r)^6\hat r_{12}/r\)</span> on bead 1.</p>
-<p>The mixing rules and scale factor are given in <a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a>.</p>
+<p>The mixing rules and scale factor are given in <a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a>.
+Use <code class="docutils literal notranslate"><span class="pre">lennard_jones_cutoff</span></code> to apply <a class="reference internal" href="../getting_started/lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones cutoffs</span></a> to this term alone.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.LJ_6_attractive_energy">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_attractive_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_attractive_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_attractive_energy" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_attractive_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_attractive_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_attractive_energy" title="Link to this definition"></a></dt>
 <dd><p>Return the attractive contribution <span class="math notranslate nohighlight">\(-\alpha\epsilon(\sigma/r)^6\)</span> for one pair.</p>
 <p>The length of <code class="docutils literal notranslate"><span class="pre">pointer</span></code> supplies <span class="math notranslate nohighlight">\(r\)</span>. See <a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a>
-for the mixing rules.</p>
+for the mixing rules.
+Use <code class="docutils literal notranslate"><span class="pre">lennard_jones_cutoff</span></code> to apply <a class="reference internal" href="../getting_started/lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones cutoffs</span></a> to this term alone.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.LJ_12_repulsive_force">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_12_repulsive_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_12_repulsive_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_12_repulsive_force" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_12_repulsive_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_12_repulsive_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_12_repulsive_force" title="Link to this definition"></a></dt>
 <dd><p>Return the repulsive force <span class="math notranslate nohighlight">\(-12\alpha\epsilon(\sigma/r)^{12}\hat r_{12}/r\)</span> on bead 1.</p>
 <p>The negative sign points away from bead 2. See <a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a>
-for the mixing rules.</p>
+for the mixing rules.
+Use <code class="docutils literal notranslate"><span class="pre">lennard_jones_cutoff</span></code> to apply <a class="reference internal" href="../getting_started/lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones cutoffs</span></a> to this term alone.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.LJ_12_repulsive_energy">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_12_repulsive_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_12_repulsive_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_12_repulsive_energy" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_12_repulsive_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_12_repulsive_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_12_repulsive_energy" title="Link to this definition"></a></dt>
 <dd><p>Return the repulsive contribution <span class="math notranslate nohighlight">\(\alpha\epsilon(\sigma/r)^{12}\)</span> for one pair.</p>
 <p>The length of <code class="docutils literal notranslate"><span class="pre">pointer</span></code> supplies <span class="math notranslate nohighlight">\(r\)</span>. See <a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a>
-for the mixing rules.</p>
+for the mixing rules.
+Use <code class="docutils literal notranslate"><span class="pre">lennard_jones_cutoff</span></code> to apply <a class="reference internal" href="../getting_started/lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones cutoffs</span></a> to this term alone.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.LJ_6_12_energy">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_12_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_12_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_12_energy" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_12_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_12_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_12_energy" title="Link to this definition"></a></dt>
 <dd><p>Evaluate both Lennard-Jones terms for a single pair.</p>
 <div class="math notranslate nohighlight">
 \[U(r) = \alpha\epsilon\left[(\sigma/r)^{12}-(\sigma/r)^6\right].\]</div>
@@ -423,6 +428,9 @@ for the mixing rules.</p>
 <li><p><strong>bead2</strong> – Second bead, using the same energy unit.</p></li>
 <li><p><strong>pointer</strong> – Nonzero displacement from bead 1 to 2 in Å.</p></li>
 <li><p><strong>lennard_jones_alpha</strong> (<em>float</em>) – Overall prefactor. The drivers default to 4.</p></li>
+<li><p><strong>lennard_jones_cutoff</strong> (<em>dict</em>) – Optional <a class="reference internal" href="../getting_started/lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones cutoffs</span></a> specification.
+Omit it to keep the full potential. The same keyword is available
+on the single-power functions and all three force callbacks.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -436,11 +444,13 @@ values. The pair energy scale is the geometric mean of the two
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.LJ_6_12_force">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_12_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_12_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_12_force" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_12_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_12_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_12_force" title="Link to this definition"></a></dt>
 <dd><p>Return the full Lennard-Jones force on bead 1.</p>
 <p>Arguments and mixing rules follow <a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a>. The three
 components are in energy per Å, oriented along the supplied vector
-when attraction dominates and opposite to it when repulsion dominates.</p>
+when attraction dominates and opposite to it when repulsion dominates.
+For <a class="reference internal" href="../getting_started/lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones cutoffs</span></a> with <code class="docutils literal notranslate"><span class="pre">method=&quot;switch&quot;</span></code>, the force includes the
+derivative of the switching function.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -481,7 +491,7 @@ when attraction dominates and opposite to it when repulsion dominates.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 0b8a16dc).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2e9fb165).
       </span></p>
   </div>
 

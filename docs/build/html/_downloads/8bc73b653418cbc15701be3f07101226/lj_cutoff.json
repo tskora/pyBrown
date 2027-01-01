@@ -1,0 +1,18 @@
+{
+    "input_str_filename": "lj_cutoff.str",
+    "output_xyz_filename": "lj_cutoff.xyz",
+    "output_enr_filename": "lj_cutoff.enr", "enr_write_freq": 1,
+    "energy_unit": "kcal/mol",
+    "lennard_jones_6": true,
+    "lennard_jones_12": true,
+    "lennard_jones_cutoff": {
+        "distance": 2.5,
+        "unit": "sigma",
+        "method": "switch",
+        "switch_from": 2.0
+    },
+    "box_length": 24.0,
+    "T": 298.15, "viscosity": 0.01,
+    "dt": 0.001, "number_of_steps": 100,
+    "seed": 17
+}

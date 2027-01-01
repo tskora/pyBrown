@@ -46,6 +46,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -132,6 +133,69 @@
 <span class="n">BEENAKKER_MODES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"rpy_beenakker"</span><span class="p">,</span> <span class="s2">"rpy_beenakker_lub"</span><span class="p">)</span>
 
 
+<div class="viewcode-block" id="validate_lj_cutoff">
+<a class="viewcode-back" href="../../modules/input.html#pyBrown.input.validate_lj_cutoff">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">validate_lj_cutoff</span><span class="p">(</span><span class="n">cutoff</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Check the length convention and method of a finite LJ potential.</span>
+
+<span class="sd">    :param dict cutoff: The JSON object described in :ref:`lj-cutoffs`.</span>
+<span class="sd">    :raises ValueError: A key, method, unit or distance is invalid.</span>
+
+<span class="sd">    The switch starts and ends in the same units. The physical distances</span>
+<span class="sd">    for the ``sigma`` convention are resolved separately for each pair.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cutoff</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lennard_jones_cutoff must be an object"</span><span class="p">)</span>
+    <span class="n">method</span> <span class="o">=</span> <span class="n">cutoff</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"method"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"truncate"</span><span class="p">,</span> <span class="s2">"shift"</span><span class="p">,</span> <span class="s2">"switch"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lennard_jones_cutoff.method must be truncate, shift or switch"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">cutoff</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unit"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"sigma"</span><span class="p">,</span> <span class="s2">"angstrom"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lennard_jones_cutoff.unit must be sigma or angstrom"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"distance"</span><span class="p">,</span> <span class="s2">"unit"</span><span class="p">,</span> <span class="s2">"method"</span><span class="p">}</span>
+    <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"switch"</span><span class="p">:</span>
+        <span class="n">keys</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"switch_from"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">cutoff</span><span class="p">)</span> <span class="o">!=</span> <span class="n">keys</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lennard_jones_cutoff for </span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2"> requires exactly </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"distance"</span><span class="p">,</span> <span class="s2">"switch_from"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">cutoff</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">cutoff</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Real</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lennard_jones_cutoff.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be a finite number"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"distance"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lennard_jones_cutoff.distance must be positive"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"switch"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"switch_from"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"distance"</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lennard_jones_cutoff requires 0 &lt;= switch_from &lt; distance"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="lj_cutoff_options">
+<a class="viewcode-back" href="../../modules/input.html#pyBrown.input.lj_cutoff_options">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">lj_cutoff_options</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the complete finite-range LJ settings, or ``None`` for a legacy run.</span>
+
+<span class="sd">    Check the switches on the complete model, after merging any restart</span>
+<span class="sd">    patch. A cutoff never implicitly enables an attractive or repulsive term.</span>
+
+<span class="sd">    :returns: The two LJ switches, the prefactor and a copy of the cutoff</span>
+<span class="sd">        specification, or ``None`` when no cutoff was supplied.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="s2">"lennard_jones_cutoff"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">cutoff</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"lennard_jones_cutoff"</span><span class="p">]</span>
+    <span class="n">validate_lj_cutoff</span><span class="p">(</span><span class="n">cutoff</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"wca"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"WCA has its own cutoff and cannot use lennard_jones_cutoff"</span><span class="p">)</span>
+    <span class="n">six</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lennard_jones_6"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+    <span class="n">twelve</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lennard_jones_12"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">six</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">twelve</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span><span class="n">six</span> <span class="ow">or</span> <span class="n">twelve</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lennard_jones_cutoff requires lennard_jones_6 or lennard_jones_12 set to true"</span><span class="p">)</span>
+    <span class="n">alpha</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lennard_jones_alpha"</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">Real</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">alpha</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lennard_jones_alpha must be finite"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">six</span><span class="p">,</span> <span class="n">twelve</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">alpha</span><span class="p">),</span> <span class="n">cutoff</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span></div>
+
+
+
 <div class="viewcode-block" id="wca_prefactor">
 <a class="viewcode-back" href="../../modules/input.html#pyBrown.input.wca_prefactor">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">wca_prefactor</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
@@ -139,13 +203,15 @@
 
 <span class="sd">    Both drivers and direct calls to :func:`pyBrown.interactions.set_interactions`</span>
 <span class="sd">    use the same check. WCA already contains both powers of the Lennard-Jones</span>
-<span class="sd">    potential. Enabling either untruncated term would change the pair law.</span>
+<span class="sd">    potential. Enabling either LJ term would change the pair law.</span>
 <span class="sd">    """</span>
     <span class="n">enabled</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"wca"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">enabled</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"wca must be true or false"</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">enabled</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="s2">"lennard_jones_cutoff"</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"WCA has its own cutoff and cannot use lennard_jones_cutoff"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lennard_jones_6"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lennard_jones_12"</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"wca cannot be combined with lennard_jones_6 or lennard_jones_12"</span><span class="p">)</span>
     <span class="n">alpha</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lennard_jones_alpha"</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">)</span>
@@ -159,12 +225,12 @@
 <div class="viewcode-block" id="normalize_simulation_options">
 <a class="viewcode-back" href="../../modules/input.html#pyBrown.input.normalize_simulation_options">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">normalize_simulation_options</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Validate collision and WCA options and apply model-specific defaults.</span>
+<span class="w">    </span><span class="sd">"""Validate collision and pair potential options and apply model-specific defaults.</span>
 
 <span class="sd">    :param dict data: Settings from JSON, a direct box constructor or a restart.</span>
 <span class="sd">    :returns: A settings dictionary. Use the return value because normalization</span>
 <span class="sd">        can make a shallow copy. General driver defaults are applied separately.</span>
-<span class="sd">    :raises ValueError: Incompatible WCA or reflection settings, an unknown collision</span>
+<span class="sd">    :raises ValueError: Invalid pair or reflection settings, an unknown collision</span>
 <span class="sd">        method or a retired option that cannot be honored.</span>
 <span class="sd">    :raises RuntimeError: Reflection is requested with an older native library.</span>
 
@@ -178,6 +244,8 @@
 <span class="sd">    (4, 3)</span>
 <span class="sd">    """</span>
     <span class="n">wca_prefactor</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"lennard_jones_cutoff"</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="n">validate_lj_cutoff</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"lennard_jones_cutoff"</span><span class="p">])</span>
     <span class="n">collision</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"collision_method"</span><span class="p">,</span> <span class="s2">"resample"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">collision</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"resample"</span><span class="p">,</span> <span class="s2">"reflect"</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown collision_method: </span><span class="si">{</span><span class="n">collision</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
@@ -447,7 +515,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 0b8a16dc).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2e9fb165).
       </span></p>
   </div>
 

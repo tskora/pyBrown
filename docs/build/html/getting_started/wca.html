@@ -24,7 +24,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Cosine angles" href="cosine_angle.html" />
-    <link rel="prev" title="Preparing input" href="preparing_input.html" /> 
+    <link rel="prev" title="Lennard-Jones cutoffs" href="lj_cutoff.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -50,6 +50,7 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Weeks–Chandler–Andersen repulsion</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#pair-parameters-and-cutoff">Pair parameters and cutoff</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#two-beads-across-a-periodic-boundary">Two beads across a periodic boundary</a></li>
@@ -109,7 +110,9 @@
 <p>Set <code class="docutils literal notranslate"><span class="pre">&quot;wca&quot;:</span> <span class="pre">true</span></code> in the JSON file to retain the repulsive branch of
 the Lennard-Jones (LJ) potential. Both <code class="docutils literal notranslate"><span class="pre">BD.py</span></code> and <code class="docutils literal notranslate"><span class="pre">BD-NAM.py</span></code> accept
 this option. Leave <code class="docutils literal notranslate"><span class="pre">lennard_jones_6</span></code> and <code class="docutils literal notranslate"><span class="pre">lennard_jones_12</span></code> off.
-WCA includes both powers, so either additional term is an input error.</p>
+WCA includes both powers, so either additional term is an input error.
+Omit <code class="docutils literal notranslate"><span class="pre">lennard_jones_cutoff</span></code> with WCA. To retain part of the attractive
+tail, use <a class="reference internal" href="lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones cutoffs</span></a> with both LJ switches instead.</p>
 <section id="pair-parameters-and-cutoff">
 <h2>Pair parameters and cutoff<a class="headerlink" href="#pair-parameters-and-cutoff" title="Link to this heading"></a></h2>
 <p>The <code class="docutils literal notranslate"><span class="pre">sub</span></code> record in the <a class="reference internal" href="preparing_input.html#preparing-input"><span class="std std-ref">structure file</span></a> gives
@@ -227,7 +230,7 @@ quadratically with the number of beads.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="preparing_input.html" class="btn btn-neutral float-left" title="Preparing input" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="lj_cutoff.html" class="btn btn-neutral float-left" title="Lennard-Jones cutoffs" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="cosine_angle.html" class="btn btn-neutral float-right" title="Cosine angles" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -235,7 +238,7 @@ quadratically with the number of beads.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 0b8a16dc).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2e9fb165).
       </span></p>
   </div>
 
