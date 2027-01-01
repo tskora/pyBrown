@@ -159,7 +159,11 @@ Forces
 - ``"energy_unit": string`` -- units in which energy and force (in case of force it is that unit per angstrom) are provided in input files, options: ``"joule"``, ``"kcal/mol"``, ``"eV"``, default: ``"joule"``
 - ``"lennard_jones_6": bool`` -- switching on/off the Lennard-Jones :math:`\propto r^{-6}` attraction between beads (multiplicative coefficients and Lennard-Jones radii of every bead are defined in ``.str`` input file, see :ref:`preparing-input`), default: ``false``
 - ``"lennard_jones_12": bool`` -- switching on/off the Lennard-Jones :math:`\propto r^{-12}` repulsion between beads (multiplicative coefficients and Lennard-Jones radii of every bead are defined in ``.str`` input file, see :ref:`preparing-input`), default: ``false``
-- ``"lennard_jones_alpha": float`` -- Lennard-Jones interaction scaling, if set to ``4.0``, ``ε`` parameter from ``.str`` is equal to depth of combined LJ6-LJ12 potencial, default: ``4.0``
+- ``"wca": bool`` -- enable :ref:`wca` with its automatic pair cutoff.
+  Leave both LJ switches off when using WCA. The default is ``false``.
+- ``"lennard_jones_alpha": float`` -- common prefactor for LJ and WCA.
+  At the default ``4.0``, the mixed well depth equals the depth of the
+  full LJ potential or the WCA energy at the mixed LJ diameter.
 - ``"custom_interactions": bool`` -- switching on/off reading of energy and force from custom external file, default: ``false``
 - ``"custom_interactions_filename": string`` -- the name of the input ``.py`` file from which custom expressions for energy and force are loaded
 - ``"auxiliary_custom_interactions_keywords": {}`` -- extra parameters for the custom energy and force

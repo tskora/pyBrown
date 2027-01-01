@@ -65,7 +65,7 @@ def main(input_filename):
 				"propagation_scheme": "ermak", "m_midpoint": 100,
 				"check_overlaps": True, "collision_method": "resample",
 				"external_force": [0.0, 0.0, 0.0],
-				"lennard_jones_6": False, "lennard_jones_12": False,
+				"lennard_jones_6": False, "lennard_jones_12": False, "wca": False,
 				"lennard_jones_alpha": 4.0, "energy_unit": "joule",
 				"custom_interactions": False,
 				"cichocki_correction": True,

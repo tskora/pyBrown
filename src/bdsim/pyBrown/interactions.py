@@ -52,6 +52,7 @@ import numpy as np
 import sys
 
 from pyBrown.bead import _dihedral_geometry, angle_pbc, get_bead_with_id, pointer_pbc
+from pyBrown.input import wca_prefactor
 
 #-------------------------------------------------------------------------------
 
@@ -104,7 +105,7 @@ class Interactions():
 		    involving only fixed beads are omitted.
 		:raises AssertionError: The force vector length differs from ``3M``.
 
-		A nonbonded pair is evaluated once. Cosine angles and dihedrals
+		A nonbonded pair is counted once. Cosine angles and dihedrals
 		sum all terms on each ordered triplet or quartet in one visit.
 		"""
 
@@ -428,13 +429,19 @@ def set_interactions(input_data, beads):
 	:param dict input_data: Completed settings with Lennard-Jones and
 	    custom-interaction switches and their required parameters.
 	:param beads: All beads, including fixed participants and their connectivity.
-	:returns: A list of :class:`Interactions` instances. Enabled Lennard-Jones
-	    terms are combined, followed by bonds, angles, dihedrals and custom potentials.
+	:returns: A list of :class:`Interactions` instances. The optional WCA or
+	    Lennard-Jones interaction precedes bonds, angles, dihedrals and custom
+	    potentials.
+	:raises ValueError: WCA parameters are invalid or WCA is combined with an LJ term.
 	"""
 
 	interactions_for_simulation = []
 
-	if input_data["lennard_jones_6"] or input_data["lennard_jones_12"]:
+	alpha = wca_prefactor(input_data)
+	if alpha is not None:
+		_wca_parameters(beads)  # Reject invalid sites before the first step.
+		interactions_for_simulation.append(_WCAInteractions(alpha))
+	elif input_data["lennard_jones_6"] or input_data["lennard_jones_12"]:
 
 		_set_lennard_jones_interactions(input_data, interactions_for_simulation)
 
@@ -831,6 +838,126 @@ class _DihedralInteractions(Interactions):
 		                 how_many_body=4, box_length=box_length)
 
 	_evaluate_4B = staticmethod(_dihedral_force_energy)
+
+#-------------------------------------------------------------------------------
+
+_WCA_RANGE = 2.0**(1.0 / 6.0)
+
+
+def _wca_parameters(beads):
+	"""Read current LJ radii and well depths in the order of the pointer matrix."""
+	values = np.array([(b.hard_core_radius, b.epsilon_LJ) for b in beads], dtype=float)
+	if not np.isfinite(values).all() or (values < 0).any():
+		raise ValueError("WCA requires finite nonnegative LJ radii and epsilon_LJ")
+	return values.reshape(-1, 2).T
+
+
+def _wca_active(dist2, sigma, eps1, eps2):
+	"""Test the strict pair cutoff before taking any reciprocal distances."""
+	if not np.all(np.isfinite(dist2)):
+		raise ValueError("WCA requires finite pair distances")
+	return (dist2 < (_WCA_RANGE * sigma)**2) & (eps1 > 0) & (eps2 > 0)
+
+
+def _wca_terms(dist2, sigma, epsilon, alpha):
+	"""Return U'(r)/r and U for one or more pairs strictly inside the cutoff."""
+	if np.any(dist2 == 0):
+		raise ValueError("Undefined WCA force for coincident interacting beads")
+	s2 = sigma * sigma / dist2
+	s6 = s2 * s2 * s2
+	# Completing the square avoids cancellation near the LJ minimum.
+	# Clamp roundoff there so the last representable force cannot attract.
+	delta = np.maximum(s6 - 0.5, 0.0)
+	scale = alpha * epsilon * delta
+	return -12.0 * scale * s6 / dist2, scale * delta
+
+
+def _wca_pair(bead1, bead2, pointer, alpha):
+	"""Apply the same cutoff and pair law as the batched simulation path."""
+	alpha = wca_prefactor({"wca": True, "lennard_jones_alpha": alpha})
+	(r1, r2), (e1, e2) = _wca_parameters((bead1, bead2))
+	sigma = r1 + r2
+	dist2 = _dist2_from_pointer(pointer)
+	if not _wca_active(dist2, sigma, e1, e2):
+		return 0.0, 0.0
+	return _wca_terms(dist2, sigma, math.sqrt(e1 * e2), alpha)
+
+
+def WCA_energy(bead1, bead2, pointer, lennard_jones_alpha=4.0):
+	r"""Return the Weeks–Chandler–Andersen pair energy in the input energy unit.
+
+	For :math:`r < 2^{1/6}\sigma` the energy is
+	:math:`\alpha\epsilon[(\sigma/r)^6 - 1/2]^2`. At and beyond this
+	cutoff it is zero. The mixing rules are those of :func:`LJ_6_12_energy`.
+	See :ref:`wca` for the distinction between LJ and hydrodynamic radii.
+
+	:param bead1: First bead with its LJ radius and well depth.
+	:param bead2: Second bead, using the same units.
+	:param pointer: Minimum-image displacement from bead 1 to 2 in Å.
+	:param float lennard_jones_alpha: Positive prefactor. At the default 4
+	    the energy at :math:`r=\sigma` equals :math:`\epsilon`.
+	:raises ValueError: Invalid parameters or coincident interacting beads.
+	"""
+	return _wca_pair(bead1, bead2, pointer, lennard_jones_alpha)[1]
+
+
+def WCA_force(bead1, bead2, pointer, lennard_jones_alpha=4.0):
+	r"""Return the WCA force on bead 1 in the input energy unit per Å.
+
+	Arguments follow :func:`WCA_energy`. With :math:`s=(\sigma/r)^6`,
+	the force below the cutoff is :math:`-12\alpha\epsilon s(s-1/2)
+	\mathbf{r}_{12}/r^2`. It vanishes continuously at the cutoff.
+	"""
+	coefficient, _ = _wca_pair(bead1, bead2, pointer, lennard_jones_alpha)
+	return coefficient * np.asarray(pointer, dtype=float)
+
+
+class _WCAInteractions(Interactions):
+	"""Select close pairs in blocks and share the powers of r between U and F."""
+
+	def __init__(self, alpha):
+		super().__init__(WCA_force, WCA_energy, {"lennard_jones_alpha": alpha})
+
+	def _compute_2B_nonbonded_force_and_energy(self, mobile_beads, immobile_beads,
+	                                           pointers_mobile, pointers_mobile_immobile, F):
+		mobile = _wca_parameters(mobile_beads)
+		forces = F.reshape(-1, 3)
+		energy = self._accumulate(pointers_mobile, forces, mobile)
+		if len(immobile_beads):
+			fixed = _wca_parameters(immobile_beads)
+			energy += self._accumulate(pointers_mobile_immobile, forces, mobile, fixed)
+		return energy
+
+	def _accumulate(self, pointers, forces, mobile, fixed=None):
+		"""Visit only j < i for mobile pairs and all columns for mobile–fixed pairs."""
+		radii, eps = mobile
+		other_radii, other_eps = mobile if fixed is None else fixed
+		alpha = self.auxiliary_force_parameters["lennard_jones_alpha"]
+		energy = 0.0
+		# Bound temporary storage to a strip of the existing displacement matrix.
+		rows = 128
+		for start in range(0, len(radii), rows):
+			block = slice(start, start + rows)
+			stop = start + rows if fixed is None else len(other_radii)
+			p = pointers[block, :stop]
+			dist2 = np.einsum('ijk,ijk->ij', p, p)
+			sigma = radii[block, None] + other_radii[:stop]
+			active = _wca_active(dist2, sigma, eps[block, None], other_eps[:stop])
+			if fixed is None:
+				# Local row i has global index start + i.
+				active = np.tril(active, k=start - 1)
+			i, j = np.nonzero(active)
+			if not len(i):
+				continue
+			epsilon = np.sqrt(eps[start + i] * other_eps[j])
+			coeff, u = _wca_terms(dist2[i, j], sigma[i, j], epsilon, alpha)
+			force = coeff[:, None] * p[i, j]
+			# A bead can have several neighbors in the same block.
+			np.add.at(forces, start + i, force)
+			if fixed is None:
+				np.subtract.at(forces, j, force)
+			energy += float(u.sum())
+		return energy
 
 #-------------------------------------------------------------------------------
 

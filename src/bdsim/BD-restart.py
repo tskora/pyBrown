@@ -53,7 +53,7 @@ from contextlib import ExitStack
 from tqdm import tqdm
 
 from pyBrown.box import Box
-from pyBrown.input import read_str_file, InputData, normalize_simulation_options
+from pyBrown.input import read_str_file, InputData, normalize_simulation_options, wca_prefactor
 from pyBrown.output import timestamp, write_to_xyz_file, write_to_restart_file,\
 						   write_to_enr_file,\
 						   truncate_output_file_during_restart
@@ -89,6 +89,7 @@ def main(restart_filename, json_filename):
 
 	if json_filename != None:
 		previous_method = input_data.get("collision_method", "resample")
+		previous_wca = wca_prefactor(input_data)
 		for key in input_patch.keys():
 			if key in input_data.keys():
 				timestamp('Keyword {} updated: from {} to {}', key, input_data[key], input_patch[key])
@@ -101,6 +102,9 @@ def main(restart_filename, json_filename):
 
 		# Validate the combined settings before truncating any output.
 		input_data = box_rst.inp = normalize_simulation_options(input_data)
+		# The saved box already owns its pair evaluator and its geometry flags.
+		if wca_prefactor(input_data) != previous_wca:
+			raise ValueError("Start a fresh run to change WCA or its prefactor")
 		if input_data.get("collision_method") == "reflect":
 			if not box_rst.overlaps or box_rst.is_wall:
 				raise ValueError("This restart does not support sphere reflections")

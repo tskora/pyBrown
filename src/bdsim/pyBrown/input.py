@@ -24,6 +24,8 @@ keys to :class:`InputData`. See :ref:`preparing-input` for file formats.
 
 import numpy as np
 import json
+import math
+from numbers import Real
 
 from pyBrown.bead import Bead, require_reflection_library
 
@@ -32,13 +34,34 @@ from pyBrown.bead import Bead, require_reflection_library
 BEENAKKER_MODES = ("rpy_beenakker", "rpy_beenakker_lub")
 
 
+def wca_prefactor(data):
+    """Return the WCA prefactor (default 4) or ``None`` when WCA is off.
+
+    Both drivers and direct calls to :func:`pyBrown.interactions.set_interactions`
+    use the same check. WCA already contains both powers of the Lennard-Jones
+    potential. Enabling either untruncated term would change the pair law.
+    """
+    enabled = data.get("wca", False)
+    if not isinstance(enabled, bool):
+        raise ValueError("wca must be true or false")
+    if not enabled:
+        return None
+    if data.get("lennard_jones_6") or data.get("lennard_jones_12"):
+        raise ValueError("wca cannot be combined with lennard_jones_6 or lennard_jones_12")
+    alpha = data.get("lennard_jones_alpha", 4.0)
+    if (isinstance(alpha, bool) or not isinstance(alpha, Real)
+            or not math.isfinite(alpha) or alpha <= 0):
+        raise ValueError("WCA requires finite positive lennard_jones_alpha")
+    return float(alpha)
+
+
 def normalize_simulation_options(data):
-    """Validate collision options and apply model-specific defaults.
+    """Validate collision and WCA options and apply model-specific defaults.
 
     :param dict data: Settings from JSON, a direct box constructor or a restart.
     :returns: A settings dictionary. Use the return value because normalization
         can make a shallow copy. General driver defaults are applied separately.
-    :raises ValueError: Incompatible reflection settings, an unknown collision
+    :raises ValueError: Incompatible WCA or reflection settings, an unknown collision
         method or a retired option that cannot be honored.
     :raises RuntimeError: Reflection is requested with an older native library.
 
@@ -51,6 +74,7 @@ def normalize_simulation_options(data):
     >>> opts["ewald_real"], opts["ewald_imag"]
     (4, 3)
     """
+    wca_prefactor(data)
     collision = data.get("collision_method", "resample")
     if collision not in ("resample", "reflect"):
         raise ValueError(f"Unknown collision_method: {collision!r}")
