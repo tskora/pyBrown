@@ -49,6 +49,7 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Custom potentials</a><ul>
@@ -140,6 +141,10 @@ per Å. The supported combinations are listed below.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">bead1,</span> <span class="pre">bead2,</span> <span class="pre">bead3,</span> <span class="pre">pointer12,</span> <span class="pre">pointer23</span></code></p></td>
 <td><p>Nine components in bead order</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">twist_bonded_4B_force</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bead1,</span> <span class="pre">bead2,</span> <span class="pre">bead3,</span> <span class="pre">bead4,</span> <span class="pre">pointer12,</span> <span class="pre">pointer23,</span> <span class="pre">pointer34</span></code></p></td>
+<td><p>Twelve components in bead order</p></td>
+</tr>
 </tbody>
 </table>
 <p>A pair vector points from bead 1 to bead 2. The integrator assigns
@@ -147,6 +152,13 @@ the opposite force to bead 2 when it is mobile. Angle vectors point
 from bead 1 to bead 2 and from bead 2 to bead 3. See
 <a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.Interactions.compute_forces_and_energy" title="pyBrown.interactions.Interactions.compute_forces_and_energy"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pyBrown.interactions.Interactions.compute_forces_and_energy()</span></code></a>
 for the accumulation rules.</p>
+<p>A bonded four-body callback receives three consecutive minimum-image
+vectors. It runs once per ordered quartet listed in the <a class="reference internal" href="dihedrals.html#dihedrals"><span class="std std-ref">Harmonic and periodic dihedrals</span></a>
+records, even when several terms share that quartet. The callback adds to
+the built-in potential. To supply only a custom potential, register the
+quartet with a zero coefficient, for example <code class="docutils literal notranslate"><span class="pre">dihe</span> <span class="pre">angle</span> <span class="pre">1</span> <span class="pre">2</span> <span class="pre">3</span> <span class="pre">4</span> <span class="pre">0</span> <span class="pre">0</span></code>.
+The torsion geometry must still be defined. Only mobile beads receive
+forces and terms with four fixed beads are skipped.</p>
 </section>
 <section id="example">
 <h2>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
@@ -197,7 +209,7 @@ change of force.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit ec5ceeac).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
       </span></p>
   </div>
 

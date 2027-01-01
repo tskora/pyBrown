@@ -46,6 +46,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/custom_potentials.html">Custom potentials</a></li>
@@ -162,7 +163,7 @@
 
 <span class="sd">	:param beads: Ordered list of :class:`~pyBrown.bead.Bead` instances. The</span>
 <span class="sd">	    integrator updates the supplied objects in place. Use floating-point</span>
-<span class="sd">	    coordinates and distinct bead IDs when defining bonds or angles.</span>
+<span class="sd">	    coordinates and distinct bead IDs when defining bonds, angles or dihedrals.</span>
 <span class="sd">	:param dict input_data: Simulation settings as used by the drivers. A direct</span>
 <span class="sd">	    call needs a complete set of options for the selected model. The JSON</span>
 <span class="sd">	    defaults in ``BD.py`` are applied by the driver.</span>
@@ -1210,7 +1211,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit ec5ceeac).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
       </span></p>
   </div>
 

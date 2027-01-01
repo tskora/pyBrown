@@ -1,0 +1,290 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harmonic and periodic dihedrals &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Periodic RPY with Beenakker summation" href="beenakker.html" />
+    <link rel="prev" title="Preparing input" href="preparing_input.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Harmonic and periodic dihedrals</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#run-a-four-bead-chain">Run a four-bead chain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#choosing-a-torsion">Choosing a torsion</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#harmonic-restraint">Harmonic restraint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#periodic-terms">Periodic terms</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#geometry-and-forces">Geometry and forces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#check-the-initial-configuration-in-python">Check the initial configuration in Python</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Harmonic and periodic dihedrals</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/getting_started/dihedrals.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="harmonic-and-periodic-dihedrals">
+<span id="dihedrals"></span><h1>Harmonic and periodic dihedrals<a class="headerlink" href="#harmonic-and-periodic-dihedrals" title="Link to this heading"></a></h1>
+<p>A <code class="docutils literal notranslate"><span class="pre">dihe</span></code> record defines a torsion for four <strong>ordered</strong> bead IDs.
+The middle pair defines the axis of rotation. The record takes effect
+as soon as <a class="reference internal" href="../modules/input.html#pyBrown.input.read_str_file" title="pyBrown.input.read_str_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.input.read_str_file()</span></code></a> reads the structure and
+<a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.set_interactions" title="pyBrown.interactions.set_interactions"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.interactions.set_interactions()</span></code></a> builds the evaluators.
+No JSON switch is required.</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>Older versions ignored <code class="docutils literal notranslate"><span class="pre">dihe</span></code> records. Check existing structure files
+before reusing them. A restart restores its saved topology. Start from
+the updated structure to introduce torsions into a model.</p>
+</div>
+<section id="run-a-four-bead-chain">
+<h2>Run a four-bead chain<a class="headerlink" href="#run-a-four-bead-chain" title="Link to this heading"></a></h2>
+<p>Save <a class="reference download internal" download="" href="../_downloads/c2cbf5085ab94895f284a2bceda8a8de/chain.str"><code class="xref download docutils literal notranslate"><span class="pre">chain.str</span></code></a> and
+<a class="reference download internal" download="" href="../_downloads/f218fee9d22b17adc44fd740e47678d0/torsion.json"><code class="xref download docutils literal notranslate"><span class="pre">torsion.json</span></code></a> in the same
+directory. The example uses Å, ps and kcal/mol.</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">chain.str</span><a class="headerlink" href="#id1" title="Link to this code"></a></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sub A 1  23 4 0 1.5 0 3 0 1
+sub B 2  23 0 0 1.5 0 3 0 1
+sub C 3 -23 0 0 1.5 0 3 0 1
+sub D 4 -23 0 4 1.5 0 3 0 1
+bond 1 2 4 6 10
+bond 2 3 4 6 10
+bond 3 4 4 6 10
+angle angle 1 2 3 90 5
+angle angle 2 3 4 90 5
+dihe angle 1 2 3 4 90 2
+dihe cos 1 2 3 4 0.6 3 -1
+dihe periodic 1 2 3 4 0.4 2 60
+</pre></div>
+</div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">torsion.json</span><a class="headerlink" href="#id2" title="Link to this code"></a></div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"input_str_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"chain.str"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"output_xyz_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"torsion.xyz"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"output_enr_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"torsion.enr"</span><span class="p">,</span><span class="w"> </span><span class="nt">"enr_write_freq"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"energy_unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kcal/mol"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"box_length"</span><span class="p">:</span><span class="w"> </span><span class="mf">50.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"T"</span><span class="p">:</span><span class="w"> </span><span class="mf">298.15</span><span class="p">,</span><span class="w"> </span><span class="nt">"viscosity"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.01</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dt"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.001</span><span class="p">,</span><span class="w"> </span><span class="nt">"number_of_steps"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">17</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD.py<span class="w"> </span>torsion.json
+</pre></div>
+</div>
+<p>The central bond crosses the periodic boundary. Its minimum-image vector
+is <span class="math notranslate nohighlight">\((4,0,0)\)</span> Å, and the initial dihedral is <span class="math notranslate nohighlight">\(+90^\circ\)</span>.
+The bonds, planar angles and harmonic torsion start at their minima.
+The periodic terms contribute 0.6 and 0.2 kcal/mol. The first energy in
+<code class="docutils literal notranslate"><span class="pre">torsion.enr</span></code> should therefore be <strong>0.8 kcal/mol</strong> up to roundoff.
+The short run writes 100 frames to <code class="docutils literal notranslate"><span class="pre">torsion.xyz</span></code>.</p>
+</section>
+<section id="choosing-a-torsion">
+<h2>Choosing a torsion<a class="headerlink" href="#choosing-a-torsion" title="Link to this heading"></a></h2>
+<p>Use four distinct IDs. Specify each term once. The same quartet can carry
+several Fourier components and a harmonic restraint. Their energies and
+forces add. Define any desired bonds and planar angles separately.
+Torsions leave hard-sphere exclusions and Lennard-Jones pair weights
+unchanged.</p>
+<section id="harmonic-restraint">
+<h3>Harmonic restraint<a class="headerlink" href="#harmonic-restraint" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>dihe angle i j k l phi0 K
+</pre></div>
+</div>
+<p>The equilibrium value <code class="docutils literal notranslate"><span class="pre">phi0</span></code> is in degrees. The stiffness <code class="docutils literal notranslate"><span class="pre">K</span></code> is in
+the selected energy unit per radian squared. The displacement is the
+shortest signed angular difference in radians.</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\Delta\phi &amp;= \operatorname{wrap}_{[-\pi,\pi)}(\phi-\phi_0),\\
+U &amp;= \tfrac12 K\,\Delta\phi^2.\end{split}\]</div>
+<p>For example, <span class="math notranslate nohighlight">\(179^\circ\)</span> and <span class="math notranslate nohighlight">\(-179^\circ\)</span> differ by only
+<span class="math notranslate nohighlight">\(2^\circ\)</span>. Exactly opposite the target, the energy has a cusp.
+The force uses the <span class="math notranslate nohighlight">\(-\pi\)</span> branch there.</p>
+</section>
+<section id="periodic-terms">
+<h3>Periodic terms<a class="headerlink" href="#periodic-terms" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>dihe cos      i j k l K n sign
+dihe periodic i j k l K n delta
+</pre></div>
+</div>
+<p>Both forms use an amplitude <code class="docutils literal notranslate"><span class="pre">K</span></code> in the selected energy unit and a
+positive integer multiplicity <code class="docutils literal notranslate"><span class="pre">n</span></code>. With angles converted to radians,</p>
+<div class="math notranslate nohighlight">
+\[U = K [1 + \cos(n\phi - \delta)].\]</div>
+<ul class="simple">
+<li><p>The BD_BOX form <code class="docutils literal notranslate"><span class="pre">dihe</span> <span class="pre">cos</span></code> takes <span class="math notranslate nohighlight">\(\cos\delta\)</span> as its final
+field. Use <code class="docutils literal notranslate"><span class="pre">+1</span></code> for a phase of 0° and <code class="docutils literal notranslate"><span class="pre">-1</span></code> for 180°.</p></li>
+<li><p>The pyBrown extension <code class="docutils literal notranslate"><span class="pre">dihe</span> <span class="pre">periodic</span></code> takes <code class="docutils literal notranslate"><span class="pre">delta</span></code> directly in
+degrees. For example, <code class="docutils literal notranslate"><span class="pre">dihe</span> <span class="pre">periodic</span> <span class="pre">1</span> <span class="pre">2</span> <span class="pre">3</span> <span class="pre">4</span> <span class="pre">0.6</span> <span class="pre">3</span> <span class="pre">180</span></code> is
+equivalent to <code class="docutils literal notranslate"><span class="pre">dihe</span> <span class="pre">cos</span> <span class="pre">1</span> <span class="pre">2</span> <span class="pre">3</span> <span class="pre">4</span> <span class="pre">0.6</span> <span class="pre">3</span> <span class="pre">-1</span></code>.</p></li>
+</ul>
+<p>The phase sets the position of the cosine wave. For positive <code class="docutils literal notranslate"><span class="pre">K</span></code>,
+minima occur at <span class="math notranslate nohighlight">\(n\phi-\delta=(2m+1)\pi\)</span> for integer <span class="math notranslate nohighlight">\(m\)</span>.</p>
+</section>
+</section>
+<section id="geometry-and-forces">
+<h2>Geometry and forces<a class="headerlink" href="#geometry-and-forces" title="Link to this heading"></a></h2>
+<p>Let <span class="math notranslate nohighlight">\(a,b,c\)</span> be the three consecutive minimum-image vectors from
+<span class="math notranslate nohighlight">\(i\)</span> to <span class="math notranslate nohighlight">\(j\)</span>, <span class="math notranslate nohighlight">\(j\)</span> to <span class="math notranslate nohighlight">\(k\)</span> and <span class="math notranslate nohighlight">\(k\)</span> to <span class="math notranslate nohighlight">\(l\)</span>.
+Use bonds short enough to identify each image unambiguously.
+With <span class="math notranslate nohighlight">\(n_1=a\times b\)</span> and <span class="math notranslate nohighlight">\(n_2=b\times c\)</span>, the signed angle is</p>
+<div class="math notranslate nohighlight">
+\[\phi = \operatorname{atan2}\!\left(
+    \hat b\cdot(n_1\times n_2),\, n_1\cdot n_2\right).\]</div>
+<p>Cis is zero. Positive angles follow the right-hand rule about <span class="math notranslate nohighlight">\(b\)</span>.
+A zero-length bond or collinear triple leaves one plane undefined and
+raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. Nearly collinear triples can produce large forces.</p>
+<p><a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.dihedral_force" title="pyBrown.interactions.dihedral_force"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.interactions.dihedral_force()</span></code></a> uses the analytic derivative
+<span class="math notranslate nohighlight">\(F_s=-(\partial U/\partial\phi)\nabla_{r_s}\phi\)</span> for each bead
+<span class="math notranslate nohighlight">\(s\)</span>. A mixed quartet contributes its full energy and only the
+forces on its mobile beads. A fully fixed quartet is skipped.</p>
+</section>
+<section id="check-the-initial-configuration-in-python">
+<h2>Check the initial configuration in Python<a class="headerlink" href="#check-the-initial-configuration-in-python" title="Link to this heading"></a></h2>
+<p>Set <code class="docutils literal notranslate"><span class="pre">sample_dir</span></code> to a <code class="docutils literal notranslate"><span class="pre">pathlib.Path</span></code> pointing to the example files.
+The following check uses the same topology and pair vectors as the driver.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">compute_pointer_pbc_matrix</span><span class="p">,</span> <span class="n">dihedral_pbc</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_str_file</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.interactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">dihedral_energy</span><span class="p">,</span> <span class="n">dihedral_force</span>
+
+<span class="n">settings</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">sample_dir</span> <span class="o">/</span> <span class="s2">"torsion.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+<span class="n">beads</span> <span class="o">=</span> <span class="n">read_str_file</span><span class="p">(</span><span class="n">sample_dir</span> <span class="o">/</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"input_str_filename"</span><span class="p">])</span>
+<span class="n">rij</span> <span class="o">=</span> <span class="n">compute_pointer_pbc_matrix</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"box_length"</span><span class="p">])</span>
+<span class="n">vectors</span> <span class="o">=</span> <span class="p">(</span><span class="n">rij</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">rij</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">rij</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">vectors</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mf">4.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">])</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">dihedral_pbc</span><span class="p">(</span><span class="o">*</span><span class="n">vectors</span><span class="p">),</span> <span class="mf">90.</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">dihedral_energy</span><span class="p">(</span><span class="o">*</span><span class="n">beads</span><span class="p">,</span> <span class="o">*</span><span class="n">vectors</span><span class="p">),</span> <span class="mf">0.8</span><span class="p">)</span>
+<span class="n">forces</span> <span class="o">=</span> <span class="n">dihedral_force</span><span class="p">(</span><span class="o">*</span><span class="n">beads</span><span class="p">,</span> <span class="o">*</span><span class="n">vectors</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">forces</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="mf">0.</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-14</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>To specify terms directly in Python, call
+<a class="reference internal" href="../modules/bead.html#pyBrown.bead.Bead.add_dihedral" title="pyBrown.bead.Bead.add_dihedral"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pyBrown.bead.Bead.add_dihedral()</span></code></a> on the first bead before creating
+the box. For a custom function see <a class="reference internal" href="custom_potentials.html#custom-potentials"><span class="std std-ref">Custom potentials</span></a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="preparing_input.html" class="btn btn-neutral float-left" title="Preparing input" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="beenakker.html" class="btn btn-neutral float-right" title="Periodic RPY with Beenakker summation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

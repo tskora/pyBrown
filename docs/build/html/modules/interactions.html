@@ -50,6 +50,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/custom_potentials.html">Custom potentials</a></li>
@@ -71,6 +72,8 @@
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_bond_energy"><code class="docutils literal notranslate"><span class="pre">harmonic_bond_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_angle_force"><code class="docutils literal notranslate"><span class="pre">harmonic_angle_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_angle_energy"><code class="docutils literal notranslate"><span class="pre">harmonic_angle_energy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.dihedral_force"><code class="docutils literal notranslate"><span class="pre">dihedral_force()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.dihedral_energy"><code class="docutils literal notranslate"><span class="pre">dihedral_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_force"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_energy"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_12_repulsive_force"><code class="docutils literal notranslate"><span class="pre">LJ_12_repulsive_force()</span></code></a></li>
@@ -148,14 +151,14 @@ convert energies per molecule as well as arrays of force components.</p>
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="pyBrown.interactions.Interactions">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">Interactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">force_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auxiliary_force_parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bonded</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">how_many_body</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#Interactions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.Interactions" title="Link to this definition"></a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">Interactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">force_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auxiliary_force_parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bonded</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">how_many_body</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#Interactions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.Interactions" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Pair a force callback with its energy callback and select which beads to visit.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>force_function</strong> – Callable returning three components for one bead
-or a pair, or nine components for a bonded angle.</p></li>
+or a pair, nine for a bonded angle, or twelve for a bonded quartet.</p></li>
 <li><p><strong>energy_function</strong> – Callable accepting the same arguments and returning
 the scalar energy of one term.</p></li>
 <li><p><strong>auxiliary_force_parameters</strong> (<em>dict</em>) – Extra arguments passed by keyword
@@ -163,7 +166,9 @@ to both callbacks.</p></li>
 <li><p><strong>bonded</strong> (<em>bool</em>) – Read the interaction partners from bead connectivity.
 Nonbonded pairs are visited regardless of the hard-sphere exclusion mask.</p></li>
 <li><p><strong>how_many_body</strong> (<em>int</em>) – Number of participants. Supported cases are one
-nonbonded bead, a bonded or nonbonded pair, and a bonded triplet.</p></li>
+nonbonded bead, a bonded or nonbonded pair, and bonded triplets or quartets.</p></li>
+<li><p><strong>box_length</strong> – Cubic box length in Å for consecutive fixed beads in
+a torsion. The pair matrices have no fixed-to-fixed entries.</p></li>
 </ul>
 </dd>
 </dl>
@@ -193,8 +198,8 @@ involving only fixed beads are omitted.</p>
 <dd class="field-odd"><p><strong>AssertionError</strong> – The force vector length differs from <code class="docutils literal notranslate"><span class="pre">3M</span></code>.</p>
 </dd>
 </dl>
-<p>A nonbonded pair is evaluated once. For bonded terms each topology
-record is evaluated once, so duplicate records double the contribution.</p>
+<p>A nonbonded pair is evaluated once. A dihedral callback visits each
+ordered quartet once and can sum multiple terms on that quartet.</p>
 </dd></dl>
 
 </dd></dl>
@@ -213,7 +218,7 @@ custom-interaction switches and their required parameters.</p></li>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>A list of <a class="reference internal" href="#pyBrown.interactions.Interactions" title="pyBrown.interactions.Interactions"><code class="xref py py-class docutils literal notranslate"><span class="pre">Interactions</span></code></a> instances. Enabled Lennard-Jones
-terms are combined, followed by any bonds, angles and custom potentials.</p>
+terms are combined, followed by bonds, angles, dihedrals and custom potentials.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -275,6 +280,32 @@ contains the reciprocal sine of the bond angle.</p>
 <p>Both consecutive vectors and the bead order follow <a class="reference internal" href="#pyBrown.interactions.harmonic_angle_force" title="pyBrown.interactions.harmonic_angle_force"><code class="xref py py-func docutils literal notranslate"><span class="pre">harmonic_angle_force()</span></code></a>.
 The equilibrium angle is stored in degrees. The difference is evaluated
 in radians with a force constant in energy per radian squared.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.dihedral_force">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">dihedral_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer23</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer34</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#dihedral_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.dihedral_force" title="Link to this definition"></a></dt>
+<dd><p>Return all twelve Cartesian components of <span class="math notranslate nohighlight">\(-\nabla U\)</span> in bead order.</p>
+<p>The input vectors are consecutive minimum-image displacements in Å.
+The first bead owns the ordered quartet. All its harmonic and periodic
+terms contribute to the derivative. The result uses the configured
+energy unit per Å. The accumulator discards forces on fixed beads.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – A zero bond or collinear triple makes the torsion undefined.</p>
+</dd>
+</dl>
+<p>See <a class="reference internal" href="../getting_started/dihedrals.html#dihedrals"><span class="std std-ref">Harmonic and periodic dihedrals</span></a> and <a class="reference internal" href="bead.html#pyBrown.bead.dihedral_pbc" title="pyBrown.bead.dihedral_pbc"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.bead.dihedral_pbc()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.dihedral_energy">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">dihedral_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer23</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer34</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#dihedral_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.dihedral_energy" title="Link to this definition"></a></dt>
+<dd><p>Return the sum of all torsion energies on the ordered quartet.</p>
+<p>Use <a class="reference internal" href="bead.html#pyBrown.bead.Bead.add_dihedral" title="pyBrown.bead.Bead.add_dihedral"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pyBrown.bead.Bead.add_dihedral()</span></code></a> to append terms. A harmonic term
+uses the shortest signed displacement from its equilibrium angle. A periodic
+term uses <span class="math notranslate nohighlight">\(k[1+\cos(n\phi-\delta)]\)</span>. The bond vectors and sign
+convention are the same as for <a class="reference internal" href="#pyBrown.interactions.dihedral_force" title="pyBrown.interactions.dihedral_force"><code class="xref py py-func docutils literal notranslate"><span class="pre">dihedral_force()</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -379,7 +410,7 @@ when attraction dominates and opposite to it when repulsion dominates.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit ec5ceeac).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
       </span></p>
   </div>
 

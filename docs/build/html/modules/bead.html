@@ -50,6 +50,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/custom_potentials.html">Custom potentials</a></li>
@@ -59,6 +60,7 @@
 <li class="toctree-l1"><a class="reference internal" href="box.html">Box</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Bead</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.Bead"><code class="docutils literal notranslate"><span class="pre">Bead</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.add_dihedral"><code class="docutils literal notranslate"><span class="pre">Bead.add_dihedral()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.translate"><code class="docutils literal notranslate"><span class="pre">Bead.translate()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.translate_and_check_for_plane_crossing"><code class="docutils literal notranslate"><span class="pre">Bead.translate_and_check_for_plane_crossing()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.keep_in_box"><code class="docutils literal notranslate"><span class="pre">Bead.keep_in_box()</span></code></a></li>
@@ -70,6 +72,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.pointer_pbc"><code class="docutils literal notranslate"><span class="pre">pointer_pbc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.pole_pointer_pbc"><code class="docutils literal notranslate"><span class="pre">pole_pointer_pbc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.angle_pbc"><code class="docutils literal notranslate"><span class="pre">angle_pbc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.dihedral_pbc"><code class="docutils literal notranslate"><span class="pre">dihedral_pbc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.compute_pointer_pbc_matrix"><code class="docutils literal notranslate"><span class="pre">compute_pointer_pbc_matrix()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.compute_pointer_immobile_pbc_matrix"><code class="docutils literal notranslate"><span class="pre">compute_pointer_immobile_pbc_matrix()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.distance"><code class="docutils literal notranslate"><span class="pre">distance()</span></code></a></li>
@@ -163,8 +166,32 @@ Defaults to the hydrodynamic radius.</p></li>
 </dl>
 <p>The center is stored in <code class="docutils literal notranslate"><span class="pre">r</span></code>. The lists <code class="docutils literal notranslate"><span class="pre">bonded_with</span></code> and <code class="docutils literal notranslate"><span class="pre">angled_with</span></code>
 hold partner IDs. The corresponding parameters live in <code class="docutils literal notranslate"><span class="pre">bonded_how</span></code> and
-<code class="docutils literal notranslate"><span class="pre">angled_how</span></code>. A bond can be recorded on either partner. See
-<a class="reference internal" href="input.html#pyBrown.input.read_str_file" title="pyBrown.input.read_str_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.input.read_str_file()</span></code></a> for the structure-file conventions.</p>
+<code class="docutils literal notranslate"><span class="pre">angled_how</span></code>. A bond can be recorded on either partner. The first
+bead of an ordered quartet owns its <code class="docutils literal notranslate"><span class="pre">dihedrals</span></code> (see <a class="reference internal" href="#pyBrown.bead.Bead.add_dihedral" title="pyBrown.bead.Bead.add_dihedral"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_dihedral()</span></code></a>).
+See <a class="reference internal" href="input.html#pyBrown.input.read_str_file" title="pyBrown.input.read_str_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.input.read_str_file()</span></code></a> for the structure-file conventions.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.bead.Bead.add_dihedral">
+<span class="sig-name descname"><span class="pre">add_dihedral</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force_constant</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angle</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">multiplicity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#Bead.add_dihedral"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.Bead.add_dihedral" title="Link to this definition"></a></dt>
+<dd><p>Append a torsion about the directed bond from bead 2 to bead 3.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id2</strong> – ID of the second bead. This bead object is the first.</p></li>
+<li><p><strong>id3</strong> – ID of the third bead.</p></li>
+<li><p><strong>id4</strong> – ID of the last bead.</p></li>
+<li><p><strong>force_constant</strong> – Harmonic stiffness in energy per radian squared,
+or periodic amplitude in the selected energy unit.</p></li>
+<li><p><strong>angle</strong> – Equilibrium angle (harmonic) or phase (periodic) in degrees.</p></li>
+<li><p><strong>multiplicity</strong> – Positive integer for a periodic term. Leave unset
+for a harmonic term.</p></li>
+</ul>
+</dd>
+</dl>
+<p>One tuple of partner IDs selects a list of terms. Each entry holds the
+coefficient, multiplicity and angle in radians. Adding another term
+preserves all previous entries. See <a class="reference internal" href="../getting_started/dihedrals.html#dihedrals"><span class="std std-ref">Harmonic and periodic dihedrals</span></a> for the conventions.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="pyBrown.bead.Bead.translate">
 <span class="sig-name descname"><span class="pre">translate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#Bead.translate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.Bead.translate" title="Link to this definition"></a></dt>
@@ -289,6 +316,26 @@ is constructed from their stored coordinates before wrapping the result.</p>
 Both vectors must already refer to the intended periodic images.</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.bead.dihedral_pbc">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">dihedral_pbc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r23</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r34</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#dihedral_pbc"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.dihedral_pbc" title="Link to this definition"></a></dt>
+<dd><p>Return the signed torsion in degrees using three consecutive bond vectors.</p>
+<p>The input vectors point from 1 to 2, 2 to 3 and 3 to 4. Each must
+already use the intended periodic image. Zero denotes cis. Positive
+rotation follows the right-hand rule about the directed 2 to 3 axis.
+The two representations of trans, −180° and +180°, are equivalent.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – A bond vanishes or a triple is collinear.</p>
+</dd>
+</dl>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">dihedral_pbc</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dihedral_pbc</span><span class="p">([</span><span class="mf">0.</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">])</span>
+<span class="go">90.0</span>
+</pre></div>
+</div>
 </dd></dl>
 
 <dl class="py function">
@@ -489,7 +536,7 @@ finite-step limitations.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit ec5ceeac).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
       </span></p>
   </div>
 

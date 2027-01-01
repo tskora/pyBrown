@@ -46,6 +46,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/custom_potentials.html">Custom potentials</a></li>
@@ -177,8 +178,9 @@
 
 <span class="sd">	The center is stored in ``r``. The lists ``bonded_with`` and ``angled_with``</span>
 <span class="sd">	hold partner IDs. The corresponding parameters live in ``bonded_how`` and</span>
-<span class="sd">	``angled_how``. A bond can be recorded on either partner. See</span>
-<span class="sd">	:func:`pyBrown.input.read_str_file` for the structure-file conventions.</span>
+<span class="sd">	``angled_how``. A bond can be recorded on either partner. The first</span>
+<span class="sd">	bead of an ordered quartet owns its ``dihedrals`` (see :meth:`add_dihedral`).</span>
+<span class="sd">	See :func:`pyBrown.input.read_str_file` for the structure-file conventions.</span>
 <span class="sd">	"""</span>
 
 	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">hydrodynamic_radius</span><span class="p">,</span> <span class="n">label</span> <span class="o">=</span> <span class="s2">"XXX"</span><span class="p">,</span> <span class="n">hard_core_radius</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">epsilon_LJ</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">mobile</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">bead_id</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
@@ -196,6 +198,43 @@
 
 		<span class="bp">self</span><span class="o">.</span><span class="n">angled_with</span> <span class="o">=</span> <span class="p">[]</span>
 		<span class="bp">self</span><span class="o">.</span><span class="n">angled_how</span> <span class="o">=</span> <span class="p">{}</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">dihedrals</span> <span class="o">=</span> <span class="p">{}</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">__setstate__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Restore a bead, including checkpoints saved before torsions were supported."""</span>
+		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"dihedrals"</span><span class="p">,</span> <span class="p">{})</span>
+
+<div class="viewcode-block" id="Bead.add_dihedral">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.Bead.add_dihedral">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">add_dihedral</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">id2</span><span class="p">,</span> <span class="n">id3</span><span class="p">,</span> <span class="n">id4</span><span class="p">,</span> <span class="n">force_constant</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">multiplicity</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Append a torsion about the directed bond from bead 2 to bead 3.</span>
+
+<span class="sd">		:param id2: ID of the second bead. This bead object is the first.</span>
+<span class="sd">		:param id3: ID of the third bead.</span>
+<span class="sd">		:param id4: ID of the last bead.</span>
+<span class="sd">		:param force_constant: Harmonic stiffness in energy per radian squared,</span>
+<span class="sd">		    or periodic amplitude in the selected energy unit.</span>
+<span class="sd">		:param angle: Equilibrium angle (harmonic) or phase (periodic) in degrees.</span>
+<span class="sd">		:param multiplicity: Positive integer for a periodic term. Leave unset</span>
+<span class="sd">		    for a harmonic term.</span>
+
+<span class="sd">		One tuple of partner IDs selects a list of terms. Each entry holds the</span>
+<span class="sd">		coefficient, multiplicity and angle in radians. Adding another term</span>
+<span class="sd">		preserves all previous entries. See :ref:`dihedrals` for the conventions.</span>
+<span class="sd">		"""</span>
+		<span class="n">partners</span> <span class="o">=</span> <span class="p">(</span><span class="n">id2</span><span class="p">,</span> <span class="n">id3</span><span class="p">,</span> <span class="n">id4</span><span class="p">)</span>
+		<span class="k">if</span> <span class="kc">None</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bead_id</span><span class="p">,</span> <span class="o">*</span><span class="n">partners</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">({</span><span class="bp">self</span><span class="o">.</span><span class="n">bead_id</span><span class="p">,</span> <span class="o">*</span><span class="n">partners</span><span class="p">})</span> <span class="o">!=</span> <span class="mi">4</span><span class="p">:</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A dihedral requires four distinct bead IDs"</span><span class="p">)</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">force_constant</span><span class="p">):</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Dihedral angles and coefficients must be finite"</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">multiplicity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">multiplicity</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span>
+				<span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">multiplicity</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">))</span> <span class="ow">or</span> <span class="n">multiplicity</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">):</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Dihedral multiplicity must be a positive integer"</span><span class="p">)</span>
+		<span class="n">term</span> <span class="o">=</span> <span class="p">(</span><span class="n">force_constant</span><span class="p">,</span> <span class="n">multiplicity</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">remainder</span><span class="p">(</span><span class="n">angle</span><span class="p">,</span> <span class="mf">360.0</span><span class="p">)))</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">dihedrals</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">partners</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">term</span><span class="p">)</span></div>
+
 
 	<span class="c1">#-------------------------------------------------------------------------------</span>
 
@@ -413,6 +452,42 @@
 	<span class="n">dist23</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="n">r23</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">r23</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">r23</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">r23</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">r23</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">r23</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="p">)</span>
 
 	<span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">rad2deg</span><span class="p">(</span> <span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span> <span class="o">-</span><span class="p">(</span> <span class="n">r12</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">r23</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">r12</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">r23</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">r12</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">r23</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="p">)</span> <span class="o">/</span> <span class="n">dist12</span> <span class="o">/</span> <span class="n">dist23</span> <span class="p">)</span> <span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dihedral_geometry</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the signed angle in radians and the two unnormalized plane normals."""</span>
+	<span class="n">n1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+	<span class="n">n2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+	<span class="n">b2</span> <span class="o">=</span> <span class="n">b</span> <span class="o">@</span> <span class="n">b</span>
+	<span class="c1"># Detect zero bonds and numerically collinear triples independently of scale.</span>
+	<span class="n">tol</span> <span class="o">=</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">b2</span>
+	<span class="k">if</span> <span class="n">n1</span> <span class="o">@</span> <span class="n">n1</span> <span class="o">&lt;=</span> <span class="n">tol</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span> <span class="o">@</span> <span class="n">a</span><span class="p">)</span> <span class="ow">or</span> <span class="n">n2</span> <span class="o">@</span> <span class="n">n2</span> <span class="o">&lt;=</span> <span class="n">tol</span> <span class="o">*</span> <span class="p">(</span><span class="n">c</span> <span class="o">@</span> <span class="n">c</span><span class="p">):</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Undefined dihedral: zero-length bond or collinear triple"</span><span class="p">)</span>
+	<span class="c1"># b_hat . (n1 x n2) = |b| a . n2. Both atan2 arguments share |n1||n2|.</span>
+	<span class="n">phi</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">atan2</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">b2</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span> <span class="o">@</span> <span class="n">n2</span><span class="p">),</span> <span class="n">n1</span> <span class="o">@</span> <span class="n">n2</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">phi</span><span class="p">,</span> <span class="n">n1</span><span class="p">,</span> <span class="n">n2</span>
+
+
+<div class="viewcode-block" id="dihedral_pbc">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.dihedral_pbc">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">dihedral_pbc</span><span class="p">(</span><span class="n">r12</span><span class="p">,</span> <span class="n">r23</span><span class="p">,</span> <span class="n">r34</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the signed torsion in degrees using three consecutive bond vectors.</span>
+
+<span class="sd">	The input vectors point from 1 to 2, 2 to 3 and 3 to 4. Each must</span>
+<span class="sd">	already use the intended periodic image. Zero denotes cis. Positive</span>
+<span class="sd">	rotation follows the right-hand rule about the directed 2 to 3 axis.</span>
+<span class="sd">	The two representations of trans, −180° and +180°, are equivalent.</span>
+
+<span class="sd">	:raises ValueError: A bond vanishes or a triple is collinear.</span>
+
+<span class="sd">	&gt;&gt;&gt; from pyBrown.bead import dihedral_pbc</span>
+<span class="sd">	&gt;&gt;&gt; dihedral_pbc([0., -1., 0.], [1., 0., 0.], [0., 0., 1.])</span>
+<span class="sd">	90.0</span>
+<span class="sd">	"""</span>
+	<span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="p">(</span><span class="n">r12</span><span class="p">,</span> <span class="n">r23</span><span class="p">,</span> <span class="n">r34</span><span class="p">))</span>
+	<span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">_dihedral_geometry</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span></div>
 
 
 <span class="c1">#-------------------------------------------------------------------------------</span>
@@ -750,7 +825,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit ec5ceeac).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
       </span></p>
   </div>
 

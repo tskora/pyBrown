@@ -50,6 +50,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/custom_potentials.html">Custom potentials</a></li>
@@ -156,7 +157,7 @@ See <a class="reference internal" href="#integration-details"><span class="std s
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>beads</strong> – Ordered list of <a class="reference internal" href="bead.html#pyBrown.bead.Bead" title="pyBrown.bead.Bead"><code class="xref py py-class docutils literal notranslate"><span class="pre">Bead</span></code></a> instances. The
 integrator updates the supplied objects in place. Use floating-point
-coordinates and distinct bead IDs when defining bonds or angles.</p></li>
+coordinates and distinct bead IDs when defining bonds, angles or dihedrals.</p></li>
 <li><p><strong>input_data</strong> (<em>dict</em>) – Simulation settings as used by the drivers. A direct
 call needs a complete set of options for the selected model. The JSON
 defaults in <code class="docutils literal notranslate"><span class="pre">BD.py</span></code> are applied by the driver.</p></li>
@@ -427,7 +428,7 @@ output formats before the driver truncates trajectory files.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit ec5ceeac).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
       </span></p>
   </div>
 

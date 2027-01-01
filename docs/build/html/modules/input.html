@@ -49,6 +49,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/custom_potentials.html">Custom potentials</a></li>
@@ -166,7 +167,7 @@ programmatically, use its keyword lists and defaults.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.input.read_str_file">
 <span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">read_str_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_str_filename</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/input.html#read_str_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.input.read_str_file" title="Link to this definition"></a></dt>
-<dd><p>Read bead records and attach bonds and angles to their first listed bead.</p>
+<dd><p>Read bead records and attach each bonded interaction to its first listed bead.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>input_str_filename</strong> – Path to a whitespace-delimited structure file.</p>
@@ -176,7 +177,7 @@ programmatically, use its keyword lists and defaults.</p>
 </dd>
 </dl>
 <p>Use unique integer IDs and place particle definitions before their
-connectivity records. Omit blank lines. The parser consumes these fields.</p>
+connectivity records. The parser consumes these fields.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">sub</span> <span class="pre">label</span> <span class="pre">id</span> <span class="pre">x</span> <span class="pre">y</span> <span class="pre">z</span> <span class="pre">a</span> <span class="pre">charge</span> <span class="pre">sigma</span> <span class="pre">epsilon</span> <span class="pre">mass</span></code> stores the center,
 hydrodynamic radius <code class="docutils literal notranslate"><span class="pre">a</span></code> and Lennard-Jones parameters. The bead’s
@@ -187,9 +188,17 @@ on the first bead. The harmonic interaction ignores <code class="docutils litera
 <li><p><code class="docutils literal notranslate"><span class="pre">angle</span> <span class="pre">type</span> <span class="pre">id1</span> <span class="pre">id2</span> <span class="pre">id3</span> <span class="pre">theta0</span> <span class="pre">k</span></code> stores the equilibrium angle in
 degrees and the force constant on the first bead. The second bead
 is the vertex.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dihe</span> <span class="pre">angle</span></code>, <code class="docutils literal notranslate"><span class="pre">dihe</span> <span class="pre">cos</span></code> and <code class="docutils literal notranslate"><span class="pre">dihe</span> <span class="pre">periodic</span></code> attach harmonic and
+periodic terms to one ordered quartet. See <a class="reference internal" href="../getting_started/dihedrals.html#dihedrals"><span class="std std-ref">Harmonic and periodic dihedrals</span></a> for the
+parameter order and the two different phase conventions.</p></li>
 </ul>
-<p>Specify each interaction once. Lengths are in Å. Angles are converted
-to radians during evaluation by <a class="reference internal" href="interactions.html#module-pyBrown.interactions" title="pyBrown.interactions"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyBrown.interactions</span></code></a>.</p>
+<p>Repeated dihedral records add contributions. Lengths are in Å.
+Angular stiffnesses use radians, even when inputs specify degrees.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – A dihedral record is invalid or references ambiguous IDs.</p>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
@@ -206,7 +215,7 @@ to radians during evaluation by <a class="reference internal" href="interactions
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit ec5ceeac).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
       </span></p>
   </div>
 

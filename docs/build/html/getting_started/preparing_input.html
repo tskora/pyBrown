@@ -23,7 +23,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Periodic RPY with Beenakker summation" href="beenakker.html" />
+    <link rel="next" title="Harmonic and periodic dihedrals" href="dihedrals.html" />
     <link rel="prev" title="Installation" href="installation.html" /> 
 </head>
 
@@ -54,6 +54,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#subunit">Subunit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#bond">Bond</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#angle">Angle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dihedral">Dihedral</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#json-file-for-bd-py"><code class="docutils literal notranslate"><span class="pre">.json</span></code> file for <code class="docutils literal notranslate"><span class="pre">BD.py</span></code></a><ul>
@@ -70,6 +71,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#json-file-for-bd-nam-py"><code class="docutils literal notranslate"><span class="pre">.json</span></code> file for <code class="docutils literal notranslate"><span class="pre">BD-NAM.py</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="custom_potentials.html">Custom potentials</a></li>
@@ -130,8 +132,8 @@
 </div>
 <section id="str-file">
 <h2><code class="docutils literal notranslate"><span class="pre">.str</span></code> file<a class="headerlink" href="#str-file" title="Link to this heading"></a></h2>
-<p>Structure (<code class="docutils literal notranslate"><span class="pre">.str</span></code>) file contains the information about the physical system under study. First and foremost, It introduces initial positions of beads and their sizes (both hydrodynamic and hard-core). Moreover, it contains information about masses qnd charges of beads. Last but not least, it encodes bonded and nonbonded interaction parameters.</p>
-<p>Structure file consists of bead-defining lines starting with <code class="docutils literal notranslate"><span class="pre">sub</span></code>, <code class="docutils literal notranslate"><span class="pre">bond</span></code> or <code class="docutils literal notranslate"><span class="pre">angle</span></code>. Their structure is discussed below.</p>
+<p>Define each bead with a <code class="docutils literal notranslate"><span class="pre">sub</span></code> record, then add <code class="docutils literal notranslate"><span class="pre">bond</span></code>, <code class="docutils literal notranslate"><span class="pre">angle</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dihe</span></code> records as needed. Use a unique integer ID for each bead.</p>
 <section id="subunit">
 <h3>Subunit<a class="headerlink" href="#subunit" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">sub</span> <span class="pre">label</span> <span class="pre">index</span> <span class="pre">x</span> <span class="pre">y</span> <span class="pre">z</span> <span class="pre">a</span> <span class="pre">q</span> <span class="pre">2r</span> <span class="pre">ε</span> <span class="pre">m</span></code></p>
@@ -182,10 +184,19 @@
 <p class="admonition-title">Todo</p>
 <p>Implement cos angle potential <em>via</em> <code class="docutils literal notranslate"><span class="pre">angle</span> <span class="pre">cos</span></code> lines.</p>
 </div>
-<div class="admonition-todo admonition" id="id4">
-<p class="admonition-title">Todo</p>
-<p>Implement definition of dihedral potential <em>via</em> <code class="docutils literal notranslate"><span class="pre">dihe</span></code> lines.</p>
+</section>
+<section id="dihedral">
+<h3>Dihedral<a class="headerlink" href="#dihedral" title="Link to this heading"></a></h3>
+<p>The four IDs define an ordered torsion about the central bond <code class="docutils literal notranslate"><span class="pre">j-k</span></code>.
+Use one line per term. Terms on the same quartet add together.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>dihe angle    i j k l phi0 K
+dihe cos      i j k l K n sign
+dihe periodic i j k l K n delta
+</pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">phi0</span></code> and <code class="docutils literal notranslate"><span class="pre">delta</span></code> are in degrees. The last field of <code class="docutils literal notranslate"><span class="pre">dihe</span> <span class="pre">cos</span></code> is
+the cosine of the phase, either +1 or −1. See <a class="reference internal" href="dihedrals.html#dihedrals"><span class="std std-ref">Harmonic and periodic dihedrals</span></a> for the
+equations, units and a complete example.</p>
 </section>
 </section>
 <section id="json-file-for-bd-py">
@@ -233,7 +244,7 @@
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;box_length&quot;:</span> <span class="pre">float</span></code> – length of the cubic simulation box (<em>Å</em>), <strong>required</strong></p></li>
 </ul>
-<div class="admonition-todo admonition" id="id5">
+<div class="admonition-todo admonition" id="id4">
 <p class="admonition-title">Todo</p>
 <p>Turning on and off periodic boundary conditions would be nice.</p>
 </div>
@@ -437,14 +448,14 @@ necessary; wrapped XYZ snapshots alone do not generally suffice.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="installation.html" class="btn btn-neutral float-left" title="Installation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="beenakker.html" class="btn btn-neutral float-right" title="Periodic RPY with Beenakker summation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="dihedrals.html" class="btn btn-neutral float-right" title="Harmonic and periodic dihedrals" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit ec5ceeac).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
       </span></p>
   </div>
 
