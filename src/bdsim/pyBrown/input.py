@@ -34,18 +34,77 @@ from pyBrown.bead import Bead, require_reflection_library
 BEENAKKER_MODES = ("rpy_beenakker", "rpy_beenakker_lub")
 
 
+def validate_lj_cutoff(cutoff):
+    """Check the length convention and method of a finite LJ potential.
+
+    :param dict cutoff: The JSON object described in :ref:`lj-cutoffs`.
+    :raises ValueError: A key, method, unit or distance is invalid.
+
+    The switch starts and ends in the same units. The physical distances
+    for the ``sigma`` convention are resolved separately for each pair.
+    """
+    if not isinstance(cutoff, dict):
+        raise ValueError("lennard_jones_cutoff must be an object")
+    method = cutoff.get("method")
+    if method not in ("truncate", "shift", "switch"):
+        raise ValueError("lennard_jones_cutoff.method must be truncate, shift or switch")
+    if cutoff.get("unit") not in ("sigma", "angstrom"):
+        raise ValueError("lennard_jones_cutoff.unit must be sigma or angstrom")
+    keys = {"distance", "unit", "method"}
+    if method == "switch":
+        keys.add("switch_from")
+    if set(cutoff) != keys:
+        raise ValueError(f"lennard_jones_cutoff for {method} requires exactly {sorted(keys)}")
+    for key in ("distance", "switch_from"):
+        if key in cutoff:
+            value = cutoff[key]
+            if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value):
+                raise ValueError(f"lennard_jones_cutoff.{key} must be a finite number")
+    if cutoff["distance"] <= 0:
+        raise ValueError("lennard_jones_cutoff.distance must be positive")
+    if method == "switch" and not 0 <= cutoff["switch_from"] < cutoff["distance"]:
+        raise ValueError("lennard_jones_cutoff requires 0 <= switch_from < distance")
+
+
+def lj_cutoff_options(data):
+    """Return the complete finite-range LJ settings, or ``None`` for a legacy run.
+
+    Check the switches on the complete model, after merging any restart
+    patch. A cutoff never implicitly enables an attractive or repulsive term.
+
+    :returns: The two LJ switches, the prefactor and a copy of the cutoff
+        specification, or ``None`` when no cutoff was supplied.
+    """
+    if "lennard_jones_cutoff" not in data:
+        return None
+    cutoff = data["lennard_jones_cutoff"]
+    validate_lj_cutoff(cutoff)
+    if data.get("wca"):
+        raise ValueError("WCA has its own cutoff and cannot use lennard_jones_cutoff")
+    six = data.get("lennard_jones_6", False)
+    twelve = data.get("lennard_jones_12", False)
+    if not isinstance(six, bool) or not isinstance(twelve, bool) or not (six or twelve):
+        raise ValueError("lennard_jones_cutoff requires lennard_jones_6 or lennard_jones_12 set to true")
+    alpha = data.get("lennard_jones_alpha", 4.0)
+    if isinstance(alpha, bool) or not isinstance(alpha, Real) or not math.isfinite(alpha):
+        raise ValueError("lennard_jones_alpha must be finite")
+    return six, twelve, float(alpha), cutoff.copy()
+
+
 def wca_prefactor(data):
     """Return the WCA prefactor (default 4) or ``None`` when WCA is off.
 
     Both drivers and direct calls to :func:`pyBrown.interactions.set_interactions`
     use the same check. WCA already contains both powers of the Lennard-Jones
-    potential. Enabling either untruncated term would change the pair law.
+    potential. Enabling either LJ term would change the pair law.
     """
     enabled = data.get("wca", False)
     if not isinstance(enabled, bool):
         raise ValueError("wca must be true or false")
     if not enabled:
         return None
+    if "lennard_jones_cutoff" in data:
+        raise ValueError("WCA has its own cutoff and cannot use lennard_jones_cutoff")
     if data.get("lennard_jones_6") or data.get("lennard_jones_12"):
         raise ValueError("wca cannot be combined with lennard_jones_6 or lennard_jones_12")
     alpha = data.get("lennard_jones_alpha", 4.0)
@@ -56,12 +115,12 @@ def wca_prefactor(data):
 
 
 def normalize_simulation_options(data):
-    """Validate collision and WCA options and apply model-specific defaults.
+    """Validate collision and pair potential options and apply model-specific defaults.
 
     :param dict data: Settings from JSON, a direct box constructor or a restart.
     :returns: A settings dictionary. Use the return value because normalization
         can make a shallow copy. General driver defaults are applied separately.
-    :raises ValueError: Incompatible WCA or reflection settings, an unknown collision
+    :raises ValueError: Invalid pair or reflection settings, an unknown collision
         method or a retired option that cannot be honored.
     :raises RuntimeError: Reflection is requested with an older native library.
 
@@ -75,6 +134,8 @@ def normalize_simulation_options(data):
     (4, 3)
     """
     wca_prefactor(data)
+    if "lennard_jones_cutoff" in data:
+        validate_lj_cutoff(data["lennard_jones_cutoff"])
     collision = data.get("collision_method", "resample")
     if collision not in ("resample", "reflect"):
         raise ValueError(f"Unknown collision_method: {collision!r}")

@@ -13,6 +13,7 @@ hydrodynamic matrices.
 
 * For a first simulation, follow :ref:`preparing-input` and
   :ref:`running-simulation`. The :ref:`beenakker` guide includes runnable inputs.
+* To limit the range of pair forces, see :ref:`lj-cutoffs`.
 * For short-range repulsion, try the two-bead example in :ref:`wca`.
 * To model a flexible chain, try the examples in :ref:`cosine-angle` and
   :ref:`dihedrals`.
@@ -96,6 +97,7 @@ To generate the PDF with XeLaTeX and latexmk, run ``make -C docs latexpdf``.
 
    getting_started/installation
    getting_started/preparing_input
+   getting_started/lj_cutoff
    getting_started/wca
    getting_started/cosine_angle
    getting_started/dihedrals

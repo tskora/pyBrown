@@ -159,6 +159,9 @@ Forces
 - ``"energy_unit": string`` -- units in which energy and force (in case of force it is that unit per angstrom) are provided in input files, options: ``"joule"``, ``"kcal/mol"``, ``"eV"``, default: ``"joule"``
 - ``"lennard_jones_6": bool`` -- switching on/off the Lennard-Jones :math:`\propto r^{-6}` attraction between beads (multiplicative coefficients and Lennard-Jones radii of every bead are defined in ``.str`` input file, see :ref:`preparing-input`), default: ``false``
 - ``"lennard_jones_12": bool`` -- switching on/off the Lennard-Jones :math:`\propto r^{-12}` repulsion between beads (multiplicative coefficients and Lennard-Jones radii of every bead are defined in ``.str`` input file, see :ref:`preparing-input`), default: ``false``
+- ``"lennard_jones_cutoff": object`` -- see :ref:`lj-cutoffs` for the
+  ``truncate``, ``shift`` and ``switch`` methods in Å or multiples of the
+  mixed LJ diameter. Omit this option for LJ without a cutoff.
 - ``"wca": bool`` -- enable :ref:`wca` with its automatic pair cutoff.
   Leave both LJ switches off when using WCA. The default is ``false``.
 - ``"lennard_jones_alpha": float`` -- common prefactor for LJ and WCA.

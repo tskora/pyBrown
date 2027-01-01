@@ -50,9 +50,10 @@ import importlib
 import math
 import numpy as np
 import sys
+import warnings
 
 from pyBrown.bead import _dihedral_geometry, angle_pbc, get_bead_with_id, pointer_pbc
-from pyBrown.input import wca_prefactor
+from pyBrown.input import lj_cutoff_options, validate_lj_cutoff, wca_prefactor
 
 #-------------------------------------------------------------------------------
 
@@ -432,15 +433,20 @@ def set_interactions(input_data, beads):
 	:returns: A list of :class:`Interactions` instances. The optional WCA or
 	    Lennard-Jones interaction precedes bonds, angles, dihedrals and custom
 	    potentials.
-	:raises ValueError: WCA parameters are invalid or WCA is combined with an LJ term.
+	:raises ValueError: The WCA or LJ cutoff configuration is invalid.
 	"""
 
 	interactions_for_simulation = []
 
 	alpha = wca_prefactor(input_data)
+	finite_lj = lj_cutoff_options(input_data)
 	if alpha is not None:
-		_wca_parameters(beads)  # Reject invalid sites before the first step.
+		_lj_sites(beads)  # Reject invalid sites before the first step.
 		interactions_for_simulation.append(_WCAInteractions(alpha))
+	elif finite_lj is not None:
+		six, twelve, alpha, cutoff = finite_lj
+		_check_lj_range(beads, input_data.get("box_length"), cutoff)
+		interactions_for_simulation.append(_LJCutoffInteractions(six, twelve, alpha, cutoff))
 	elif input_data["lennard_jones_6"] or input_data["lennard_jones_12"]:
 
 		_set_lennard_jones_interactions(input_data, interactions_for_simulation)
@@ -511,30 +517,22 @@ def _set_harmonic_angle_interactions(input_data, interactions_for_simulation):
 
 #-------------------------------------------------------------------------------
 
+def _lj_callbacks(six, twelve):
+	"""Select the same pair callbacks with and without a cutoff."""
+	if six and twelve:
+		return LJ_6_12_force, LJ_6_12_energy
+	if six:
+		return LJ_6_attractive_force, LJ_6_attractive_energy
+	return LJ_12_repulsive_force, LJ_12_repulsive_energy
+
+
 def _set_lennard_jones_interactions(input_data, interactions_for_simulation):
-	"""Choose one pair evaluator for the enabled attractive and repulsive terms."""
-
-	if not input_data["lennard_jones_6"] and not input_data["lennard_jones_12"]:
-
-		return
-
-	aux_keywords = [ "lennard_jones_alpha" ]
-
-	aux = { keyword: input_data[keyword] for keyword in aux_keywords }
-
-	if input_data["lennard_jones_6"] and input_data["lennard_jones_12"]:
-
-		i = Interactions(LJ_6_12_force, LJ_6_12_energy, auxiliary_force_parameters = aux, how_many_body = 2, bonded = False)
-
-	elif input_data["lennard_jones_6"]:
-
-		i = Interactions(LJ_6_attractive_force, LJ_6_attractive_energy, auxiliary_force_parameters = aux, how_many_body = 2, bonded = False)
-
-	elif input_data["lennard_jones_12"]:
-
-		i = Interactions(LJ_12_repulsive_force, LJ_12_repulsive_energy, auxiliary_force_parameters = aux, how_many_body = 2, bonded = False)
-
-	interactions_for_simulation.append(i)
+	"""Preserve the original evaluation order for a simulation without a cutoff."""
+	six, twelve = input_data["lennard_jones_6"], input_data["lennard_jones_12"]
+	if six or twelve:
+		force, energy = _lj_callbacks(six, twelve)
+		aux = {"lennard_jones_alpha": input_data["lennard_jones_alpha"]}
+		interactions_for_simulation.append(Interactions(force, energy, aux))
 
 #-------------------------------------------------------------------------------
 
@@ -844,19 +842,19 @@ class _DihedralInteractions(Interactions):
 _WCA_RANGE = 2.0**(1.0 / 6.0)
 
 
-def _wca_parameters(beads):
+def _lj_sites(beads):
 	"""Read current LJ radii and well depths in the order of the pointer matrix."""
 	values = np.array([(b.hard_core_radius, b.epsilon_LJ) for b in beads], dtype=float)
 	if not np.isfinite(values).all() or (values < 0).any():
-		raise ValueError("WCA requires finite nonnegative LJ radii and epsilon_LJ")
+		raise ValueError("WCA and cutoff LJ require finite nonnegative LJ radii and epsilon_LJ")
 	return values.reshape(-1, 2).T
 
 
-def _wca_active(dist2, sigma, eps1, eps2):
+def _within_cutoff(dist2, sigma, eps1, eps2, radius):
 	"""Test the strict pair cutoff before taking any reciprocal distances."""
 	if not np.all(np.isfinite(dist2)):
-		raise ValueError("WCA requires finite pair distances")
-	return (dist2 < (_WCA_RANGE * sigma)**2) & (eps1 > 0) & (eps2 > 0)
+		raise ValueError("WCA and cutoff LJ require finite pair distances")
+	return (dist2 < radius * radius) & (sigma > 0) & (eps1 > 0) & (eps2 > 0)
 
 
 def _wca_terms(dist2, sigma, epsilon, alpha):
@@ -875,10 +873,10 @@ def _wca_terms(dist2, sigma, epsilon, alpha):
 def _wca_pair(bead1, bead2, pointer, alpha):
 	"""Apply the same cutoff and pair law as the batched simulation path."""
 	alpha = wca_prefactor({"wca": True, "lennard_jones_alpha": alpha})
-	(r1, r2), (e1, e2) = _wca_parameters((bead1, bead2))
+	(r1, r2), (e1, e2) = _lj_sites((bead1, bead2))
 	sigma = r1 + r2
 	dist2 = _dist2_from_pointer(pointer)
-	if not _wca_active(dist2, sigma, e1, e2):
+	if not _within_cutoff(dist2, sigma, e1, e2, _WCA_RANGE * sigma):
 		return 0.0, 0.0
 	return _wca_terms(dist2, sigma, math.sqrt(e1 * e2), alpha)
 
@@ -912,19 +910,20 @@ def WCA_force(bead1, bead2, pointer, lennard_jones_alpha=4.0):
 	return coefficient * np.asarray(pointer, dtype=float)
 
 
-class _WCAInteractions(Interactions):
-	"""Select close pairs in blocks and share the powers of r between U and F."""
+class _FiniteRangeInteractions(Interactions):
+	"""Share the block traversal of WCA and LJ with a physical cutoff.
 
-	def __init__(self, alpha):
-		super().__init__(WCA_force, WCA_energy, {"lennard_jones_alpha": alpha})
+	Subclasses supply the pair radius and a joint energy and force kernel.
+	The input matrices already contain minimum-image displacements.
+	"""
 
 	def _compute_2B_nonbonded_force_and_energy(self, mobile_beads, immobile_beads,
 	                                           pointers_mobile, pointers_mobile_immobile, F):
-		mobile = _wca_parameters(mobile_beads)
+		mobile = _lj_sites(mobile_beads)
 		forces = F.reshape(-1, 3)
 		energy = self._accumulate(pointers_mobile, forces, mobile)
 		if len(immobile_beads):
-			fixed = _wca_parameters(immobile_beads)
+			fixed = _lj_sites(immobile_beads)
 			energy += self._accumulate(pointers_mobile_immobile, forces, mobile, fixed)
 		return energy
 
@@ -942,7 +941,8 @@ class _WCAInteractions(Interactions):
 			p = pointers[block, :stop]
 			dist2 = np.einsum('ijk,ijk->ij', p, p)
 			sigma = radii[block, None] + other_radii[:stop]
-			active = _wca_active(dist2, sigma, eps[block, None], other_eps[:stop])
+			active = _within_cutoff(dist2, sigma, eps[block, None], other_eps[:stop],
+			                        self._radius(sigma))
 			if fixed is None:
 				# Local row i has global index start + i.
 				active = np.tril(active, k=start - 1)
@@ -950,7 +950,7 @@ class _WCAInteractions(Interactions):
 			if not len(i):
 				continue
 			epsilon = np.sqrt(eps[start + i] * other_eps[j])
-			coeff, u = _wca_terms(dist2[i, j], sigma[i, j], epsilon, alpha)
+			coeff, u = self._terms(dist2[i, j], sigma[i, j], epsilon, alpha)
 			force = coeff[:, None] * p[i, j]
 			# A bead can have several neighbors in the same block.
 			np.add.at(forces, start + i, force)
@@ -959,13 +959,133 @@ class _WCAInteractions(Interactions):
 			energy += float(u.sum())
 		return energy
 
+
+class _WCAInteractions(_FiniteRangeInteractions):
+	"""Keep the LJ minimum as the intrinsic WCA cutoff, including on restart."""
+
+	def __init__(self, alpha):
+		super().__init__(WCA_force, WCA_energy, {"lennard_jones_alpha": alpha})
+
+	@staticmethod
+	def _radius(sigma):
+		return _WCA_RANGE * sigma
+
+	_terms = staticmethod(_wca_terms)
+
+
+def _lj_length(sigma, cutoff, key="distance"):
+	"""Resolve a cutoff or switching distance in Å for the current pairs."""
+	length = float(cutoff[key])
+	return length * sigma if cutoff["unit"] == "sigma" else length
+
+
+def _check_lj_range(beads, box_length, cutoff):
+	"""Warn if two images of an interacting site could be within range."""
+	radii, eps = _lj_sites(beads)
+	if box_length is None:
+		return
+	# Only pairs with a mobile endpoint can contribute. A site with zero
+	# well depth must not set the largest required minimum-image distance.
+	mobile = [i for i, b in enumerate(beads) if b.mobile and eps[i] > 0]
+	if not mobile:
+		return
+	i = max(mobile, key=radii.__getitem__)
+	partner = max((radii[j] for j in range(len(beads)) if j != i and eps[j] > 0), default=None)
+	if partner is None:
+		return
+	sigma = radii[i] + partner
+	if sigma > 0 and _lj_length(sigma, cutoff) > box_length / 2:
+		warnings.warn("LJ cutoff exceeds half the box length for at least one pair. "
+		              "Only the nearest periodic image contributes.", RuntimeWarning, stacklevel=3)
+
+
+def _lj_cutoff_terms(dist2, sigma, epsilon, alpha, six, twelve, cutoff):
+	"""Return U'(r)/r and U for active pairs, sharing the reduced powers.
+
+	The derivative is with respect to the physical distance in Å even
+	when the input endpoints are dimensionless multiples of pair sigma.
+	"""
+	if alpha == 0:
+		return np.zeros_like(dist2), np.zeros_like(dist2)
+	if np.any(dist2 == 0):
+		raise ValueError("Undefined LJ force for coincident interacting beads")
+	s2 = sigma * sigma / dist2
+	s6 = s2 * s2 * s2
+	attraction = s6 if six else 0.0
+	repulsion = s6 * s6 if twelve else 0.0
+	scale = alpha * epsilon
+	energy = scale * (repulsion - attraction)
+	coeff = scale * (6.0 * attraction - 12.0 * repulsion) / dist2
+
+	method = cutoff["method"]
+	if method == "shift":
+		rc = _lj_length(sigma, cutoff)
+		c2 = sigma * sigma / (rc * rc)
+		c6 = c2 * c2 * c2
+		# Factor U(r) - U(rc) before multiplying by the energy scale.
+		factor = (s6 + c6 if twelve else 0.0) - (1.0 if six else 0.0)
+		energy = scale * (s6 - c6) * factor
+	elif method == "switch":
+		rc = _lj_length(sigma, cutoff)
+		start = _lj_length(sigma, cutoff, "switch_from")
+		width = rc - start
+		if np.any(width <= 0):
+			raise ValueError("LJ switching endpoints coincide at this pair's precision")
+		r = np.sqrt(dist2)
+		# Compute both endpoint distances directly. Factoring the quintic
+		# in powers of (rc - r) preserves the small energy near the cutoff.
+		x = np.clip((r - start) / width, 0.0, 1.0)
+		y = np.clip((rc - r) / width, 0.0, 1.0)
+		switch = y**3 * (1.0 + 3.0*x + 6.0*x*x)
+		slope = -30.0 * x*x * y*y / width
+		# The pointer points from bead 1 to 2, so F1 = (S U)' * pointer / r.
+		coeff = switch * coeff + slope * energy / r
+		energy = switch * energy
+	return coeff, energy
+
+
+def _lj_cutoff_pair(bead1, bead2, pointer, alpha, six, twelve, cutoff):
+	"""Apply the simulation kernel to one pair for the public LJ callbacks."""
+	validate_lj_cutoff(cutoff)
+	if not math.isfinite(alpha):
+		raise ValueError("lennard_jones_alpha must be finite")
+	(r1, r2), (e1, e2) = _lj_sites((bead1, bead2))
+	sigma = r1 + r2
+	dist2 = _dist2_from_pointer(pointer)
+	if not _within_cutoff(dist2, sigma, e1, e2, _lj_length(sigma, cutoff)):
+		return np.zeros(3), 0.0
+	coeff, u = _lj_cutoff_terms(dist2, sigma, math.sqrt(e1*e2), alpha, six, twelve, cutoff)
+	return coeff * np.asarray(pointer, dtype=float), u
+
+
+class _LJCutoffInteractions(_FiniteRangeInteractions):
+	"""Use the same selected LJ powers for the two callbacks and the block evaluator."""
+
+	def __init__(self, six, twelve, alpha, cutoff):
+		force, energy = _lj_callbacks(six, twelve)
+		super().__init__(force, energy, {"lennard_jones_alpha": alpha,
+		                               "lennard_jones_cutoff": cutoff})
+		self.six, self.twelve = six, twelve
+
+	def _radius(self, sigma):
+		return _lj_length(sigma, self.auxiliary_force_parameters["lennard_jones_cutoff"])
+
+	def _terms(self, dist2, sigma, epsilon, alpha):
+		return _lj_cutoff_terms(dist2, sigma, epsilon, alpha, self.six, self.twelve,
+		                        self.auxiliary_force_parameters["lennard_jones_cutoff"])
+
 #-------------------------------------------------------------------------------
 
-def LJ_6_attractive_force(bead1, bead2, pointer, lennard_jones_alpha):
+def LJ_6_attractive_force(bead1, bead2, pointer, lennard_jones_alpha, lennard_jones_cutoff=None):
 	r"""Return the attractive force :math:`6\alpha\epsilon(\sigma/r)^6\hat r_{12}/r` on bead 1.
 
 	The mixing rules and scale factor are given in :func:`LJ_6_12_energy`.
+	Use ``lennard_jones_cutoff`` to apply :ref:`lj-cutoffs` to this term alone.
 	"""
+
+	if lennard_jones_cutoff is not None:
+		return _lj_cutoff_pair(bead1, bead2, pointer, lennard_jones_alpha,
+		                       True, False, lennard_jones_cutoff)[0]
 
 	sigma = bead1.hard_core_radius + bead2.hard_core_radius
 
@@ -985,12 +1105,17 @@ def LJ_6_attractive_force(bead1, bead2, pointer, lennard_jones_alpha):
 
 #-------------------------------------------------------------------------------
 
-def LJ_6_attractive_energy(bead1, bead2, pointer, lennard_jones_alpha):
+def LJ_6_attractive_energy(bead1, bead2, pointer, lennard_jones_alpha, lennard_jones_cutoff=None):
 	r"""Return the attractive contribution :math:`-\alpha\epsilon(\sigma/r)^6` for one pair.
 
 	The length of ``pointer`` supplies :math:`r`. See :func:`LJ_6_12_energy`
 	for the mixing rules.
+	Use ``lennard_jones_cutoff`` to apply :ref:`lj-cutoffs` to this term alone.
 	"""
+
+	if lennard_jones_cutoff is not None:
+		return _lj_cutoff_pair(bead1, bead2, pointer, lennard_jones_alpha,
+		                       True, False, lennard_jones_cutoff)[1]
 
 	sigma = bead1.hard_core_radius + bead2.hard_core_radius
 
@@ -1006,12 +1131,17 @@ def LJ_6_attractive_energy(bead1, bead2, pointer, lennard_jones_alpha):
 
 #-------------------------------------------------------------------------------
 
-def LJ_12_repulsive_force(bead1, bead2, pointer, lennard_jones_alpha):
+def LJ_12_repulsive_force(bead1, bead2, pointer, lennard_jones_alpha, lennard_jones_cutoff=None):
 	r"""Return the repulsive force :math:`-12\alpha\epsilon(\sigma/r)^{12}\hat r_{12}/r` on bead 1.
 
 	The negative sign points away from bead 2. See :func:`LJ_6_12_energy`
 	for the mixing rules.
+	Use ``lennard_jones_cutoff`` to apply :ref:`lj-cutoffs` to this term alone.
 	"""
+
+	if lennard_jones_cutoff is not None:
+		return _lj_cutoff_pair(bead1, bead2, pointer, lennard_jones_alpha,
+		                       False, True, lennard_jones_cutoff)[0]
 
 	sigma = bead1.hard_core_radius + bead2.hard_core_radius
 
@@ -1031,12 +1161,17 @@ def LJ_12_repulsive_force(bead1, bead2, pointer, lennard_jones_alpha):
 
 #-------------------------------------------------------------------------------
 
-def LJ_12_repulsive_energy(bead1, bead2, pointer, lennard_jones_alpha):
+def LJ_12_repulsive_energy(bead1, bead2, pointer, lennard_jones_alpha, lennard_jones_cutoff=None):
 	r"""Return the repulsive contribution :math:`\alpha\epsilon(\sigma/r)^{12}` for one pair.
 
 	The length of ``pointer`` supplies :math:`r`. See :func:`LJ_6_12_energy`
 	for the mixing rules.
+	Use ``lennard_jones_cutoff`` to apply :ref:`lj-cutoffs` to this term alone.
 	"""
+
+	if lennard_jones_cutoff is not None:
+		return _lj_cutoff_pair(bead1, bead2, pointer, lennard_jones_alpha,
+		                       False, True, lennard_jones_cutoff)[1]
 
 	sigma = bead1.hard_core_radius + bead2.hard_core_radius
 
@@ -1052,7 +1187,7 @@ def LJ_12_repulsive_energy(bead1, bead2, pointer, lennard_jones_alpha):
 
 #-------------------------------------------------------------------------------
 
-def LJ_6_12_energy(bead1, bead2, pointer, lennard_jones_alpha):
+def LJ_6_12_energy(bead1, bead2, pointer, lennard_jones_alpha, lennard_jones_cutoff=None):
 	r"""Evaluate both Lennard-Jones terms for a single pair.
 
 	.. math::
@@ -1063,12 +1198,19 @@ def LJ_6_12_energy(bead1, bead2, pointer, lennard_jones_alpha):
 	:param bead2: Second bead, using the same energy unit.
 	:param pointer: Nonzero displacement from bead 1 to 2 in Å.
 	:param float lennard_jones_alpha: Overall prefactor. The drivers default to 4.
+	:param dict lennard_jones_cutoff: Optional :ref:`lj-cutoffs` specification.
+	    Omit it to keep the full potential. The same keyword is available
+	    on the single-power functions and all three force callbacks.
 	:returns: Pair potential energy in the input energy unit.
 
 	The length :math:`\sigma` is the sum of the two ``hard_core_radius``
 	values. The pair energy scale is the geometric mean of the two
 	``epsilon_LJ`` values. Hard-sphere checks use the hydrodynamic radii.
 	"""
+
+	if lennard_jones_cutoff is not None:
+		return _lj_cutoff_pair(bead1, bead2, pointer, lennard_jones_alpha,
+		                       True, True, lennard_jones_cutoff)[1]
 
 	sigma = bead1.hard_core_radius + bead2.hard_core_radius
 
@@ -1086,13 +1228,19 @@ def LJ_6_12_energy(bead1, bead2, pointer, lennard_jones_alpha):
 
 #-------------------------------------------------------------------------------
 
-def LJ_6_12_force(bead1, bead2, pointer, lennard_jones_alpha):
+def LJ_6_12_force(bead1, bead2, pointer, lennard_jones_alpha, lennard_jones_cutoff=None):
 	"""Return the full Lennard-Jones force on bead 1.
 
 	Arguments and mixing rules follow :func:`LJ_6_12_energy`. The three
 	components are in energy per Å, oriented along the supplied vector
 	when attraction dominates and opposite to it when repulsion dominates.
+	For :ref:`lj-cutoffs` with ``method="switch"``, the force includes the
+	derivative of the switching function.
 	"""
+
+	if lennard_jones_cutoff is not None:
+		return _lj_cutoff_pair(bead1, bead2, pointer, lennard_jones_alpha,
+		                       True, True, lennard_jones_cutoff)[0]
 
 	sigma = bead1.hard_core_radius + bead2.hard_core_radius
 
