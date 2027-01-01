@@ -70,12 +70,16 @@ angstrom. Diffusion coefficients are in Å²/ps.
 
 .. rubric:: Building and checking this manual
 
-Install the documentation dependencies in a Python environment with
-NumPy, SciPy and access to the compiled ``libpyBrown`` library. From the repository
-root, run
+GitHub Actions rebuilds this manual after each push to ``master``.
+The published site keeps the last successful build if the checks fail.
+To reproduce the checks locally, make the compiled ``libpyBrown`` library
+visible to the dynamic loader and use a separate Python environment.
+From the repository root, run
 
 .. code-block:: console
 
+   $ python3.12 -m venv .venv-docs
+   $ source .venv-docs/bin/activate
    $ python -m pip install -r docs/requirements.txt
    $ make -C docs check
 

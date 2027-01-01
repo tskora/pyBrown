@@ -1,4 +1,6 @@
-# Documentation tools for an environment with the pyBrown runtime installed.
-Sphinx
-sphinx-rtd-theme
-sphinx-copybutton
+# A separate Python 3.12 environment for Sphinx and its executable examples.
+numpy==2.3.5
+scipy==1.17.0
+Sphinx==8.2.3
+sphinx-rtd-theme==3.1.1
+sphinx-copybutton==0.5.2

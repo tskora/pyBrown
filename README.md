@@ -43,11 +43,18 @@ $ make test
 
 ## API documentation
 
-After building `libpyBrown` and making it visible to the dynamic loader,
-install the documentation packages in the Python environment used for
-the simulation. Run the following from the repository root.
+The [published manual](https://tskora.github.io/pyBrown/) is rebuilt on
+every push to `master`. The **Publish Sphinx documentation** workflow
+tests the examples before updating `gh-pages` and verifies the
+[published revision](https://tskora.github.io/pyBrown/build/html/revision.txt).
+You can also rerun it from the Actions tab on `master`.
+
+To build locally, make `libpyBrown` visible to the dynamic loader and use
+a separate documentation environment. From the repository root, run
 
 ```shell
+python3.12 -m venv .venv-docs
+source .venv-docs/bin/activate
 python -m pip install -r docs/requirements.txt
 make -C docs check
 ```

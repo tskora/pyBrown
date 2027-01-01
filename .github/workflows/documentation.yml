@@ -1,0 +1,114 @@
+name: Publish Sphinx documentation
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pybrown-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Build the native library for autodoc and the examples
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends liblapack-dev libblas-dev
+          mkdir -p "$RUNNER_TEMP/native"
+          gcc -O2 -fPIC -shared -Wl,-soname,libpyBrown.so \
+            src/bdsim/clib/bead.c src/bdsim/clib/diff_tensor.c \
+            -llapack -lblas -lm -o "$RUNNER_TEMP/native/libpyBrown.so"
+
+      - name: Build HTML and test the documentation
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python -m pip install -r docs/requirements.txt
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/native:${LD_LIBRARY_PATH:-}"
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          make -C docs check
+          test -s docs/build/html/index.html
+          test -s docs/build/html/modules/box.html
+          printf '%s\n' "$GITHUB_SHA" > docs/build/html/revision.txt
+          # Preserve the old address for the custom-potential guide.
+          printf '%s\n' '<meta http-equiv="refresh" content="0; url=custom_potentials.html">' \
+            > docs/build/html/getting_started/potentials.html
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sphinx-html
+          path: docs/build/html/
+          if-no-files-found: error
+          retention-days: 2
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sphinx-html
+          path: ${{ runner.temp }}/sphinx-html
+
+      - name: Update the existing Pages site and verify the published revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          site=$(gh api "$api/pages" --jq .html_url)
+          if [[ $(gh api "$api/commits/master" --jq .sha) != "$GITHUB_SHA" ]]; then
+            echo "A newer master commit superseded this run."
+            exit 0
+          fi
+
+          html="$RUNNER_TEMP/sphinx-html"
+          test "$(cat "$html/revision.txt")" = "$GITHUB_SHA"
+          test -s "$html/index.html"
+          test -s docs/index.html
+          test -f docs/.nojekyll
+          git rm -rq --ignore-unmatch -- docs/build/html
+          mkdir -p docs/build/html
+          cp -R "$html/." docs/build/html/
+          git add -f -- docs/build/html
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Publish Sphinx documentation for $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+
+          # GITHUB_TOKEN pushes alone do not start a branch-based Pages build.
+          gh api --method POST "$api/pages/builds"
+          url="${site%/}/build/html/revision.txt?rev=$GITHUB_SHA"
+          for attempt in {1..30}; do
+            if [[ $(curl -fsSL --max-time 8 "$url") == "$GITHUB_SHA" ]]; then
+              echo "Published $GITHUB_SHA at $site" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Pages did not serve $GITHUB_SHA within the verification window."
+          exit 1
