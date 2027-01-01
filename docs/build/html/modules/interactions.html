@@ -50,6 +50,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
@@ -77,6 +78,8 @@
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.cosine_angle_energy"><code class="docutils literal notranslate"><span class="pre">cosine_angle_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.dihedral_force"><code class="docutils literal notranslate"><span class="pre">dihedral_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.dihedral_energy"><code class="docutils literal notranslate"><span class="pre">dihedral_energy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.WCA_energy"><code class="docutils literal notranslate"><span class="pre">WCA_energy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.WCA_force"><code class="docutils literal notranslate"><span class="pre">WCA_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_force"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_energy"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_12_repulsive_force"><code class="docutils literal notranslate"><span class="pre">LJ_12_repulsive_force()</span></code></a></li>
@@ -201,7 +204,7 @@ involving only fixed beads are omitted.</p>
 <dd class="field-odd"><p><strong>AssertionError</strong> – The force vector length differs from <code class="docutils literal notranslate"><span class="pre">3M</span></code>.</p>
 </dd>
 </dl>
-<p>A nonbonded pair is evaluated once. Cosine angles and dihedrals
+<p>A nonbonded pair is counted once. Cosine angles and dihedrals
 sum all terms on each ordered triplet or quartet in one visit.</p>
 </dd></dl>
 
@@ -220,8 +223,12 @@ custom-interaction switches and their required parameters.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A list of <a class="reference internal" href="#pyBrown.interactions.Interactions" title="pyBrown.interactions.Interactions"><code class="xref py py-class docutils literal notranslate"><span class="pre">Interactions</span></code></a> instances. Enabled Lennard-Jones
-terms are combined, followed by bonds, angles, dihedrals and custom potentials.</p>
+<dd class="field-even"><p>A list of <a class="reference internal" href="#pyBrown.interactions.Interactions" title="pyBrown.interactions.Interactions"><code class="xref py py-class docutils literal notranslate"><span class="pre">Interactions</span></code></a> instances. The optional WCA or
+Lennard-Jones interaction precedes bonds, angles, dihedrals and custom
+potentials.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – WCA parameters are invalid or WCA is combined with an LJ term.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -340,6 +347,39 @@ convention are the same as for <a class="reference internal" href="#pyBrown.inte
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.WCA_energy">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">WCA_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#WCA_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.WCA_energy" title="Link to this definition"></a></dt>
+<dd><p>Return the Weeks–Chandler–Andersen pair energy in the input energy unit.</p>
+<p>For <span class="math notranslate nohighlight">\(r &lt; 2^{1/6}\sigma\)</span> the energy is
+<span class="math notranslate nohighlight">\(\alpha\epsilon[(\sigma/r)^6 - 1/2]^2\)</span>. At and beyond this
+cutoff it is zero. The mixing rules are those of <a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a>.
+See <a class="reference internal" href="../getting_started/wca.html#wca"><span class="std std-ref">Weeks–Chandler–Andersen repulsion</span></a> for the distinction between LJ and hydrodynamic radii.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bead1</strong> – First bead with its LJ radius and well depth.</p></li>
+<li><p><strong>bead2</strong> – Second bead, using the same units.</p></li>
+<li><p><strong>pointer</strong> – Minimum-image displacement from bead 1 to 2 in Å.</p></li>
+<li><p><strong>lennard_jones_alpha</strong> (<em>float</em>) – Positive prefactor. At the default 4
+the energy at <span class="math notranslate nohighlight">\(r=\sigma\)</span> equals <span class="math notranslate nohighlight">\(\epsilon\)</span>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Invalid parameters or coincident interacting beads.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.WCA_force">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">WCA_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#WCA_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.WCA_force" title="Link to this definition"></a></dt>
+<dd><p>Return the WCA force on bead 1 in the input energy unit per Å.</p>
+<p>Arguments follow <a class="reference internal" href="#pyBrown.interactions.WCA_energy" title="pyBrown.interactions.WCA_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">WCA_energy()</span></code></a>. With <span class="math notranslate nohighlight">\(s=(\sigma/r)^6\)</span>,
+the force below the cutoff is <span class="math notranslate nohighlight">\(-12\alpha\epsilon s(s-1/2)
+\mathbf{r}_{12}/r^2\)</span>. It vanishes continuously at the cutoff.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.LJ_6_attractive_force">
 <span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_attractive_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_attractive_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_attractive_force" title="Link to this definition"></a></dt>
 <dd><p>Return the attractive force <span class="math notranslate nohighlight">\(6\alpha\epsilon(\sigma/r)^6\hat r_{12}/r\)</span> on bead 1.</p>
@@ -441,7 +481,7 @@ when attraction dominates and opposite to it when repulsion dominates.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 5b2247cb).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 0b8a16dc).
       </span></p>
   </div>
 

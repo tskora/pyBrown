@@ -23,7 +23,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Cosine angles" href="cosine_angle.html" />
+    <link rel="next" title="Weeks–Chandler–Andersen repulsion" href="wca.html" />
     <link rel="prev" title="Installation" href="installation.html" /> 
 </head>
 
@@ -71,6 +71,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#json-file-for-bd-nam-py"><code class="docutils literal notranslate"><span class="pre">.json</span></code> file for <code class="docutils literal notranslate"><span class="pre">BD-NAM.py</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
@@ -266,7 +267,11 @@ convergence, especially when changing <span class="math notranslate nohighlight"
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;energy_unit&quot;:</span> <span class="pre">string</span></code> – units in which energy and force (in case of force it is that unit per angstrom) are provided in input files, options: <code class="docutils literal notranslate"><span class="pre">&quot;joule&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;kcal/mol&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;eV&quot;</span></code>, default: <code class="docutils literal notranslate"><span class="pre">&quot;joule&quot;</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;lennard_jones_6&quot;:</span> <span class="pre">bool</span></code> – switching on/off the Lennard-Jones <span class="math notranslate nohighlight">\(\propto r^{-6}\)</span> attraction between beads (multiplicative coefficients and Lennard-Jones radii of every bead are defined in <code class="docutils literal notranslate"><span class="pre">.str</span></code> input file, see <a class="reference internal" href="#preparing-input"><span class="std std-ref">Preparing input</span></a>), default: <code class="docutils literal notranslate"><span class="pre">false</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;lennard_jones_12&quot;:</span> <span class="pre">bool</span></code> – switching on/off the Lennard-Jones <span class="math notranslate nohighlight">\(\propto r^{-12}\)</span> repulsion between beads (multiplicative coefficients and Lennard-Jones radii of every bead are defined in <code class="docutils literal notranslate"><span class="pre">.str</span></code> input file, see <a class="reference internal" href="#preparing-input"><span class="std std-ref">Preparing input</span></a>), default: <code class="docutils literal notranslate"><span class="pre">false</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">&quot;lennard_jones_alpha&quot;:</span> <span class="pre">float</span></code> – Lennard-Jones interaction scaling, if set to <code class="docutils literal notranslate"><span class="pre">4.0</span></code>, <code class="docutils literal notranslate"><span class="pre">ε</span></code> parameter from <code class="docutils literal notranslate"><span class="pre">.str</span></code> is equal to depth of combined LJ6-LJ12 potencial, default: <code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;wca&quot;:</span> <span class="pre">bool</span></code> – enable <a class="reference internal" href="wca.html#wca"><span class="std std-ref">Weeks–Chandler–Andersen repulsion</span></a> with its automatic pair cutoff.
+Leave both LJ switches off when using WCA. The default is <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;lennard_jones_alpha&quot;:</span> <span class="pre">float</span></code> – common prefactor for LJ and WCA.
+At the default <code class="docutils literal notranslate"><span class="pre">4.0</span></code>, the mixed well depth equals the depth of the
+full LJ potential or the WCA energy at the mixed LJ diameter.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;custom_interactions&quot;:</span> <span class="pre">bool</span></code> – switching on/off reading of energy and force from custom external file, default: <code class="docutils literal notranslate"><span class="pre">false</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;custom_interactions_filename&quot;:</span> <span class="pre">string</span></code> – the name of the input <code class="docutils literal notranslate"><span class="pre">.py</span></code> file from which custom expressions for energy and force are loaded</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;auxiliary_custom_interactions_keywords&quot;:</span> <span class="pre">{}</span></code> – extra parameters for the custom energy and force</p></li>
@@ -448,14 +453,14 @@ necessary; wrapped XYZ snapshots alone do not generally suffice.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="installation.html" class="btn btn-neutral float-left" title="Installation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="cosine_angle.html" class="btn btn-neutral float-right" title="Cosine angles" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="wca.html" class="btn btn-neutral float-right" title="Weeks–Chandler–Andersen repulsion" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 5b2247cb).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 0b8a16dc).
       </span></p>
   </div>
 

@@ -1,0 +1,12 @@
+{
+    "input_str_filename": "wca.str",
+    "output_xyz_filename": "wca.xyz",
+    "output_enr_filename": "wca.enr", "enr_write_freq": 1,
+    "energy_unit": "kcal/mol",
+    "wca": true,
+    "check_overlaps": false,
+    "box_length": 20.0,
+    "T": 298.15, "viscosity": 0.01,
+    "dt": 0.001, "number_of_steps": 100,
+    "seed": 17
+}

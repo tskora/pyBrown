@@ -1,0 +1,259 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weeks–Chandler–Andersen repulsion &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Cosine angles" href="cosine_angle.html" />
+    <link rel="prev" title="Preparing input" href="preparing_input.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Weeks–Chandler–Andersen repulsion</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#pair-parameters-and-cutoff">Pair parameters and cutoff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#two-beads-across-a-periodic-boundary">Two beads across a periodic boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#checking-a-single-pair-in-python">Checking a single pair in Python</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cosine_angle.html">Cosine angles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dihedrals.html">Harmonic and periodic dihedrals</a></li>
+<li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Weeks–Chandler–Andersen repulsion</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/getting_started/wca.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="weekschandlerandersen-repulsion">
+<span id="wca"></span><h1>Weeks–Chandler–Andersen repulsion<a class="headerlink" href="#weekschandlerandersen-repulsion" title="Link to this heading"></a></h1>
+<p>Set <code class="docutils literal notranslate"><span class="pre">&quot;wca&quot;:</span> <span class="pre">true</span></code> in the JSON file to retain the repulsive branch of
+the Lennard-Jones (LJ) potential. Both <code class="docutils literal notranslate"><span class="pre">BD.py</span></code> and <code class="docutils literal notranslate"><span class="pre">BD-NAM.py</span></code> accept
+this option. Leave <code class="docutils literal notranslate"><span class="pre">lennard_jones_6</span></code> and <code class="docutils literal notranslate"><span class="pre">lennard_jones_12</span></code> off.
+WCA includes both powers, so either additional term is an input error.</p>
+<section id="pair-parameters-and-cutoff">
+<h2>Pair parameters and cutoff<a class="headerlink" href="#pair-parameters-and-cutoff" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">sub</span></code> record in the <a class="reference internal" href="preparing_input.html#preparing-input"><span class="std std-ref">structure file</span></a> gives
+the LJ <strong>diameter</strong> <span class="math notranslate nohighlight">\(\sigma_i\)</span> and well depth <span class="math notranslate nohighlight">\(\epsilon_i\)</span>
+after the charge. For a pair of different beads, pyBrown uses</p>
+<div class="math notranslate nohighlight">
+\[\sigma_{ij}=\frac{\sigma_i+\sigma_j}{2}, \qquad
+\epsilon_{ij}=\sqrt{\epsilon_i\epsilon_j}, \qquad
+r_{c,ij}=2^{1/6}\sigma_{ij}.\]</div>
+<p>The cutoff follows the LJ minimum for each pair. With
+<span class="math notranslate nohighlight">\(\alpha\)</span> set by <code class="docutils literal notranslate"><span class="pre">lennard_jones_alpha</span></code>, the energy is</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}U(r) =
+\begin{cases}
+  \alpha\epsilon_{ij}\left[(\sigma_{ij}/r)^6-\tfrac12\right]^2,
+    &amp; r &lt; r_{c,ij},\\
+  0, &amp; r \ge r_{c,ij}.
+\end{cases}\end{split}\]</div>
+<p>Below the cutoff, the force is the usual LJ force and the energy is
+shifted up by <span class="math notranslate nohighlight">\(\alpha\epsilon_{ij}/4\)</span>. Both reach zero continuously
+at the cutoff. The default <span class="math notranslate nohighlight">\(\alpha=4\)</span> gives
+<span class="math notranslate nohighlight">\(U(\sigma_{ij})=\epsilon_{ij}\)</span>. Use finite, nonnegative diameters
+and well depths and a positive prefactor. A bead with zero well depth
+contributes no WCA interaction. Coincident centers of an interacting
+pair raise an error.</p>
+<p>The displacement uses the nearest periodic image. Keep the largest
+interacting cutoff at or below half the box length so a pair cannot
+interact through two images. As for LJ, a bond does not suppress WCA.
+Each mobile–mobile or mobile–fixed pair contributes once. Pairs of two
+fixed beads are omitted.</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p><code class="docutils literal notranslate"><span class="pre">check_overlaps</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">true</span></code>. It enforces hard contacts
+using the <strong>hydrodynamic</strong> radii <span class="math notranslate nohighlight">\(a_i\)</span>. WCA uses the LJ radii
+independently. For a purely soft model use <code class="docutils literal notranslate"><span class="pre">check_overlaps</span></code> set to
+<code class="docutils literal notranslate"><span class="pre">false</span></code> and check timestep convergence because the repulsion rises
+steeply at short distances. With lubrication, keep the hydrodynamic
+surfaces separated. WCA alone cannot guarantee a positive gap.</p>
+</div>
+</section>
+<section id="two-beads-across-a-periodic-boundary">
+<h2>Two beads across a periodic boundary<a class="headerlink" href="#two-beads-across-a-periodic-boundary" title="Link to this heading"></a></h2>
+<p>Download <a class="reference download internal" download="" href="../_downloads/71cd8fae3338a887cbe695e214e6eadd/wca.str"><code class="xref download docutils literal notranslate"><span class="pre">wca.str</span></code></a> and
+<a class="reference download internal" download="" href="../_downloads/86e4097c20d32c64d06b0bd0951337e3/wca.json"><code class="xref download docutils literal notranslate"><span class="pre">wca.json</span></code></a> into the same directory.</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">wca.str</span><a class="headerlink" href="#id1" title="Link to this code"></a></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sub A 8   8.5 0 0 0.75 0 2 0.25 1
+sub B 31 -8.5 0 0 1.25 0 4 1.00 1
+</pre></div>
+</div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">wca.json</span><a class="headerlink" href="#id2" title="Link to this code"></a></div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"input_str_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"wca.str"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"output_xyz_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"wca.xyz"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"output_enr_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"wca.enr"</span><span class="p">,</span><span class="w"> </span><span class="nt">"enr_write_freq"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"energy_unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kcal/mol"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"wca"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"check_overlaps"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"box_length"</span><span class="p">:</span><span class="w"> </span><span class="mf">20.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"T"</span><span class="p">:</span><span class="w"> </span><span class="mf">298.15</span><span class="p">,</span><span class="w"> </span><span class="nt">"viscosity"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.01</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dt"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.001</span><span class="p">,</span><span class="w"> </span><span class="nt">"number_of_steps"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">17</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD.py<span class="w"> </span>wca.json
+</pre></div>
+</div>
+<p>In a 20 Å cell the first center is 3 Å to the left of the nearest
+image of the second. The LJ diameters are 2 Å and 4 Å, giving
+<span class="math notranslate nohighlight">\(\sigma_{ij}=3\)</span> Å and <span class="math notranslate nohighlight">\(r_{c,ij}\simeq 3.3674\)</span> Å.
+The well depths give <span class="math notranslate nohighlight">\(\epsilon_{ij}=0.5\)</span> kcal/mol. The first
+energy in <code class="docutils literal notranslate"><span class="pre">wca.enr</span></code> is therefore 0.5 kcal/mol. Bead A feels a force
+of −4 kcal/mol/Å along x and bead B feels the opposite force.</p>
+<p>To resume a WCA simulation, keep the saved pair law and prefactor.
+Start from a structure file to change either one. <code class="docutils literal notranslate"><span class="pre">BD-restart.py</span></code>
+rejects incompatible patches before trimming the trajectory.</p>
+</section>
+<section id="checking-a-single-pair-in-python">
+<h2>Checking a single pair in Python<a class="headerlink" href="#checking-a-single-pair-in-python" title="Link to this heading"></a></h2>
+<p>Set <code class="docutils literal notranslate"><span class="pre">sample_dir</span></code> to a <code class="docutils literal notranslate"><span class="pre">pathlib.Path</span></code> containing the two input files.
+<a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.WCA_force" title="pyBrown.interactions.WCA_force"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.interactions.WCA_force()</span></code></a> returns the force on the first bead.
+<a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.WCA_energy" title="pyBrown.interactions.WCA_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.interactions.WCA_energy()</span></code></a> returns the shifted energy.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">compute_pointer_pbc_matrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_str_file</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.interactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">WCA_energy</span><span class="p">,</span> <span class="n">WCA_force</span>
+
+<span class="n">settings</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">sample_dir</span> <span class="o">/</span> <span class="s2">"wca.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">read_str_file</span><span class="p">(</span><span class="n">sample_dir</span> <span class="o">/</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"input_str_filename"</span><span class="p">])</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">compute_pointer_pbc_matrix</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">],</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"box_length"</span><span class="p">])[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="p">[</span><span class="mf">3.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">])</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">WCA_energy</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">p</span><span class="p">),</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">WCA_force</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">p</span><span class="p">),</span> <span class="p">[</span><span class="o">-</span><span class="mf">4.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">])</span>
+<span class="n">rc</span> <span class="o">=</span> <span class="mf">2.</span><span class="o">**</span><span class="p">(</span><span class="mi">1</span><span class="o">/</span><span class="mi">6</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">hard_core_radius</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">hard_core_radius</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">WCA_energy</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="n">rc</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">])</span> <span class="o">==</span> <span class="mf">0.</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">WCA_force</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="n">rc</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">]),</span> <span class="mf">0.</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>During propagation pyBrown tests squared distances in blocks of the
+existing displacement matrices. Only pairs inside their cutoff enter
+the shared force and energy calculation. The scan still scales
+quadratically with the number of beads.</p>
+<p class="rubric">Reference</p>
+<p>J. D. Weeks, D. Chandler and H. C. Andersen, <em>J. Chem. Phys.</em> <strong>54</strong>,
+5237 (1971), <a class="reference external" href="https://doi.org/10.1063/1.1674820">doi:10.1063/1.1674820</a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="preparing_input.html" class="btn btn-neutral float-left" title="Preparing input" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="cosine_angle.html" class="btn btn-neutral float-right" title="Cosine angles" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 0b8a16dc).
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

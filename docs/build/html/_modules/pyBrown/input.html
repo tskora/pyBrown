@@ -46,6 +46,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
@@ -121,6 +122,8 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Real</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span><span class="p">,</span> <span class="n">require_reflection_library</span>
 
@@ -129,15 +132,39 @@
 <span class="n">BEENAKKER_MODES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"rpy_beenakker"</span><span class="p">,</span> <span class="s2">"rpy_beenakker_lub"</span><span class="p">)</span>
 
 
+<div class="viewcode-block" id="wca_prefactor">
+<a class="viewcode-back" href="../../modules/input.html#pyBrown.input.wca_prefactor">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">wca_prefactor</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the WCA prefactor (default 4) or ``None`` when WCA is off.</span>
+
+<span class="sd">    Both drivers and direct calls to :func:`pyBrown.interactions.set_interactions`</span>
+<span class="sd">    use the same check. WCA already contains both powers of the Lennard-Jones</span>
+<span class="sd">    potential. Enabling either untruncated term would change the pair law.</span>
+<span class="sd">    """</span>
+    <span class="n">enabled</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"wca"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">enabled</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"wca must be true or false"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">enabled</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lennard_jones_6"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lennard_jones_12"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"wca cannot be combined with lennard_jones_6 or lennard_jones_12"</span><span class="p">)</span>
+    <span class="n">alpha</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lennard_jones_alpha"</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">Real</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">alpha</span><span class="p">)</span> <span class="ow">or</span> <span class="n">alpha</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"WCA requires finite positive lennard_jones_alpha"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">alpha</span><span class="p">)</span></div>
+
+
+
 <div class="viewcode-block" id="normalize_simulation_options">
 <a class="viewcode-back" href="../../modules/input.html#pyBrown.input.normalize_simulation_options">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">normalize_simulation_options</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Validate collision options and apply model-specific defaults.</span>
+<span class="w">    </span><span class="sd">"""Validate collision and WCA options and apply model-specific defaults.</span>
 
 <span class="sd">    :param dict data: Settings from JSON, a direct box constructor or a restart.</span>
 <span class="sd">    :returns: A settings dictionary. Use the return value because normalization</span>
 <span class="sd">        can make a shallow copy. General driver defaults are applied separately.</span>
-<span class="sd">    :raises ValueError: Incompatible reflection settings, an unknown collision</span>
+<span class="sd">    :raises ValueError: Incompatible WCA or reflection settings, an unknown collision</span>
 <span class="sd">        method or a retired option that cannot be honored.</span>
 <span class="sd">    :raises RuntimeError: Reflection is requested with an older native library.</span>
 
@@ -150,6 +177,7 @@
 <span class="sd">    &gt;&gt;&gt; opts["ewald_real"], opts["ewald_imag"]</span>
 <span class="sd">    (4, 3)</span>
 <span class="sd">    """</span>
+    <span class="n">wca_prefactor</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="n">collision</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"collision_method"</span><span class="p">,</span> <span class="s2">"resample"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">collision</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"resample"</span><span class="p">,</span> <span class="s2">"reflect"</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown collision_method: </span><span class="si">{</span><span class="n">collision</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
@@ -419,7 +447,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 5b2247cb).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 0b8a16dc).
       </span></p>
   </div>
 
