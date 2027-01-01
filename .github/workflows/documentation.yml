@@ -44,6 +44,7 @@ jobs:
           make -C docs check
           test -s docs/build/html/index.html
           test -s docs/build/html/modules/box.html
+          grep -Fq "commit ${GITHUB_SHA:0:8}" docs/build/html/index.html
           printf '%s\n' "$GITHUB_SHA" > docs/build/html/revision.txt
           # Preserve the old address for the custom-potential guide.
           printf '%s\n' '<meta http-equiv="refresh" content="0; url=custom_potentials.html">' \
@@ -61,6 +62,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     permissions:
+      actions: read
       contents: write
       pages: write
     steps:
@@ -100,11 +102,20 @@ jobs:
             git push origin HEAD:gh-pages
           fi
 
-          # GITHUB_TOKEN pushes alone do not start a branch-based Pages build.
-          gh api --method POST "$api/pages/builds"
+          # GitHub may already have queued a Pages build for this exact push.
+          # Request one only if needed, so we don't cancel a deployment in flight.
+          sleep 8
+          runs="$api/actions/runs?event=dynamic&head_sha=$(git rev-parse HEAD)"
+          active=$(gh api "$runs" --jq 'any(.workflow_runs[];
+            .path == "dynamic/pages/pages-build-deployment" and
+            (.status != "completed" or .conclusion == "success"))')
+          if [[ "$active" != true ]]; then
+            gh api --method POST "$api/pages/builds"
+          fi
+
           url="${site%/}/build/html/revision.txt?rev=$GITHUB_SHA"
           for attempt in {1..30}; do
-            if [[ $(curl -fsSL --max-time 8 "$url") == "$GITHUB_SHA" ]]; then
+            if [[ $(curl -fsL --max-time 8 "$url") == "$GITHUB_SHA" ]]; then
               echo "Published $GITHUB_SHA at $site" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi

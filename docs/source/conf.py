@@ -8,6 +8,7 @@ from sphinx.util import logging
 
 # -- Path setup --------------------------------------------------------------
 
+import os
 from pathlib import Path
 import sys
 
@@ -72,6 +73,9 @@ exclude_patterns = []
 # html_theme = 'alabaster'
 html_theme = "sphinx_rtd_theme"
 html_last_updated_fmt = "%Y-%m-%d"
+if os.environ.get("GITHUB_SHA"):
+    # Distinguish multiple releases of the manual built on the same day.
+    html_last_updated_fmt += f" (commit {os.environ['GITHUB_SHA'][:8]})"
 
 pygments_style = 'sphinx'
 
