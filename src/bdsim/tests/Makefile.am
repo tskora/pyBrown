@@ -6,4 +6,5 @@ test:
 	python3 test_diffusion_vs_hydrolib.py
 	python3 test_diffusion_vs_python.py
 	python3 test_interactions.py
+	python3 test_dihedrals.py
 	python3 test_reactions.py

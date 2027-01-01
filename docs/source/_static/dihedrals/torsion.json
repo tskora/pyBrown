@@ -1,0 +1,10 @@
+{
+    "input_str_filename": "chain.str",
+    "output_xyz_filename": "torsion.xyz",
+    "output_enr_filename": "torsion.enr", "enr_write_freq": 1,
+    "energy_unit": "kcal/mol",
+    "box_length": 50.0,
+    "T": 298.15, "viscosity": 0.01,
+    "dt": 0.001, "number_of_steps": 100,
+    "seed": 17
+}

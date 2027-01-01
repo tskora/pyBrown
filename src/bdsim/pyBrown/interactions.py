@@ -51,7 +51,7 @@ import math
 import numpy as np
 import sys
 
-from pyBrown.bead import angle_pbc, get_bead_with_id
+from pyBrown.bead import _dihedral_geometry, angle_pbc, get_bead_with_id, pointer_pbc
 
 #-------------------------------------------------------------------------------
 
@@ -59,7 +59,7 @@ class Interactions():
 	"""Pair a force callback with its energy callback and select which beads to visit.
 
 	:param force_function: Callable returning three components for one bead
-	    or a pair, or nine components for a bonded angle.
+	    or a pair, nine for a bonded angle, or twelve for a bonded quartet.
 	:param energy_function: Callable accepting the same arguments and returning
 	    the scalar energy of one term.
 	:param dict auxiliary_force_parameters: Extra arguments passed by keyword
@@ -67,13 +67,15 @@ class Interactions():
 	:param bool bonded: Read the interaction partners from bead connectivity.
 	    Nonbonded pairs are visited regardless of the hard-sphere exclusion mask.
 	:param int how_many_body: Number of participants. Supported cases are one
-	    nonbonded bead, a bonded or nonbonded pair, and a bonded triplet.
+	    nonbonded bead, a bonded or nonbonded pair, and bonded triplets or quartets.
+	:param box_length: Cubic box length in Å for consecutive fixed beads in
+	    a torsion. The pair matrices have no fixed-to-fixed entries.
 
 	See :ref:`custom-potentials` for the names and argument order of
 	user-defined functions.
 	"""
 
-	def __init__(self, force_function, energy_function, auxiliary_force_parameters = {}, bonded = False, how_many_body = 2):
+	def __init__(self, force_function, energy_function, auxiliary_force_parameters = {}, bonded = False, how_many_body = 2, box_length = None):
 
 		self.force = force_function
 
@@ -84,6 +86,7 @@ class Interactions():
 		self.bonded = bonded
 
 		self.how_many_body = how_many_body
+		self.box_length = box_length
 
 	#-------------------------------------------------------------------------------
 
@@ -101,8 +104,8 @@ class Interactions():
 		    involving only fixed beads are omitted.
 		:raises AssertionError: The force vector length differs from ``3M``.
 
-		A nonbonded pair is evaluated once. For bonded terms each topology
-		record is evaluated once, so duplicate records double the contribution.
+		A nonbonded pair is evaluated once. A dihedral callback visits each
+		ordered quartet once and can sum multiple terms on that quartet.
 		"""
 
 		assert len(F) == 3*len(mobile_beads), 'ERROR: invalid length of force vector'
@@ -140,6 +143,12 @@ class Interactions():
 				print('not implemented')
 
 				1/0
+
+		if self.how_many_body == 4:
+			if not self.bonded:
+				raise NotImplementedError("Four-body interactions require bonded quartets")
+			E = self._compute_4B_bonded_force_and_energy(
+				mobile_beads, immobile_beads, pointers_mobile, pointers_mobile_immobile, F)
 
 		return E
 
@@ -406,6 +415,55 @@ class Interactions():
 
 	#-------------------------------------------------------------------------------
 
+	def _compute_4B_bonded_force_and_energy(self, mobile_beads, immobile_beads,
+			pointers_mobile, pointers_mobile_immobile, F):
+		"""Visit ordered quartets and scatter only the forces on mobile beads.
+
+		Rebuild the ID map in current mobility order. A reaction may have moved
+		a bead to a different group since the previous force evaluation.
+		"""
+		beads = list(mobile_beads) + list(immobile_beads)
+		n_mobile = len(mobile_beads)
+		rows = {bead.bead_id: i for i, bead in enumerate(beads)}
+		if len(rows) != len(beads):
+			raise ValueError("Dihedrals require unique bead IDs")
+
+		def bond_vector(i, j):
+			if i < n_mobile:
+				if j < n_mobile:
+					return pointers_mobile[i][j]
+				return pointers_mobile_immobile[i][j - n_mobile]
+			if j < n_mobile:
+				return -pointers_mobile_immobile[j][i - n_mobile]
+			# Subtracting two wrapped mobile-to-fixed vectors can be off by L.
+			if self.box_length is None or self.box_length <= 0:
+				raise ValueError("A fixed-to-fixed dihedral bond requires box_length")
+			return pointer_pbc(beads[i], beads[j], self.box_length)
+
+		total = 0.0
+		for i, first in enumerate(beads):
+			for partners in first.dihedrals:
+				try:
+					j, k, l = (rows[partner] for partner in partners)
+				except KeyError as exc:
+					raise ValueError(f"Unknown dihedral bead ID {exc.args[0]}") from exc
+				if min(i, j, k, l) >= n_mobile:
+					continue
+				args = (first, beads[j], beads[k], beads[l],
+				        bond_vector(i, j), bond_vector(j, k), bond_vector(k, l))
+				forces, energy = self._evaluate_4B(*args)
+				for slot, row in enumerate((i, j, k, l)):
+					if row < n_mobile:
+						F[3*row:3*row+3] += forces[3*slot:3*slot+3]
+				total += energy
+		return total
+
+	def _evaluate_4B(self, *args):
+		"""Evaluate a custom force and energy on the same three bond vectors."""
+		return self._compute_4B_force(*args), self._compute_4B_energy(*args)
+
+	#-------------------------------------------------------------------------------
+
 	def _compute_1B_force(self, bead1):
 		"""Call the single-bead force with the configured keyword parameters."""
 
@@ -428,7 +486,7 @@ class Interactions():
 	#-------------------------------------------------------------------------------
 
 	def _compute_4B_force(self, bead1, bead2, bead3, bead4, pointer12, pointer23, pointer34):
-		"""Forward a four-bead force call. The main accumulator has no four-body traversal."""
+		"""Return four ordered force triples for a bonded quartet."""
 
 		return self.force(bead1, bead2, bead3, bead4, pointer12, pointer23, pointer34, **self.auxiliary_force_parameters)
 
@@ -456,7 +514,7 @@ class Interactions():
 	#-------------------------------------------------------------------------------
 
 	def _compute_4B_energy(self, bead1, bead2, bead3, bead4, pointer12, pointer23, pointer34):
-		"""Forward a four-bead energy call. The main accumulator has no four-body traversal."""
+		"""Return the energy assigned to one ordered quartet."""
 
 		return self.energy(bead1, bead2, bead3, bead4, pointer12, pointer23, pointer34, **self.auxiliary_force_parameters)
 
@@ -486,7 +544,7 @@ def set_interactions(input_data, beads):
 	    custom-interaction switches and their required parameters.
 	:param beads: All beads, including fixed participants and their connectivity.
 	:returns: A list of :class:`Interactions` instances. Enabled Lennard-Jones
-	    terms are combined, followed by any bonds, angles and custom potentials.
+	    terms are combined, followed by bonds, angles, dihedrals and custom potentials.
 	"""
 
 	interactions_for_simulation = []
@@ -502,6 +560,9 @@ def set_interactions(input_data, beads):
 	if _are_angles(beads):
 
 		_set_harmonic_angle_interactions(input_data, interactions_for_simulation)
+
+	if any(bead.dihedrals for bead in beads):
+		interactions_for_simulation.append(_DihedralInteractions(input_data.get("box_length")))
 
 	if input_data["custom_interactions"]:
 
@@ -639,7 +700,9 @@ def _set_custom_interactions(input_data, interactions_for_simulation):
 
 		ef = eval( 'custom_module.' + energy_dictionary[key] )
 
-		interactions_for_simulation.append( Interactions(ff, ef, aux, bonded = bonded, how_many_body = how_many_body) )
+		interactions_for_simulation.append(Interactions(
+			ff, ef, aux, bonded=bonded, how_many_body=how_many_body,
+			box_length=input_data.get("box_length")))
 
 	sys.path.pop()
 
@@ -744,6 +807,81 @@ def harmonic_angle_energy(bead1, bead2, bead3, pointer12, pointer23, box_length)
 	angle *= np.pi / 180.0
 
 	return 0.5 * force_constant * (angle - angle_eq)**2
+
+#-------------------------------------------------------------------------------
+
+def _dihedral_potential(phi, terms):
+	"""Sum the energy and its derivative with respect to the signed angle in radians."""
+	energy = slope = 0.0
+	for k, n, phase in terms:
+		if n is None:
+			# Shortest angular displacement. Use the -pi branch at the cusp.
+			delta = math.remainder(phi - phase, 2 * math.pi)
+			if delta == math.pi:
+				delta = -math.pi
+			energy += 0.5 * k * delta**2
+			slope += k * delta
+		else:
+			arg = n * phi - phase
+			energy += k * (1.0 + math.cos(arg))
+			slope -= k * n * math.sin(arg)
+	return energy, slope
+
+
+def _dihedral_force_energy(bead1, bead2, bead3, bead4, pointer12, pointer23, pointer34):
+	"""Share the two plane normals and the derivative across every term of a quartet."""
+	a, b, c = (np.asarray(r, dtype=float) for r in (pointer12, pointer23, pointer34))
+	phi, n1, n2 = _dihedral_geometry(a, b, c)
+	terms = bead1.dihedrals[(bead2.bead_id, bead3.bead_id, bead4.bead_id)]
+	energy, slope = _dihedral_potential(phi, terms)
+
+	# The endpoint gradients of phi are -|b| n1/|n1|² and +|b| n2/|n2|².
+	# Project a and c onto the axis b to distribute the two inner forces.
+	b2 = b @ b
+	scale = slope * math.sqrt(b2)
+	f1 = (scale / (n1 @ n1)) * n1
+	f4 = (-scale / (n2 @ n2)) * n2
+	transfer = ((a @ b) * f1 - (c @ b) * f4) / b2
+	return np.concatenate((f1, -f1 - transfer, transfer - f4, f4)), energy
+
+
+def dihedral_force(bead1, bead2, bead3, bead4, pointer12, pointer23, pointer34):
+	r"""Return all twelve Cartesian components of :math:`-\nabla U` in bead order.
+
+	The input vectors are consecutive minimum-image displacements in Å.
+	The first bead owns the ordered quartet. All its harmonic and periodic
+	terms contribute to the derivative. The result uses the configured
+	energy unit per Å. The accumulator discards forces on fixed beads.
+
+	:raises ValueError: A zero bond or collinear triple makes the torsion undefined.
+
+	See :ref:`dihedrals` and :func:`pyBrown.bead.dihedral_pbc`.
+	"""
+	return _dihedral_force_energy(bead1, bead2, bead3, bead4, pointer12, pointer23, pointer34)[0]
+
+
+def dihedral_energy(bead1, bead2, bead3, bead4, pointer12, pointer23, pointer34):
+	r"""Return the sum of all torsion energies on the ordered quartet.
+
+	Use :meth:`pyBrown.bead.Bead.add_dihedral` to append terms. A harmonic term
+	uses the shortest signed displacement from its equilibrium angle. A periodic
+	term uses :math:`k[1+\cos(n\phi-\delta)]`. The bond vectors and sign
+	convention are the same as for :func:`dihedral_force`.
+	"""
+	phi, _, _ = _dihedral_geometry(*(np.asarray(r, dtype=float)
+	                                for r in (pointer12, pointer23, pointer34)))
+	terms = bead1.dihedrals[(bead2.bead_id, bead3.bead_id, bead4.bead_id)]
+	return _dihedral_potential(phi, terms)[0]
+
+
+class _DihedralInteractions(Interactions):
+	"""Evaluate the built-in energy and force in a single pass over each quartet."""
+
+	def __init__(self, box_length):
+		super().__init__(dihedral_force, dihedral_energy, bonded=True,
+		                 how_many_body=4, box_length=box_length)
+
+	_evaluate_4B = staticmethod(_dihedral_force_energy)
 
 #-------------------------------------------------------------------------------
 

@@ -173,14 +173,41 @@ class InputData:
 
 #-------------------------------------------------------------------------------
 
+def _read_dihedral(fields, by_id):
+    """Translate a structure-file torsion to a harmonic or periodic term."""
+    counts = {"angle": 8, "cos": 9, "periodic": 9}
+    if len(fields) < 2 or fields[1] not in counts:
+        raise ValueError("expected dihe angle, dihe cos or dihe periodic")
+    kind = fields[1]
+    if len(fields) != counts[kind]:
+        raise ValueError(f"dihe {kind} requires {counts[kind]} fields")
+
+    ids = tuple(map(int, fields[2:6]))
+    for bead_id in ids:
+        if bead_id not in by_id:
+            raise ValueError(f"unknown bead ID {bead_id}")
+    first = by_id[ids[0]]
+    if kind == "angle":
+        first.add_dihedral(*ids[1:], force_constant=float(fields[7]), angle=float(fields[6]))
+        return
+
+    k, n, phase = float(fields[6]), int(fields[7]), float(fields[8])
+    if kind == "cos":
+        # BD_BOX stores the cosine of a phase restricted to 0 or pi.
+        if phase not in (-1.0, 1.0):
+            raise ValueError("dihe cos expects cos(delta) = +1 or -1")
+        phase = 0.0 if phase == 1.0 else 180.0
+    first.add_dihedral(*ids[1:], force_constant=k, angle=phase, multiplicity=n)
+
+
 def read_str_file(input_str_filename):
-    """Read bead records and attach bonds and angles to their first listed bead.
+    """Read bead records and attach each bonded interaction to its first listed bead.
 
     :param input_str_filename: Path to a whitespace-delimited structure file.
     :returns: A list of :class:`~pyBrown.bead.Bead` objects in ``sub`` record order.
 
     Use unique integer IDs and place particle definitions before their
-    connectivity records. Omit blank lines. The parser consumes these fields.
+    connectivity records. The parser consumes these fields.
 
     * ``sub label id x y z a charge sigma epsilon mass`` stores the center,
       hydrodynamic radius ``a`` and Lennard-Jones parameters. The bead's
@@ -191,18 +218,30 @@ def read_str_file(input_str_filename):
     * ``angle type id1 id2 id3 theta0 k`` stores the equilibrium angle in
       degrees and the force constant on the first bead. The second bead
       is the vertex.
+    * ``dihe angle``, ``dihe cos`` and ``dihe periodic`` attach harmonic and
+      periodic terms to one ordered quartet. See :ref:`dihedrals` for the
+      parameter order and the two different phase conventions.
 
-    Specify each interaction once. Lengths are in Å. Angles are converted
-    to radians during evaluation by :mod:`pyBrown.interactions`.
+    Repeated dihedral records add contributions. Lengths are in Å.
+    Angular stiffnesses use radians, even when inputs specify degrees.
+
+    :raises ValueError: A dihedral record is invalid or references ambiguous IDs.
     """
 
     with open(input_str_filename) as str_file:
         
         beads = []
+        dihedrals = []
 
-        for line in str_file:
+        for line_number, line in enumerate(str_file, 1):
 
             line_segments = line.split()
+            if not line_segments:
+                continue
+
+            if line_segments[0] == 'dihe':
+                dihedrals.append((line_number, line.partition('#')[0].split()))
+                continue
 
             if line_segments[0] == 'sub':
                 label = line_segments[1]
@@ -244,6 +283,16 @@ def read_str_file(input_str_filename):
                 b1.angled_with.append([id2, id3])
 
                 b1.angled_how[(id2, id3)] = [angle_eq, force_constant]
+
+    if dihedrals:
+        by_id = {bead.bead_id: bead for bead in beads}
+        if len(by_id) != len(beads):
+            raise ValueError(f"{input_str_filename}: dihedrals require unique bead IDs")
+        for line_number, fields in dihedrals:
+            try:
+                _read_dihedral(fields, by_id)
+            except ValueError as exc:
+                raise ValueError(f"{input_str_filename}:{line_number}: invalid dihedral: {exc}") from exc
 
     return beads
 

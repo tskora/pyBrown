@@ -9,7 +9,7 @@ Copyright &copy;2021- Tomasz Skóra [tskora@ichf.edu.pl](mailto:tskora@ichf.edu.
 - [x] Brownian dynamics w hydrodynamic interactions
 - [x] Stokesian dynamics
 - [x] immobile beads
-- [ ] bead-bead interactions (inter- and intramolecular)
+- [x] harmonic bonds and angles, [harmonic and periodic dihedrals](https://tskora.github.io/pyBrown/build/html/getting_started/dihedrals.html), Lennard-Jones and custom interactions
 - [ ] bead chemistry
 - [ ] various propagation schemes (EM, IGT, ...)
 

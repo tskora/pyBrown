@@ -65,7 +65,7 @@ class Box():
 
 	:param beads: Ordered list of :class:`~pyBrown.bead.Bead` instances. The
 	    integrator updates the supplied objects in place. Use floating-point
-	    coordinates and distinct bead IDs when defining bonds or angles.
+	    coordinates and distinct bead IDs when defining bonds, angles or dihedrals.
 	:param dict input_data: Simulation settings as used by the drivers. A direct
 	    call needs a complete set of options for the selected model. The JSON
 	    defaults in ``BD.py`` are applied by the driver.

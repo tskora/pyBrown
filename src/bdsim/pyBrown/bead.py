@@ -80,8 +80,9 @@ class Bead():
 
 	The center is stored in ``r``. The lists ``bonded_with`` and ``angled_with``
 	hold partner IDs. The corresponding parameters live in ``bonded_how`` and
-	``angled_how``. A bond can be recorded on either partner. See
-	:func:`pyBrown.input.read_str_file` for the structure-file conventions.
+	``angled_how``. A bond can be recorded on either partner. The first
+	bead of an ordered quartet owns its ``dihedrals`` (see :meth:`add_dihedral`).
+	See :func:`pyBrown.input.read_str_file` for the structure-file conventions.
 	"""
 
 	def __init__(self, coords, hydrodynamic_radius, label = "XXX", hard_core_radius = None, epsilon_LJ = 0.0, mobile = True, bead_id = None):
@@ -99,6 +100,40 @@ class Bead():
 
 		self.angled_with = []
 		self.angled_how = {}
+
+		self.dihedrals = {}
+
+	def __setstate__(self, state):
+		"""Restore a bead, including checkpoints saved before torsions were supported."""
+		self.__dict__.update(state)
+		self.__dict__.setdefault("dihedrals", {})
+
+	def add_dihedral(self, id2, id3, id4, force_constant, angle, multiplicity=None):
+		"""Append a torsion about the directed bond from bead 2 to bead 3.
+
+		:param id2: ID of the second bead. This bead object is the first.
+		:param id3: ID of the third bead.
+		:param id4: ID of the last bead.
+		:param force_constant: Harmonic stiffness in energy per radian squared,
+		    or periodic amplitude in the selected energy unit.
+		:param angle: Equilibrium angle (harmonic) or phase (periodic) in degrees.
+		:param multiplicity: Positive integer for a periodic term. Leave unset
+		    for a harmonic term.
+
+		One tuple of partner IDs selects a list of terms. Each entry holds the
+		coefficient, multiplicity and angle in radians. Adding another term
+		preserves all previous entries. See :ref:`dihedrals` for the conventions.
+		"""
+		partners = (id2, id3, id4)
+		if None in (self.bead_id, *partners) or len({self.bead_id, *partners}) != 4:
+			raise ValueError("A dihedral requires four distinct bead IDs")
+		if not math.isfinite(angle) or not math.isfinite(force_constant):
+			raise ValueError("Dihedral angles and coefficients must be finite")
+		if multiplicity is not None and (isinstance(multiplicity, bool) or
+				not isinstance(multiplicity, (int, np.integer)) or multiplicity < 1):
+			raise ValueError("Dihedral multiplicity must be a positive integer")
+		term = (force_constant, multiplicity, math.radians(math.remainder(angle, 360.0)))
+		self.dihedrals.setdefault(partners, []).append(term)
 
 	#-------------------------------------------------------------------------------
 
@@ -289,6 +324,39 @@ def angle_pbc(r12, r23):
 	dist23 = math.sqrt( r23[0]*r23[0] + r23[1]*r23[1] + r23[2]*r23[2] )
 
 	return np.rad2deg( np.arccos( -( r12[0]*r23[0] + r12[1]*r23[1] + r12[2]*r23[2] ) / dist12 / dist23 ) )
+
+#-------------------------------------------------------------------------------
+
+def _dihedral_geometry(a, b, c):
+	"""Return the signed angle in radians and the two unnormalized plane normals."""
+	n1 = np.cross(a, b)
+	n2 = np.cross(b, c)
+	b2 = b @ b
+	# Detect zero bonds and numerically collinear triples independently of scale.
+	tol = (32 * np.finfo(float).eps)**2 * b2
+	if n1 @ n1 <= tol * (a @ a) or n2 @ n2 <= tol * (c @ c):
+		raise ValueError("Undefined dihedral: zero-length bond or collinear triple")
+	# b_hat . (n1 x n2) = |b| a . n2. Both atan2 arguments share |n1||n2|.
+	phi = math.atan2(math.sqrt(b2) * (a @ n2), n1 @ n2)
+	return phi, n1, n2
+
+
+def dihedral_pbc(r12, r23, r34):
+	"""Return the signed torsion in degrees using three consecutive bond vectors.
+
+	The input vectors point from 1 to 2, 2 to 3 and 3 to 4. Each must
+	already use the intended periodic image. Zero denotes cis. Positive
+	rotation follows the right-hand rule about the directed 2 to 3 axis.
+	The two representations of trans, −180° and +180°, are equivalent.
+
+	:raises ValueError: A bond vanishes or a triple is collinear.
+
+	>>> from pyBrown.bead import dihedral_pbc
+	>>> dihedral_pbc([0., -1., 0.], [1., 0., 0.], [0., 0., 1.])
+	90.0
+	"""
+	a, b, c = (np.asarray(r, dtype=float) for r in (r12, r23, r34))
+	return math.degrees(_dihedral_geometry(a, b, c)[0])
 
 #-------------------------------------------------------------------------------
 

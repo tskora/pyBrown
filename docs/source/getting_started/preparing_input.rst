@@ -16,9 +16,8 @@ Below we ellaborate on their structure and meaning.
 ``.str`` file
 **************
 
-Structure (``.str``) file contains the information about the physical system under study. First and foremost, It introduces initial positions of beads and their sizes (both hydrodynamic and hard-core). Moreover, it contains information about masses qnd charges of beads. Last but not least, it encodes bonded and nonbonded interaction parameters.
-
-Structure file consists of bead-defining lines starting with ``sub``, ``bond`` or ``angle``. Their structure is discussed below.
+Define each bead with a ``sub`` record, then add ``bond``, ``angle`` and
+``dihe`` records as needed. Use a unique integer ID for each bead.
 
 Subunit
 ^^^^^^^^
@@ -77,8 +76,21 @@ For each angle the energy is incremented by a harmonic term:
 .. todo::
     Implement cos angle potential *via* ``angle cos`` lines.
 
-.. todo::
-    Implement definition of dihedral potential *via* ``dihe`` lines.
+Dihedral
+^^^^^^^^
+
+The four IDs define an ordered torsion about the central bond ``j-k``.
+Use one line per term. Terms on the same quartet add together.
+
+.. code-block:: text
+
+   dihe angle    i j k l phi0 K
+   dihe cos      i j k l K n sign
+   dihe periodic i j k l K n delta
+
+``phi0`` and ``delta`` are in degrees. The last field of ``dihe cos`` is
+the cosine of the phase, either +1 or −1. See :ref:`dihedrals` for the
+equations, units and a complete example.
 
 ``.json`` file for ``BD.py``
 *****************************

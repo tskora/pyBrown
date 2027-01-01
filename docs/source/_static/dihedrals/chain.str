@@ -1,0 +1,12 @@
+sub A 1  23 4 0 1.5 0 3 0 1
+sub B 2  23 0 0 1.5 0 3 0 1
+sub C 3 -23 0 0 1.5 0 3 0 1
+sub D 4 -23 0 4 1.5 0 3 0 1
+bond 1 2 4 6 10
+bond 2 3 4 6 10
+bond 3 4 4 6 10
+angle angle 1 2 3 90 5
+angle angle 2 3 4 90 5
+dihe angle 1 2 3 4 90 2
+dihe cos 1 2 3 4 0.6 3 -1
+dihe periodic 1 2 3 4 0.4 2 60

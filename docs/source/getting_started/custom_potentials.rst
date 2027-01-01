@@ -35,12 +35,23 @@ per Å. The supported combinations are listed below.
    * - ``bend_bonded_3B_force``
      - ``bead1, bead2, bead3, pointer12, pointer23``
      - Nine components in bead order
+   * - ``twist_bonded_4B_force``
+     - ``bead1, bead2, bead3, bead4, pointer12, pointer23, pointer34``
+     - Twelve components in bead order
 
 A pair vector points from bead 1 to bead 2. The integrator assigns
 the opposite force to bead 2 when it is mobile. Angle vectors point
 from bead 1 to bead 2 and from bead 2 to bead 3. See
 :meth:`pyBrown.interactions.Interactions.compute_forces_and_energy`
 for the accumulation rules.
+
+A bonded four-body callback receives three consecutive minimum-image
+vectors. It runs once per ordered quartet listed in the :ref:`dihedrals`
+records, even when several terms share that quartet. The callback adds to
+the built-in potential. To supply only a custom potential, register the
+quartet with a zero coefficient, for example ``dihe angle 1 2 3 4 0 0``.
+The torsion geometry must still be defined. Only mobile beads receive
+forces and terms with four fixed beads are skipped.
 
 Example
 *******
