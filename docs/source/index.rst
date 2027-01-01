@@ -13,7 +13,8 @@ hydrodynamic matrices.
 
 * For a first simulation, follow :ref:`preparing-input` and
   :ref:`running-simulation`. The :ref:`beenakker` guide includes runnable inputs.
-* To model a flexible chain, try the four-bead example in :ref:`dihedrals`.
+* To model a flexible chain, try the examples in :ref:`cosine-angle` and
+  :ref:`dihedrals`.
 * To use the Python API, start with :meth:`pyBrown.box.Box.propagate`
   and its two-sphere example.
 * For details of the algorithm, see :ref:`integration-details`,
@@ -94,6 +95,7 @@ To generate the PDF with XeLaTeX and latexmk, run ``make -C docs latexpdf``.
 
    getting_started/installation
    getting_started/preparing_input
+   getting_started/cosine_angle
    getting_started/dihedrals
    getting_started/beenakker
    getting_started/running_simulation

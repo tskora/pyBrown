@@ -80,7 +80,8 @@ class Bead():
 
 	The center is stored in ``r``. The lists ``bonded_with`` and ``angled_with``
 	hold partner IDs. The corresponding parameters live in ``bonded_how`` and
-	``angled_how``. A bond can be recorded on either partner. The first
+	``angled_how``. A bond can be recorded on either partner. Cosine angles
+	have separate coefficients (see :meth:`add_cosine_angle`). The first
 	bead of an ordered quartet owns its ``dihedrals`` (see :meth:`add_dihedral`).
 	See :func:`pyBrown.input.read_str_file` for the structure-file conventions.
 	"""
@@ -100,13 +101,36 @@ class Bead():
 
 		self.angled_with = []
 		self.angled_how = {}
+		self.cosine_angles = {}
 
 		self.dihedrals = {}
 
 	def __setstate__(self, state):
-		"""Restore a bead, including checkpoints saved before torsions were supported."""
+		"""Restore a bead, preserving the original interaction types of older checkpoints."""
 		self.__dict__.update(state)
+		self.__dict__.setdefault("cosine_angles", {})
 		self.__dict__.setdefault("dihedrals", {})
+
+	def add_cosine_angle(self, id2, id3, angle, force_constant):
+		"""Add a restraint on the cosine of the angle at bead 2.
+
+		:param id2: ID of the vertex. This bead object is the first endpoint.
+		:param id3: ID of the other endpoint.
+		:param angle: Equilibrium angle in degrees, from 0 to 180.
+		:param force_constant: Coefficient in the selected energy unit.
+
+		The equilibrium cosine is computed once. Repeated terms add, including
+		when the same triplet also has a harmonic angle. See :ref:`cosine-angle`.
+		"""
+		ids = (self.bead_id, id2, id3)
+		if None in ids or len(set(ids)) != 3:
+			raise ValueError("A cosine angle requires three distinct bead IDs")
+		if not 0 <= angle <= 180:
+			raise ValueError("The equilibrium angle must be between 0 and 180 degrees")
+		if not math.isfinite(force_constant):
+			raise ValueError("The cosine angle coefficient must be finite")
+		cos0 = 0.0 if angle == 90.0 else math.cos(math.radians(angle))
+		self.cosine_angles.setdefault((id2, id3), []).append((cos0, force_constant))
 
 	def add_dihedral(self, id2, id3, id4, force_constant, angle, multiplicity=None):
 		"""Append a torsion about the directed bond from bead 2 to bead 3.

@@ -45,6 +45,11 @@ from bead 1 to bead 2 and from bead 2 to bead 3. See
 :meth:`pyBrown.interactions.Interactions.compute_forces_and_energy`
 for the accumulation rules.
 
+A bonded three-body callback runs on triplets defined by ``angle angle``
+or ``angle cos``. A triplet shared by the two forms gets one custom
+contribution in addition to the built-in terms. Harmonic parameters
+live in ``bead1.angled_how`` and cosine terms in ``bead1.cosine_angles``.
+
 A bonded four-body callback receives three consecutive minimum-image
 vectors. It runs once per ordered quartet listed in the :ref:`dihedrals`
 records, even when several terms share that quartet. The callback adds to

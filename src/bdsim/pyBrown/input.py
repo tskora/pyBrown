@@ -173,6 +173,23 @@ class InputData:
 
 #-------------------------------------------------------------------------------
 
+def _read_angle(fields, by_id):
+    """Keep harmonic angles and restraints on their cosine independent."""
+    if len(fields) != 7 or fields[1] not in ("angle", "cos"):
+        raise ValueError("expected angle angle or angle cos followed by i j k theta0 K")
+    i, j, k = map(int, fields[2:5])
+    for bead_id in (i, j, k):
+        if bead_id not in by_id:
+            raise ValueError(f"unknown bead ID {bead_id}")
+    theta0, coefficient = map(float, fields[5:7])
+    first = by_id[i]
+    if fields[1] == "cos":
+        first.add_cosine_angle(j, k, theta0, coefficient)
+    else:
+        first.angled_with.append([j, k])
+        first.angled_how[(j, k)] = [theta0, coefficient]
+
+
 def _read_dihedral(fields, by_id):
     """Translate a structure-file torsion to a harmonic or periodic term."""
     counts = {"angle": 8, "cos": 9, "periodic": 9}
@@ -215,23 +232,22 @@ def read_str_file(input_str_filename):
       are unused by this integrator.
     * ``bond id1 id2 r0 rmax k`` associates ``[r0, k]`` with the second ID
       on the first bead. The harmonic interaction ignores ``rmax``.
-    * ``angle type id1 id2 id3 theta0 k`` stores the equilibrium angle in
-      degrees and the force constant on the first bead. The second bead
-      is the vertex.
+    * ``angle angle i j k theta0 K`` restrains the angle at bead j.
+      ``angle cos i j k theta0 K`` restrains its cosine. Both read
+      ``theta0`` in degrees. See :ref:`cosine-angle` for coefficient units.
     * ``dihe angle``, ``dihe cos`` and ``dihe periodic`` attach harmonic and
       periodic terms to one ordered quartet. See :ref:`dihedrals` for the
       parameter order and the two different phase conventions.
 
-    Repeated dihedral records add contributions. Lengths are in Å.
-    Angular stiffnesses use radians, even when inputs specify degrees.
+    Repeated cosine angle and dihedral records add contributions. Lengths are in Å.
 
-    :raises ValueError: A dihedral record is invalid or references ambiguous IDs.
+    :raises ValueError: An angle or dihedral record is invalid or references ambiguous IDs.
     """
 
     with open(input_str_filename) as str_file:
         
         beads = []
-        dihedrals = []
+        angular_records = []
 
         for line_number, line in enumerate(str_file, 1):
 
@@ -239,8 +255,8 @@ def read_str_file(input_str_filename):
             if not line_segments:
                 continue
 
-            if line_segments[0] == 'dihe':
-                dihedrals.append((line_number, line.partition('#')[0].split()))
+            if line_segments[0] in ('angle', 'dihe'):
+                angular_records.append((line_number, line.partition('#')[0].split()))
                 continue
 
             if line_segments[0] == 'sub':
@@ -269,30 +285,20 @@ def read_str_file(input_str_filename):
 
                 b1.bonded_how[id2] = [dist_eq, force_constant]
 
-            if line_segments[0] == 'angle':
-                id1 = int( line_segments[2] )
-                id2 = int( line_segments[3] )
-                id3 = int( line_segments[4] )
-                angle_eq = float( line_segments[5] )
-                force_constant = float( line_segments[6] )
-
-                for b in beads:
-                    if b.bead_id == id1:
-                        b1 = b
-
-                b1.angled_with.append([id2, id3])
-
-                b1.angled_how[(id2, id3)] = [angle_eq, force_constant]
-
-    if dihedrals:
+    if angular_records:
         by_id = {bead.bead_id: bead for bead in beads}
         if len(by_id) != len(beads):
-            raise ValueError(f"{input_str_filename}: dihedrals require unique bead IDs")
-        for line_number, fields in dihedrals:
+            raise ValueError(f"{input_str_filename}: angles and dihedrals require unique bead IDs")
+        for line_number, fields in angular_records:
+            is_angle = fields[0] == "angle"
             try:
-                _read_dihedral(fields, by_id)
+                if is_angle:
+                    _read_angle(fields, by_id)
+                else:
+                    _read_dihedral(fields, by_id)
             except ValueError as exc:
-                raise ValueError(f"{input_str_filename}:{line_number}: invalid dihedral: {exc}") from exc
+                kind = "angle" if is_angle else "dihedral"
+                raise ValueError(f"{input_str_filename}:{line_number}: invalid {kind}: {exc}") from exc
 
     return beads
 

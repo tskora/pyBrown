@@ -69,7 +69,7 @@ class Interactions():
 	:param int how_many_body: Number of participants. Supported cases are one
 	    nonbonded bead, a bonded or nonbonded pair, and bonded triplets or quartets.
 	:param box_length: Cubic box length in Å for consecutive fixed beads in
-	    a torsion. The pair matrices have no fixed-to-fixed entries.
+	    an angle or torsion. Pair matrices have no fixed-to-fixed entries.
 
 	See :ref:`custom-potentials` for the names and argument order of
 	user-defined functions.
@@ -104,8 +104,8 @@ class Interactions():
 		    involving only fixed beads are omitted.
 		:raises AssertionError: The force vector length differs from ``3M``.
 
-		A nonbonded pair is evaluated once. A dihedral callback visits each
-		ordered quartet once and can sum multiple terms on that quartet.
+		A nonbonded pair is evaluated once. Cosine angles and dihedrals
+		sum all terms on each ordered triplet or quartet in one visit.
 		"""
 
 		assert len(F) == 3*len(mobile_beads), 'ERROR: invalid length of force vector'
@@ -132,22 +132,10 @@ class Interactions():
 
 				E = self._compute_2B_nonbonded_force_and_energy(mobile_beads, immobile_beads, pointers_mobile, pointers_mobile_immobile, F)
 
-		if self.how_many_body == 3:
-
-			if self.bonded:
-
-				E = self._compute_3B_bonded_force_and_energy(mobile_beads, immobile_beads, pointers_mobile, pointers_mobile_immobile, F)
-
-			elif not self.bonded:
-
-				print('not implemented')
-
-				1/0
-
-		if self.how_many_body == 4:
+		if self.how_many_body in (3, 4):
 			if not self.bonded:
-				raise NotImplementedError("Four-body interactions require bonded quartets")
-			E = self._compute_4B_bonded_force_and_energy(
+				raise NotImplementedError("Angles and dihedrals require bonded topology")
+			E = self._compute_bonded_chain(
 				mobile_beads, immobile_beads, pointers_mobile, pointers_mobile_immobile, F)
 
 		return E
@@ -283,141 +271,23 @@ class Interactions():
 
 	#-------------------------------------------------------------------------------
 
-	def _compute_3B_bonded_force_and_energy(self, mobile_beads, immobile_beads, pointers_mobile, pointers_mobile_immobile, F):
-		"""Resolve ordered angle records and scatter each force triple to its mobile row.
-
-		The middle particle is the vertex. If two fixed beads share a term,
-		their relative vector is inferred from the two mobile–fixed vectors.
-		"""
-
-		E = 0.0
-
-		for i in range(len(mobile_beads)):
-
-			beadi = mobile_beads[i]
-
-			for idx1, idx2 in beadi.angled_with:
-
-				j = get_bead_with_id(mobile_beads, idx1)
-
-				k = get_bead_with_id(mobile_beads, idx2)
-
-				if j is not None:
-
-					beadj = mobile_beads[j]
-
-					pointerij = pointers_mobile[i][j]
-
-				else:
-
-					j = get_bead_with_id(immobile_beads, idx1)
-
-					beadj = immobile_beads[j]
-
-					pointerij = pointers_mobile_immobile[i][j]
-
-				if k is not None:
-
-					beadk = mobile_beads[k]
-
-					if beadj.mobile:
-
-						pointerjk = pointers_mobile[j][k]
-
-					else:
-
-						pointerjk = -pointers_mobile_immobile[k][j]
-
-				else:
-
-					k = get_bead_with_id(immobile_beads, idx2)
-
-					beadk = immobile_beads[k]
-
-					if beadj.mobile:
-
-						pointerjk = pointers_mobile_immobile[j][k]
-
-					else:
-
-						pointerik = pointers_mobile_immobile[i][k]
-
-						pointerjk = pointerik - pointerij
-
-				f = self._compute_3B_force(beadi, beadj, beadk, pointerij, pointerjk)
-
-				F[3*i:3*(i+1)] += f[:3]
-
-				if beadj.mobile: F[3*j:3*(j+1)] += f[3:6]
-
-				if beadk.mobile: F[3*k:3*(k+1)] += f[6:]
-
-				E += self._compute_3B_energy(beadi, beadj, beadk, pointerij, pointerjk)
-
-
-		for i in range(len(immobile_beads)):
-
-			beadi = immobile_beads[i]
-
-			for idx1, idx2 in beadi.angled_with:
-
-				j = get_bead_with_id(mobile_beads, idx1)
-
-				k = get_bead_with_id(mobile_beads, idx2)
-
-				if j is None and k is None: continue
-
-				elif ( j is not None ) and ( k is not None ):
-
-					beadj = mobile_beads[j]
-
-					beadk = mobile_beads[k]
-
-					pointerij = -pointers_mobile_immobile[j][i]
-
-					pointerjk = pointers_mobile[j][k]
-
-				elif j is not None:
-
-					beadj = mobile_beads[j]
-
-					k = get_bead_with_id(immobile_beads, idx2)
-
-					beadk = immobile_beads[k]
-
-					pointerij = -pointers_mobile_immobile[j][i]
-
-					pointerjk = pointers_mobile_immobile[j][k]
-
-				else:
-
-					j = get_bead_with_id(immobile_beads, idx1)
-
-					beadj = immobile_beads[j]
-
-					beadk = mobile_beads[k]
-
-					pointerjk = -pointers_mobile_immobile[k][j]
-
-					pointerik = -pointers_mobile_immobile[k][i]
-
-					pointerij = pointerik - pointerjk
-
-				f = self._compute_3B_force(beadi, beadj, beadk, pointerij, pointerjk)
-
-				if beadj.mobile: F[3*j:3*(j+1)] += f[3:6]
-
-				if beadk.mobile: F[3*k:3*(k+1)] += f[6:]
-
-				E += self._compute_3B_energy(beadi, beadj, beadk, pointerij, pointerjk)
-
-		return E
-
-	#-------------------------------------------------------------------------------
-
-	def _compute_4B_bonded_force_and_energy(self, mobile_beads, immobile_beads,
+	def _chain_partners(self, first):
+		"""Select the appropriate topology for built-in or custom callbacks."""
+		if self.how_many_body == 4:
+			return first.dihedrals
+		if self.force is cosine_angle_force:
+			return first.cosine_angles
+		if self.force is harmonic_angle_force or not first.cosine_angles:
+			return first.angled_with
+		# A custom angle is evaluated once per ordered triplet, including
+		# triplets with both harmonic and cosine terms.
+		triplets = dict.fromkeys(map(tuple, first.angled_with))
+		triplets.update(first.cosine_angles)
+		return triplets
+
+	def _compute_bonded_chain(self, mobile_beads, immobile_beads,
 			pointers_mobile, pointers_mobile_immobile, F):
-		"""Visit ordered quartets and scatter only the forces on mobile beads.
+		"""Visit angles or torsions and scatter only the forces on mobile beads.
 
 		Rebuild the ID map in current mobility order. A reaction may have moved
 		a bead to a different group since the previous force evaluation.
@@ -426,37 +296,52 @@ class Interactions():
 		n_mobile = len(mobile_beads)
 		rows = {bead.bead_id: i for i, bead in enumerate(beads)}
 		if len(rows) != len(beads):
-			raise ValueError("Dihedrals require unique bead IDs")
+			raise ValueError("Angles and dihedrals require unique bead IDs")
+		# Older checkpoints and direct calls can supply L as a callback parameter.
+		length = getattr(self, "box_length", None)
+		if length is None:
+			length = self.auxiliary_force_parameters.get("box_length")
 
-		def bond_vector(i, j):
+		def bond_vector(i, j, mobile_row):
 			if i < n_mobile:
 				if j < n_mobile:
 					return pointers_mobile[i][j]
 				return pointers_mobile_immobile[i][j - n_mobile]
 			if j < n_mobile:
 				return -pointers_mobile_immobile[j][i - n_mobile]
-			# Subtracting two wrapped mobile-to-fixed vectors can be off by L.
-			if self.box_length is None or self.box_length <= 0:
-				raise ValueError("A fixed-to-fixed dihedral bond requires box_length")
-			return pointer_pbc(beads[i], beads[j], self.box_length)
+			# Legacy custom triplet calls without a box length can only
+			# reference the two images supplied relative to the mobile bead.
+			if length is None and self.how_many_body == 3:
+				vectors = pointers_mobile_immobile[mobile_row]
+				return vectors[j - n_mobile] - vectors[i - n_mobile]
+			# With PBC that difference can be off by L. Wrap the bond itself.
+			if length is None or length <= 0:
+				raise ValueError("A fixed-to-fixed bond requires box_length")
+			return pointer_pbc(beads[i], beads[j], length)
 
+		evaluate = self._evaluate_3B if self.how_many_body == 3 else self._evaluate_4B
 		total = 0.0
 		for i, first in enumerate(beads):
-			for partners in first.dihedrals:
+			for partners in self._chain_partners(first):
 				try:
-					j, k, l = (rows[partner] for partner in partners)
+					indices = (i, *(rows[partner] for partner in partners))
 				except KeyError as exc:
-					raise ValueError(f"Unknown dihedral bead ID {exc.args[0]}") from exc
-				if min(i, j, k, l) >= n_mobile:
+					raise ValueError(f"Unknown bonded bead ID {exc.args[0]}") from exc
+				mobile_row = min(indices)
+				if mobile_row >= n_mobile:
 					continue
-				args = (first, beads[j], beads[k], beads[l],
-				        bond_vector(i, j), bond_vector(j, k), bond_vector(k, l))
-				forces, energy = self._evaluate_4B(*args)
-				for slot, row in enumerate((i, j, k, l)):
+				chain = [beads[row] for row in indices]
+				vectors = [bond_vector(u, v, mobile_row) for u, v in zip(indices, indices[1:])]
+				forces, energy = evaluate(*chain, *vectors)
+				for slot, row in enumerate(indices):
 					if row < n_mobile:
 						F[3*row:3*row+3] += forces[3*slot:3*slot+3]
 				total += energy
 		return total
+
+	def _evaluate_3B(self, *args):
+		"""Evaluate an angle on two consecutive bond vectors."""
+		return self._compute_3B_force(*args), self._compute_3B_energy(*args)
 
 	def _evaluate_4B(self, *args):
 		"""Evaluate a custom force and energy on the same three bond vectors."""
@@ -561,6 +446,9 @@ def set_interactions(input_data, beads):
 
 		_set_harmonic_angle_interactions(input_data, interactions_for_simulation)
 
+	if any(bead.cosine_angles for bead in beads):
+		interactions_for_simulation.append(_CosineAngleInteractions(input_data["box_length"]))
+
 	if any(bead.dihedrals for bead in beads):
 		interactions_for_simulation.append(_DihedralInteractions(input_data.get("box_length")))
 
@@ -610,17 +498,9 @@ def _set_harmonic_bond_interactions(input_data, interactions_for_simulation):
 def _set_harmonic_angle_interactions(input_data, interactions_for_simulation):
 	"""Append the three-bead harmonic angle evaluator with its box-length argument."""
 
-	if False:
-
-		return
-
-	aux_keywords = [ "box_length" ]
-
-	aux = { keyword: input_data[keyword] for keyword in aux_keywords }
-
-	i = Interactions(harmonic_angle_force, harmonic_angle_energy, auxiliary_force_parameters = aux, how_many_body = 3, bonded = True)
-
-	interactions_for_simulation.append(i)
+	interactions_for_simulation.append(Interactions(
+		harmonic_angle_force, harmonic_angle_energy, {"box_length": input_data["box_length"]},
+		how_many_body=3, bonded=True))
 
 #-------------------------------------------------------------------------------
 
@@ -809,6 +689,75 @@ def harmonic_angle_energy(bead1, bead2, bead3, pointer12, pointer23, box_length)
 	return 0.5 * force_constant * (angle - angle_eq)**2
 
 #-------------------------------------------------------------------------------
+
+def _cosine_angle_values(bead1, bead2, bead3, pointer12, pointer23):
+	"""Compute the two unit vectors from the vertex, the energy and dU/dcos(theta)."""
+	a = -np.asarray(pointer12, dtype=float)
+	b = np.asarray(pointer23, dtype=float)
+	ra = math.sqrt(a @ a)
+	rb = math.sqrt(b @ b)
+	if ra == 0.0 or rb == 0.0:
+		raise ValueError("Undefined cosine angle: zero-length bond")
+	u, v = a / ra, b / rb
+	cosine = min(1.0, max(-1.0, float(u @ v)))
+	energy = slope = 0.0
+	for cos0, k in bead1.cosine_angles[(bead2.bead_id, bead3.bead_id)]:
+		# For a linear target the small difference from ±1 can round to
+		# zero. The squared chord gives the same difference without cancellation.
+		if abs(cos0) == 1.0:
+			chord = u - cos0 * v
+			delta = -0.5 * cos0 * (chord @ chord)
+		else:
+			delta = cosine - cos0
+		energy += 0.5 * k * delta**2
+		slope += k * delta
+	return energy, slope, cosine, u, v, ra, rb
+
+
+def _cosine_angle_force_energy(bead1, bead2, bead3, pointer12, pointer23):
+	"""Evaluate all terms on a triplet once and distribute their combined force."""
+	energy, slope, c, u, v, ra, rb = _cosine_angle_values(
+		bead1, bead2, bead3, pointer12, pointer23)
+	# Differentiate the normalized dot product directly, including at 0 and pi.
+	f1 = (-slope / ra) * (v - c * u)
+	f3 = (-slope / rb) * (u - c * v)
+	return np.concatenate((f1, -f1 - f3, f3)), energy
+
+
+def cosine_angle_force(bead1, bead2, bead3, pointer12, pointer23, box_length=None):
+	r"""Return the nine Cartesian forces of a cosine angle in bead order.
+
+	The input vectors point from bead 1 to 2 and from bead 2 to 3. They
+	already include periodic images, so the optional ``box_length`` is unused.
+	For unit vectors :math:`u,v` pointing out from the vertex, the derivative
+	of :math:`c=u\cdot v` with respect to the first position is
+	:math:`(v-cu)/r_{12}`. This expression stays finite for collinear beads.
+
+	:returns: Flat vector in the selected energy unit per Å.
+	:raises ValueError: A bond has zero length.
+	"""
+	return _cosine_angle_force_energy(bead1, bead2, bead3, pointer12, pointer23)[0]
+
+
+def cosine_angle_energy(bead1, bead2, bead3, pointer12, pointer23, box_length=None):
+	r"""Sum :math:`K(\cos\theta-\cos\theta_0)^2/2` for one ordered triplet.
+
+	Use :meth:`pyBrown.bead.Bead.add_cosine_angle` on the first bead. The
+	second bead is the vertex. The coefficient has units of energy.
+	See :func:`cosine_angle_force` for the vector convention.
+	"""
+	return _cosine_angle_values(bead1, bead2, bead3, pointer12, pointer23)[0]
+
+
+class _CosineAngleInteractions(Interactions):
+	"""Share the geometry between the force and energy during propagation."""
+
+	def __init__(self, box_length):
+		super().__init__(cosine_angle_force, cosine_angle_energy, bonded=True,
+		                 how_many_body=3, box_length=box_length)
+
+	_evaluate_3B = staticmethod(_cosine_angle_force_energy)
+
 
 def _dihedral_potential(phi, terms):
 	"""Sum the energy and its derivative with respect to the signed angle in radians."""

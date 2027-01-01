@@ -1,0 +1,6 @@
+sub A 1 -8 0 0 1 0 2 0 1
+sub B 2  9 0 0 1 0 2 0 1
+sub C 3  9 4 0 1 0 2 0 1
+bond 1 2 3 5 10
+bond 2 3 4 6 10
+angle cos 1 2 3 60 4

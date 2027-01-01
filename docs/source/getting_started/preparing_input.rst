@@ -60,21 +60,19 @@ For each bonded pair the energy is incremented by a harmonic term:
 Angle
 ^^^^^^
 
-``angle angle index1 index2 index3 φ0 k``
+The second bead ``j`` is the vertex. Both forms take an equilibrium
+angle ``theta0`` in degrees. The second field selects the potential.
 
-Only the ``angle angle`` string has to be identical in every angle-defining line. All the other entries should be replaced with values specific to a given triple of beads. Below their meanings are explained:
+.. code-block:: text
 
-- ``index1 index2 index3`` -- indices of the beads defining the angle (see above) (``int``)
-- ``φ0`` -- equilibrium angle at the second bead (``float``, :math:`^\circ`)
-- ``k`` -- angle force constant in the selected energy unit per radian squared
+   angle angle i j k theta0 K
+   angle cos   i j k theta0 K
 
-For each angle the energy is incremented by a harmonic term:
-
-.. math::
-    E = \frac{1}{2} k ( \phi - \phi_0 )^2 .
-
-.. todo::
-    Implement cos angle potential *via* ``angle cos`` lines.
+* ``angle angle`` uses :math:`U=K(\theta-\theta_0)^2/2` with angles in
+  radians and ``K`` in energy per radian squared.
+* ``angle cos`` uses :math:`U=K(\cos\theta-\cos\theta_0)^2/2` with
+  ``K`` in energy units. See :ref:`cosine-angle` for the conversion
+  between local stiffnesses and a runnable three-bead example.
 
 Dihedral
 ^^^^^^^^
