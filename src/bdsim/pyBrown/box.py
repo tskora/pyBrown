@@ -15,6 +15,7 @@
 # along with this program.  If not, see https://www.gnu.org/licenses.
 
 import math
+import warnings
 import numpy as np
 
 from scipy.constants import Boltzmann
@@ -132,6 +133,17 @@ class Box():
 		self.__dict__.pop("is_flux", None)
 		self.__dict__.pop("is_concentration", None)
 
+		# Older restarts could store a noise factor from a different step.
+		# Check once at load time and keep valid factors bit-for-bit.
+		if self.hydrodynamics != "nohi" and hasattr(self, "D") and self.D.size:
+			B = getattr(self, "B", None)
+			atol = np.finfo(float).eps * len(self.D) * np.max(np.diag(self.D))
+			if B is None or B.shape != self.D.shape or not np.allclose(
+					B @ B.T, self.D, rtol=1e-12, atol=atol):
+				warnings.warn("Rebuilding inconsistent noise factor from the saved diffusion matrix.",
+				              RuntimeWarning, stacklevel=2)
+				self._decompose_D_matrix()
+
 	#-------------------------------------------------------------------------------
 
 	def _refresh_box(self):
@@ -180,13 +192,18 @@ class Box():
 		:param build_Dff: switch on/off building Rotne-Prager-Yamakawa tensor in this step, defaults to `True`
 		:type build_Dff: `bool`
 		:param build_Dnf: switch on/off computing lubrication correction in this step, defaults to `True`
-		:type Dnf: `bool`
-		:param cholesky: switch on/off performing Choleski decomposition in this step, defaults to `True`
+		:type build_Dnf: `bool`
+		:param cholesky: refresh the noise factor even if the diffusion matrix is unchanged.
+			Rebuilding the diffusion matrix always refreshes its factor.
 		:type cholesky: `bool`
 		"""
 
 		if self.is_wall:
 			self.crossed_wall = False
+
+		# There is no previous diffusion matrix to reuse on the first HI step.
+		if not hasattr(self, "D"):
+			build_Dff = build_Dnf = True
 
 		# Forces and reactions need current geometry even when hydrodynamics is frozen.
 		geometry_for_interactions = bool(self.interactions or self.reactions)
@@ -200,15 +217,15 @@ class Box():
 
 		if self.rij_is_needed and not self.mobile_beads: return
 
-		reflect = self.inp.get("collision_method") == "reflect"
-		if reflect:
-			# A reaction can change which beads the stored HI matrices describe.
-			if previous_mobile != self.mobile_bead_indices:
-				build_Dff = build_Dnf = True
-			# The reflected noise and the contact normal must use the same D.
-			update_diffusion = self.hydrodynamics != "nohi" and (
-				build_Dnf if self.hydrodynamics in _LUBRICATED else build_Dff)
-			cholesky = cholesky or update_diffusion
+		# A reaction can change which beads the stored HI matrices describe.
+		if previous_mobile != self.mobile_bead_indices:
+			build_Dff = build_Dnf = True
+
+		# Both collision methods require B B.T = D at the start of the step.
+		# With lubrication, refreshing only the far field leaves total D frozen.
+		update_diffusion = self.hydrodynamics != "nohi" and (
+			build_Dnf if self.hydrodynamics in _LUBRICATED else build_Dff)
+		cholesky = cholesky or update_diffusion
 
 		if self.hydrodynamics != "nohi":
 
@@ -222,7 +239,7 @@ class Box():
 
 		self._compute_forces()
 
-		if reflect:
+		if self.inp.get("collision_method") == "reflect":
 			self._reflected_step(dt, build_Dff, build_Dnf, update_diffusion)
 		elif self.propagation_scheme == "ermak":
 			self._ermak_step(dt)
@@ -672,7 +689,7 @@ class Box():
 	def _compute_Dtot_matrix(self, cholesky=False):
 
 		self.R = self._total_resistance_matrix()
-		# Only build a new noise factor on scheduled Cholesky steps.
+		# Propagation needs both matrices. Standalone callers may request D alone.
 		factor = self._cholesky_from_resistance() if cholesky and self.kBT > 0 else None
 
 		if factor is None:

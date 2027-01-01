@@ -25,6 +25,7 @@ import shutil
 import sys
 sys.path.insert(0, os.path.abspath( os.path.join(os.path.dirname(__file__), '..') ))
 import unittest
+from itertools import product
 from unittest.mock import patch
 
 from scipy.constants import Boltzmann
@@ -720,22 +721,24 @@ class TestBox(unittest.TestCase):
 			with self.assertRaisesRegex(RuntimeError, "libpyBrown"):
 				Box([Bead(np.zeros(3), 1.)], dict(inp, collision_method="reflect"))
 
-	def test_reflection_refreshes_hi_on_reaction(self):
-		for hydro in ("rpy", "rpy_lub"):
-			inp = dict(self.mock_input, seed=3, collision_method="reflect", hydrodynamics=hydro,
-			           propagation_scheme="midpoint", m_midpoint=100, lubrication_cutoff=2)
-			beads = [Bead([3.*i, 0., 0.], 1., label=label, bead_id=i)
-			         for i, label in enumerate("ABCD")]
-			b = Box(beads, inp)
-			b.propagate(.0001)
-			b.inp["reaction_configuration_strings"] = ["freeze | A+B->C | dist A B < 4 | freeze"]
-			b._initialize_reactions()
-			pos = np.array([v.r for v in beads[:2]])
-			b.propagate(.0001, False, False, False)
-			self.assertEqual(b.mobile_bead_indices, [2, 3])
-			self.assertEqual(b.D.shape, (6, 6))
-			self.assertEqual(b.draw_count, 18)
-			np.testing.assert_array_equal(pos, [v.r for v in beads[:2]])
+	def test_refreshes_hi_on_reaction(self):
+		for hydro, method in product(("rpy", "rpy_lub"), ("resample", "reflect")):
+			with self.subTest(hydro=hydro, method=method):
+				inp = dict(self.mock_input, seed=3, collision_method=method, hydrodynamics=hydro,
+				           propagation_scheme="midpoint", m_midpoint=100, lubrication_cutoff=2)
+				beads = [Bead([3.*i, 0., 0.], 1., label=label, bead_id=i)
+				         for i, label in enumerate("ABCD")]
+				b = Box(beads, inp)
+				b.propagate(.0001)
+				b.inp["reaction_configuration_strings"] = ["freeze | A+B->C | dist A B < 4 | freeze"]
+				b._initialize_reactions()
+				pos = np.array([v.r for v in beads[:2]])
+				b.propagate(.0001, False, False, False)
+				self.assertEqual(b.mobile_bead_indices, [2, 3])
+				self.assertEqual(b.D.shape, (6, 6))
+				self.assertEqual(b.draw_count, 18)
+				np.testing.assert_array_equal(pos, [v.r for v in beads[:2]])
+				np.testing.assert_allclose(b.B @ b.B.T, b.D, rtol=1e-12, atol=1e-14)
 
 	def test_reflection_no_collision_matches_free_step(self):
 		for hydro in ALL_MODES:
@@ -1015,23 +1018,70 @@ class TestBox(unittest.TestCase):
 					np.testing.assert_allclose(b.B, saved["B"][1], rtol=1e-12, atol=1e-14)
 					np.testing.assert_allclose(b.B @ b.N, saved["B"][1] @ b.N, rtol=1e-12, atol=1e-14)
 
-	def test_lubrication_and_cholesky_can_refresh_independently(self):
+	def test_noise_tracks_diffusion_on_mixed_schedules(self):
+
+		for hydro, scheme, method in product(ALL_MODES, ("ermak", "midpoint"), ("resample", "reflect")):
+			with self.subTest(hydro=hydro, scheme=scheme, method=method):
+				b, _ = self._box_with_saved_matrices(hydro)
+				b.propagation_scheme = scheme
+				b.inp["collision_method"] = method
+				reference = cp.deepcopy(b)
+				for i in range(7):
+					ff, nf, chol = i % 2 == 0, i % 3 == 0, i % 5 == 0
+					update = hydro != "nohi" and (nf if hydro in LUBRICATED_MODES else ff)
+					D, B = b.D, b.B
+					b.propagate(1e-4, ff, nf, chol)
+					reference.propagate(1e-4, ff, nf, chol or update)
+					if not update:
+						self.assertIs(b.D, D)
+						if not chol:
+							self.assertIs(b.B, B)
+					covariance = b.B**2 if hydro == "nohi" else b.B @ b.B.T
+					np.testing.assert_allclose(covariance, b.D, rtol=1e-12, atol=1e-14)
+					np.testing.assert_array_equal(b.N, reference.N)
+					np.testing.assert_array_equal([v.r for v in b.beads], [v.r for v in reference.beads])
+
+	def test_initial_frozen_step_builds_matching_matrices(self):
+
+		for hydro in ("rpy", "rpy_lub"):
+			with self.subTest(hydro=hydro):
+				inp = dict(self.mock_input, seed=3, hydrodynamics=hydro, lubrication_cutoff=2)
+				b = Box([Bead([0., 0., 0.], 1.), Bead([3., 1., 0.], 1.5)], inp)
+				b.propagate(1e-4, False, False, False)
+				np.testing.assert_allclose(b.B @ b.B.T, b.D, rtol=1e-12, atol=1e-14)
+
+	def test_restart_repairs_stale_noise_before_frozen_step(self):
+
+		for hydro in ("rpy", "rpy_lub"):
+			with self.subTest(hydro=hydro):
+				b, saved = self._box_with_saved_matrices(hydro)
+				b.B *= .9
+				with self.assertWarnsRegex(RuntimeWarning, "noise factor"):
+					restarted = pickle.loads(pickle.dumps(b))
+				np.testing.assert_array_equal(restarted.D, saved["D"][1])
+				np.testing.assert_array_equal(restarted.B, saved["B"][1])
+				b.B = saved["B"][1]
+				for box in (b, restarted):
+					box.propagate(1e-4, False, False, False)
+				np.testing.assert_array_equal(b.N, restarted.N)
+				np.testing.assert_array_equal([v.r for v in b.beads], [v.r for v in restarted.beads])
+
+	def test_lubrication_refreshes_noise_even_when_cholesky_skipped(self):
 
 		for hydro in LUBRICATED_MODES:
 			with self.subTest(hydro=hydro):
 				b, saved = self._box_with_saved_matrices(hydro)
 				b.beads[1].translate(np.array([.1, -.2, .3]))
-				with patch.object(b, "_cholesky_from_resistance", side_effect=AssertionError("unexpected joint update")):
+				with patch.object(np.linalg, "inv", side_effect=AssertionError("unexpected full inverse")):
 					b.propagate(1e-4, build_Dff=False, build_Dnf=True, cholesky=False)
-					self.assertIs(b.B, saved["B"][0])
-					np.testing.assert_array_equal(b.B, saved["B"][1])
-					self.assertFalse(np.array_equal(b.D, saved["D"][1]))
-					np.testing.assert_allclose(b.D, b.kBT * np.linalg.inv(b.R), rtol=1e-12, atol=1e-14)
-					D, R = b.D, b.R
-					b.propagate(1e-4, build_Dff=False, build_Dnf=False, cholesky=True)
-					self.assertIs(b.D, D)
-					self.assertIs(b.R, R)
-					np.testing.assert_allclose(b.B, np.linalg.cholesky(D), rtol=1e-12, atol=1e-14)
+				self.assertFalse(np.array_equal(b.D, saved["D"][1]))
+				np.testing.assert_allclose(b.D, b.kBT * np.linalg.inv(b.R), rtol=1e-12, atol=1e-14)
+				np.testing.assert_allclose(b.B @ b.B.T, b.D, rtol=1e-12, atol=1e-14)
+				D, R = b.D, b.R
+				b.propagate(1e-4, build_Dff=False, build_Dnf=False, cholesky=True)
+				self.assertIs(b.D, D)
+				self.assertIs(b.R, R)
+				np.testing.assert_allclose(b.B, np.linalg.cholesky(D), rtol=1e-12, atol=1e-14)
 
 	def test_resistance_cholesky_fallback(self):
 

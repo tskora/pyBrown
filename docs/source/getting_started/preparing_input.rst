@@ -240,9 +240,7 @@ Both ``ermak`` and ``midpoint`` reflect the complete proposed displacement,
 including any force contribution. When the midpoint predictor needs a
 new diffusion matrix, it follows a separate reflected path. The corrected
 step starts at the original configuration with the same noise. A constant
-or frozen matrix needs no predictor. In reflection mode the noise factor
-is refreshed whenever the total diffusion matrix changes, even if
-``chol_freq`` would otherwise skip the update.
+or frozen matrix needs no predictor.
 
 .. warning::
 
@@ -280,8 +278,22 @@ part for overlapping pairs with the regularized RPY mobility.
 - ``"m_midpoint": int`` -- the inverse of the timestep fraction made in the first stage of the midpoint propagation scheme
 - ``"diff_freq": int`` -- the frequency of computing far field diffusion tensor (every ... timesteps), default: ``1``
 - ``"lub_freq": int`` -- the frequency of computing near field resistance tensor and total diffusion matrix (every ... timesteps), default: ``1``
-- ``"chol_freq": int`` -- the frequency of performing Cholesky decomposition of diffusion tensor (every ... timesteps), default: ``1``
+- ``"chol_freq": int`` -- interval in timesteps between scheduled updates of the noise factor, default: ``1``. Rebuilding the total diffusion matrix always updates the factor.
 - ``"lubrication_cutoff": float`` -- cutoff for lubrication interactions expressed as a ratio of distance between bead surfaces and a sum of their hydrodynamic radii (:math:`s_\mathrm{cutoff} = \frac{r_{ij} - a_i - a_j}{a_i + a_j}`), default: ``1``
+
+.. note::
+
+    Both ``resample`` and ``reflect`` use a noise factor :math:`B` satisfying
+    :math:`B B^\mathsf{T} = D` for the diffusion matrix at the start of each
+    step. Without lubrication, ``diff_freq`` controls updates of :math:`D`.
+    With lubrication, ``lub_freq`` controls these updates. Refreshing only
+    the far field leaves the total diffusion matrix unchanged.
+
+    For example, with ``rpy_smith_lub``, ``diff_freq=100`` and ``lub_freq=1``,
+    pyBrown updates both :math:`D` and :math:`B` every step, even with
+    ``chol_freq=100``. An independent ``chol_freq`` can request extra updates
+    while :math:`D` is held fixed. When loading an older restart, pyBrown
+    warns and rebuilds an inconsistent noise factor from the saved :math:`D`.
 
 .. note::
 

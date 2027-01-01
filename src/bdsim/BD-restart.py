@@ -60,7 +60,6 @@ def main(restart_filename, json_filename):
 	timestamp( 'Input data loaded from the restart file:\n{}', input_data )
 
 	if json_filename != None:
-		previous_method = input_data.get("collision_method", "resample")
 		for key in input_patch.keys():
 			if key in input_data.keys():
 				timestamp('Keyword {} updated: from {} to {}', key, input_data[key], input_patch[key])
@@ -76,8 +75,6 @@ def main(restart_filename, json_filename):
 		if input_data.get("collision_method") == "reflect":
 			if not box_rst.overlaps or box_rst.is_wall:
 				raise ValueError("This restart does not support sphere reflections")
-			if previous_method != "reflect" and hasattr(box_rst, "D"):
-				box_rst._decompose_D_matrix()
 
 	timestamp( 'Input data patched with the json file:\n{}', input_data )
 
