@@ -1,25 +1,24 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="./">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>pyBrown &mdash; pyBrown 0.1 documentation</title>
-      <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
-      <link rel="stylesheet" href="_static/copybutton.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+
   
-        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-        <script src="_static/jquery.js"></script>
-        <script src="_static/underscore.js"></script>
-        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script src="_static/doctools.js"></script>
-        <script src="_static/sphinx_highlight.js"></script>
-        <script src="_static/clipboard.min.js"></script>
-        <script src="_static/copybutton.js"></script>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=2709fde1"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -31,11 +30,15 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
-            <a href="#" class="icon icon-home"> pyBrown
+
+          
+          
+          <a href="#" class="icon icon-home">
+            pyBrown
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
@@ -45,18 +48,21 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/preparing_input.html">Preparing input</a></li>
-<li class="toctree-l1"><a class="reference internal" href="getting_started/running_simulation.html">Running simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/custom_potentials.html">Custom potentials</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="modules/bead.html">Bead</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/plane.html">Plane</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/diffusion.html">Diffusion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/input.html">Input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/interactions.html">Interactions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/output.html">Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/native.html">Python–C interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -77,7 +83,7 @@
         <div class="rst-content">
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
-      <li><a href="#" class="icon icon-home"></a></li>
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">pyBrown</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
@@ -89,54 +95,49 @@
            <div itemprop="articleBody">
              
   <section id="pybrown">
-<h1>pyBrown<a class="headerlink" href="#pybrown" title="Permalink to this heading"></a></h1>
+<h1>pyBrown<a class="headerlink" href="#pybrown" title="Link to this heading"></a></h1>
 <blockquote>
 <div><p><em>These motions were such as to satisfy me … that they arose neither from currents in the fluid, nor from its gradual evaporation, but belonged to the particle itself</em>
 - <a class="reference external" href="https://en.wikipedia.org/wiki/Robert_Brown_(botanist,_born_1773)">Robert Brown</a></p>
 </div></blockquote>
-<p><a class="reference external" href="https://github.com/tskora/pyBrown">Github repository</a></p>
 <p class="rubric">Overview</p>
-<p><code class="docutils literal notranslate"><span class="pre">pyBrown</span></code> is a Brownian and Stokesian dynamics package and simulation tool. It is written mainly in <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">3</span></code>, with the most computationally demanding functions written in <code class="docutils literal notranslate"><span class="pre">C</span></code>. Brownian and Stokesian dynamics are computational methods to simulate systems driven by thermal fluctuations. Hydrodynamic interactions are taken into account using far-field <em>Rotne-Prager-Yamakawa</em> approximation but correcting for near-field <em>lubrication</em> effects is available as well.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>The work on <code class="docutils literal notranslate"><span class="pre">pyBrown</span></code> is still in progress. Some functionalities may be temporally unavailable.</p>
-</div>
+<p><code class="docutils literal notranslate"><span class="pre">pyBrown</span></code> simulates the Brownian and Stokesian dynamics of spherical
+particles in a periodic cell. Python controls propagation, interactions
+and reactions. C routines compute pair geometry, contact events and
+hydrodynamic matrices.</p>
+<ul class="simple">
+<li><p>For a first simulation, follow <a class="reference internal" href="getting_started/preparing_input.html#preparing-input"><span class="std std-ref">Preparing input</span></a> and
+<a class="reference internal" href="getting_started/running_simulation.html#running-simulation"><span class="std std-ref">Running simulations</span></a>. The <a class="reference internal" href="getting_started/beenakker.html#beenakker"><span class="std std-ref">Periodic RPY with Beenakker summation</span></a> guide includes runnable inputs.</p></li>
+<li><p>To use the Python API, start with <a class="reference internal" href="modules/box.html#pyBrown.box.Box.propagate" title="pyBrown.box.Box.propagate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pyBrown.box.Box.propagate()</span></code></a>
+and its two-sphere example.</p></li>
+<li><p>For details of the algorithm, see <a class="reference internal" href="modules/box.html#integration-details"><span class="std std-ref">How a step is computed</span></a>,
+<a class="reference internal" href="getting_started/preparing_input.html#sphere-reflections"><span class="std std-ref">Hard-sphere collisions</span></a> and the <a class="reference internal" href="modules/native.html#native-kernels"><span class="std std-ref">Python–C interface</span></a>.</p></li>
+</ul>
 <p class="rubric">Quickstart</p>
-<p>To configure, type the following command in the command line:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>./configure --prefix<span class="o">=</span>DIR --with-lapack<span class="o">=</span>LAPACK_LIBS
+<p>Run the build from the repository root. Replace <code class="docutils literal notranslate"><span class="pre">DIR</span></code> with the
+installation prefix and <code class="docutils literal notranslate"><span class="pre">LAPACK_LIBS</span></code> with the linker flags for
+your LAPACK installation, for example <code class="docutils literal notranslate"><span class="pre">&quot;-llapack&quot;</span></code>.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>./configure<span class="w"> </span>--prefix<span class="o">=</span>DIR<span class="w"> </span>--with-lapack<span class="o">=</span>LAPACK_LIBS
+<span class="gp">$ </span>make
+<span class="gp">$ </span>make<span class="w"> </span>install
+<span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>src/bdsim/tests<span class="w"> </span><span class="nb">test</span>
 </pre></div>
 </div>
-<p>where <code class="docutils literal notranslate"><span class="pre">DIR</span></code> is the installation directory (<code class="docutils literal notranslate"><span class="pre">/usr/local/</span></code> by default) and <code class="docutils literal notranslate"><span class="pre">LAPACK_LIBS</span></code> is lapack libraries to use (e.g. <code class="docutils literal notranslate"><span class="pre">--with-lapack=&quot;-llapack&quot;</span></code>).</p>
-<p>Then to compile and install proceed with:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>make
-<span class="gp">$ </span>make install
+<p>See <a class="reference internal" href="getting_started/installation.html#installation"><span class="std std-ref">Installation</span></a> for build options. Once the driver and library
+are on your search paths, prepare the <code class="docutils literal notranslate"><span class="pre">.str</span></code> and <code class="docutils literal notranslate"><span class="pre">.json</span></code> inputs as
+described in <a class="reference internal" href="getting_started/preparing_input.html#preparing-input"><span class="std std-ref">Preparing input</span></a>. Run the driver with the JSON file.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD.py<span class="w"> </span>inp.json
 </pre></div>
 </div>
-<p>You can check <a class="reference internal" href="getting_started/installation.html#installation"><span class="std std-ref">Installation</span></a> for more details.</p>
-<p>To ensure that all <code class="docutils literal notranslate"><span class="pre">python</span></code> packages needed by <code class="docutils literal notranslate"><span class="pre">pyBrown</span></code> are present on your computer you can run</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>pip3 install -r requirements.txt
+<p>If the run wrote a checkpoint, keep its matching trajectory and any
+energy output. Resume from that checkpoint as described in
+<a class="reference internal" href="getting_started/running_simulation.html#running-simulation"><span class="std std-ref">Running simulations</span></a>.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD-restart.py<span class="w"> </span>my_restart.rst
 </pre></div>
 </div>
-<p>If you want to run unit tests, go to a project directory <code class="docutils literal notranslate"><span class="pre">src/bdsim/tests/</span></code> and type:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>make <span class="nb">test</span>
-</pre></div>
-</div>
-<p>To run simulation, prepare <code class="docutils literal notranslate"><span class="pre">.str</span></code> and <code class="docutils literal notranslate"><span class="pre">.json</span></code> input files (see <a class="reference internal" href="getting_started/preparing_input.html#preparing-input"><span class="std std-ref">Preparing input</span></a>) and type:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD.py INPUT_JSON_FILENAME
-</pre></div>
-</div>
-<p>where instead of <code class="docutils literal notranslate"><span class="pre">INPUT_JSON_FILENAME</span></code> substitute the name of your input <code class="docutils literal notranslate"><span class="pre">.json</span></code> file.</p>
-<p>Provided that you have the restart <code class="docutils literal notranslate"><span class="pre">.rst</span></code> file and the trajectory <code class="docutils literal notranslate"><span class="pre">.xyz</span></code>, you can restart the simulation from the last save typing:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD-restart.py RESTART_FILENAME
-</pre></div>
-</div>
-<p>where instead of <code class="docutils literal notranslate"><span class="pre">RESTART_FILENAME</span></code> substitute the name of your restart file. For more details regarding running simulations check <a class="reference internal" href="getting_started/running_simulation.html#running-simulation"><span class="std std-ref">Running simulation</span></a>.</p>
 <p class="rubric" id="units">Units</p>
 <table class="docutils align-default">
-<colgroup>
-<col style="width: 40%" />
-<col style="width: 60%" />
-</colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Physical property</p></th>
 <th class="head"><p>Unit</p></th>
@@ -157,38 +158,46 @@
 </tr>
 </tbody>
 </table>
-<p>You can choose the energy units by <code class="docutils literal notranslate"><span class="pre">&quot;energy_unit&quot;</span></code> keyword in input <code class="docutils literal notranslate"><span class="pre">.json</span></code> file. Default is “joule” (<em>J</em>), other options are “kcal/mol” (kilocalorie per mol, <em>kcal/mol</em>) and “eV” (electronvolt, <em>eV</em>). Force unit is then energy unit per angstrom.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>The work on <code class="docutils literal notranslate"><span class="pre">pyBrown</span></code> is still in progress. Some functionalities may be temporally unavailable.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">energy_unit</span></code> in the JSON file to <code class="docutils literal notranslate"><span class="pre">&quot;joule&quot;</span></code> (default),
+<code class="docutils literal notranslate"><span class="pre">&quot;kcal/mol&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;eV&quot;</span></code>. Input forces use the chosen energy unit per
+angstrom. Diffusion coefficients are in Å²/ps.</p>
+<p class="rubric">Building and checking this manual</p>
+<p>GitHub Actions rebuilds this manual after each push to <code class="docutils literal notranslate"><span class="pre">master</span></code>.
+The published site keeps the last successful build if the checks fail.
+To reproduce the checks locally, make the compiled <code class="docutils literal notranslate"><span class="pre">libpyBrown</span></code> library
+visible to the dynamic loader and use a separate Python environment.
+From the repository root, run</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python3.12<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv-docs
+<span class="gp">$ </span><span class="nb">source</span><span class="w"> </span>.venv-docs/bin/activate
+<span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>docs/requirements.txt
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>docs<span class="w"> </span>check
+</pre></div>
 </div>
-<div class="admonition-todo admonition" id="id1">
-<p class="admonition-title">Todo</p>
-<ul class="simple">
-<li><p>propagation schemes different than Ermak and Midpoint,</p></li>
-<li><p>predefined 1-body force and energy,</p></li>
-<li><p>dihedral bonded interactions</p></li>
-</ul>
-</div>
+<p>The check rebuilds the HTML using the local source files, checks references
+and runs the examples. Open <code class="docutils literal notranslate"><span class="pre">docs/build/html/index.html</span></code> to inspect it.
+To generate the PDF with XeLaTeX and latexmk, run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">-C</span> <span class="pre">docs</span> <span class="pre">latexpdf</span></code>.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/preparing_input.html">Preparing input</a></li>
-<li class="toctree-l1"><a class="reference internal" href="getting_started/running_simulation.html">Running simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/custom_potentials.html">Custom potentials</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="modules/bead.html">Bead</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/plane.html">Plane</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/diffusion.html">Diffusion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/input.html">Input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/interactions.html">Interactions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/output.html">Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/native.html">Python–C interface</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
@@ -216,7 +225,9 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2021, Tomasz Skóra.</p>
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

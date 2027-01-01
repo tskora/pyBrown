@@ -1,30 +1,30 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Box &mdash; pyBrown 0.1 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/copybutton.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="../_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
   
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/underscore.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
-        <script src="../_static/clipboard.min.js"></script>
-        <script src="../_static/copybutton.js"></script>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Diffusion" href="diffusion.html" />
-    <link rel="prev" title="Bead" href="bead.html" /> 
+    <link rel="next" title="Bead" href="bead.html" />
+    <link rel="prev" title="Custom potentials" href="../getting_started/custom_potentials.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -32,11 +32,15 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
-            <a href="../index.html" class="icon icon-home"> pyBrown
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
@@ -46,24 +50,55 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/custom_potentials.html">Custom potentials</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="bead.html">Bead</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Box</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.box.Box"><code class="docutils literal notranslate"><span class="pre">Box</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#pyBrown.box.Box.propagate"><code class="docutils literal notranslate"><span class="pre">Box.propagate()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="#how-a-step-is-computed">How a step is computed</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#geometry-and-forces">Geometry and forces</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pyBrown.box.Box._refresh_box"><code class="docutils literal notranslate"><span class="pre">Box._refresh_box()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pyBrown.box.Box._hydrodynamic_geometry_needed"><code class="docutils literal notranslate"><span class="pre">Box._hydrodynamic_geometry_needed()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pyBrown.box.Box._compute_forces"><code class="docutils literal notranslate"><span class="pre">Box._compute_forces()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#diffusion-and-thermal-noise">Diffusion and thermal noise</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pyBrown.box.Box._compute_Dff_matrix"><code class="docutils literal notranslate"><span class="pre">Box._compute_Dff_matrix()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pyBrown.box.Box._compute_Dtot_matrix"><code class="docutils literal notranslate"><span class="pre">Box._compute_Dtot_matrix()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pyBrown.box.Box._cholesky_from_resistance"><code class="docutils literal notranslate"><span class="pre">Box._cholesky_from_resistance()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pyBrown.box.Box._decompose_D_matrix"><code class="docutils literal notranslate"><span class="pre">Box._decompose_D_matrix()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#propagation-and-hard-spheres">Propagation and hard spheres</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pyBrown.box.Box._ermak_step"><code class="docutils literal notranslate"><span class="pre">Box._ermak_step()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pyBrown.box.Box._midpoint_step"><code class="docutils literal notranslate"><span class="pre">Box._midpoint_step()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pyBrown.box.Box._midpoint_corrections"><code class="docutils literal notranslate"><span class="pre">Box._midpoint_corrections()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pyBrown.box.Box._solve_midpoint_resistance"><code class="docutils literal notranslate"><span class="pre">Box._solve_midpoint_resistance()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pyBrown.box.Box._reflected_step"><code class="docutils literal notranslate"><span class="pre">Box._reflected_step()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#restart-consistency">Restart consistency</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pyBrown.box.Box.__setstate__"><code class="docutils literal notranslate"><span class="pre">Box.__setstate__()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plane.html">Plane</a></li>
 <li class="toctree-l1"><a class="reference internal" href="diffusion.html">Diffusion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="input.html">Input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="interactions.html">Interactions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="output.html">Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="native.html">Python–C interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -84,7 +119,7 @@
         <div class="rst-content">
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home"></a></li>
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">Box</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/modules/box.rst.txt" rel="nofollow"> View page source</a>
@@ -96,53 +131,304 @@
            <div itemprop="articleBody">
              
   <section id="module-pyBrown.box">
-<span id="box"></span><h1>Box<a class="headerlink" href="#module-pyBrown.box" title="Permalink to this heading"></a></h1>
+<span id="box"></span><h1>Box<a class="headerlink" href="#module-pyBrown.box" title="Link to this heading"></a></h1>
+<p>Advance a periodic suspension by one Brownian or Stokesian dynamics step.</p>
+<p>The integrator stores Cartesian components in bead order. For <cite>N</cite> mobile
+beads, a displacement has length <cite>3N</cite>. The three entries for mobile bead
+<cite>i</cite> occupy <code class="docutils literal notranslate"><span class="pre">[3*i:3*i+3]</span></code>. A bead’s position in this array can change
+after a reaction. Its structure-file identifier stays the same.</p>
+<p>At the beginning of a step the force and the thermal proposal use the
+same diffusion matrix. With <span class="math notranslate nohighlight">\(\xi\)</span> a vector of independent standard
+normal variates, the uncorrected displacement is</p>
+<div class="math notranslate nohighlight">
+\[\Delta q_0 = \frac{\Delta t}{k_\mathrm{B}T} D F
+           + \sqrt{2\Delta t}\,B\xi,
+\qquad BB^\mathsf{T}=D.\]</div>
+<p>The covariance <span class="math notranslate nohighlight">\(2D\Delta t\)</span> describes the random part of this proposal.
+Midpoint drift, rejection and reflection can all affect the accepted step.
+See <a class="reference internal" href="#integration-details"><span class="std std-ref">How a step is computed</span></a> for the predictor and the matrix update order.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="pyBrown.box.Box">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.box.</span></span><span class="sig-name descname"><span class="pre">Box</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.box.Box" title="Permalink to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>This is a class representing simulation box and allowing to propagate dynamics.</p>
-<p>Constructor method</p>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.box.</span></span><span class="sig-name descname"><span class="pre">Box</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box" title="Link to this definition"></a></dt>
+<dd><p>Store beads, simulation options and the random stream for one trajectory.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>beads</strong> (class: <cite>list</cite> of objects of class: <cite>Bead</cite>) – list of bead objects</p></li>
-<li><p><strong>input_data</strong> (<em>keyword-value pairs</em>) – class: <cite>dictionary</cite></p></li>
+<li><p><strong>beads</strong> – Ordered list of <a class="reference internal" href="bead.html#pyBrown.bead.Bead" title="pyBrown.bead.Bead"><code class="xref py py-class docutils literal notranslate"><span class="pre">Bead</span></code></a> instances. The
+integrator updates the supplied objects in place. Use floating-point
+coordinates and distinct bead IDs when defining bonds or angles.</p></li>
+<li><p><strong>input_data</strong> (<em>dict</em>) – Simulation settings as used by the drivers. A direct
+call needs a complete set of options for the selected model. The JSON
+defaults in <code class="docutils literal notranslate"><span class="pre">BD.py</span></code> are applied by the driver.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>AssertionError</strong> – The initial positions fail the enabled overlap check.</p></li>
+<li><p><strong>ValueError</strong> – The hydrodynamic model or collision settings are invalid.</p></li>
 </ul>
 </dd>
 </dl>
+<p>Lengths are in Å, time in ps, temperature in K and viscosity in poise.
+The force vector <code class="docutils literal notranslate"><span class="pre">F</span></code> is converted to J/Å for propagation. The interaction
+energy <code class="docutils literal notranslate"><span class="pre">E</span></code> remains in the selected output unit. See <a class="reference internal" href="../index.html#units"><span class="std std-ref">Units</span></a>.</p>
+<p class="rubric">State available during a run</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mobile_beads</span></code> and <code class="docutils literal notranslate"><span class="pre">immobile_beads</span></code> preserve the original order
+within each group. <code class="docutils literal notranslate"><span class="pre">mobile_bead_indices</span></code> maps mobile rows back to
+the full bead list.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">D</span></code> holds diffusion coefficients in Å²/ps. <code class="docutils literal notranslate"><span class="pre">B</span></code> is the lower
+triangular noise factor. Both are length-<code class="docutils literal notranslate"><span class="pre">3N</span></code> diagonals for <code class="docutils literal notranslate"><span class="pre">nohi</span></code>
+and dense <code class="docutils literal notranslate"><span class="pre">(3N,</span> <span class="pre">3N)</span></code> matrices for hydrodynamic interactions (HI).
+Dense matrices are initialized on the first step.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">N</span></code> stores the last normal vector. <code class="docutils literal notranslate"><span class="pre">draw_count</span></code> counts scalar
+Gaussian draws, including those from discarded attempts.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">end_simulation</span></code> and, when triggered, <code class="docutils literal notranslate"><span class="pre">which_reaction_happened</span></code>
+let a reaction-driven simulation identify a stopping event.</p></li>
+</ul>
+<p>A saved box includes its random stream and matrix state. When an older
+restart couples a saved diffusion matrix to an inconsistent noise factor,
+loading emits a warning and rebuilds the factor before propagation.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pyBrown.box.Box.propagate">
-<span class="sig-name descname"><span class="pre">propagate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_Dff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_Dnf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cholesky</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.box.Box.propagate" title="Permalink to this definition"></a></dt>
-<dd><p>Single propagation of dynamics</p>
+<span class="sig-name descname"><span class="pre">propagate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_Dff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_Dnf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cholesky</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box.propagate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box.propagate" title="Link to this definition"></a></dt>
+<dd><p>Advance the system by one timestep and wrap mobile coordinates into the cell.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>dt</strong> (<cite>float</cite>) – timestep</p></li>
-<li><p><strong>build_Dff</strong> (<cite>bool</cite>) – switch on/off building Rotne-Prager-Yamakawa tensor in this step, defaults to <cite>True</cite></p></li>
-<li><p><strong>build_Dnf</strong> – switch on/off computing lubrication correction in this step, defaults to <cite>True</cite></p></li>
-<li><p><strong>cholesky</strong> (<cite>bool</cite>) – switch on/off performing Choleski decomposition in this step, defaults to <cite>True</cite></p></li>
+<li><p><strong>dt</strong> (<em>float</em>) – Positive timestep in ps.</p></li>
+<li><p><strong>build_Dff</strong> (<em>bool</em>) – Recompute the far-field RPY mobility. Without
+lubrication this also replaces the diffusion matrix used for the step.</p></li>
+<li><p><strong>build_Dnf</strong> (<em>bool</em>) – Recompute the lubrication correction and the total
+diffusion matrix using the available far field. Only <code class="docutils literal notranslate"><span class="pre">_lub</span></code> modes
+consume this flag.</p></li>
+<li><p><strong>cholesky</strong> (<em>bool</em>) – Request a noise-factor update even on a step with
+frozen diffusion. A new total diffusion matrix always gets a new factor.</p></li>
 </ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">None</span></code>. Positions, counters and the matrix cache change in place.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>AssertionError</strong> – Resampling exhausts <code class="docutils literal notranslate"><span class="pre">max_move_attempts</span></code>.</p></li>
+<li><p><strong>RuntimeError</strong> – Reflection cannot resolve a contact within the event limit.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Reactions use the starting geometry. If the mobile set changes, the step
+rebuilds the required matrices before evaluating forces. The chosen
+propagator then uses either resampling or <a class="reference internal" href="../getting_started/preparing_input.html#sphere-reflections"><span class="std std-ref">Hard-sphere collisions</span></a>.
+A cached matrix describes its last evaluation point, which may differ
+from the positions at the end of the step.</p>
+<p>The drivers translate <code class="docutils literal notranslate"><span class="pre">diff_freq</span></code>, <code class="docutils literal notranslate"><span class="pre">lub_freq</span></code> and <code class="docutils literal notranslate"><span class="pre">chol_freq</span></code> into
+these three flags. For example, a lubricated calculation can update the
+far field every 100 steps and the near field every step. The total
+diffusion and noise factor then both change on every step.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.box</span><span class="w"> </span><span class="kn">import</span> <span class="n">Box</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">beads</span> <span class="o">=</span> <span class="p">[</span><span class="n">Bead</span><span class="p">([</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">1.</span><span class="p">),</span> <span class="n">Bead</span><span class="p">([</span><span class="mf">3.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">1.</span><span class="p">)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">settings</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">box_length</span><span class="o">=</span><span class="mf">35.</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="mf">298.</span><span class="p">,</span> <span class="n">viscosity</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">hydrodynamics</span><span class="o">=</span><span class="s2">"rpy_lub"</span><span class="p">,</span> <span class="n">lubrication_cutoff</span><span class="o">=</span><span class="mf">2.</span><span class="p">,</span> <span class="n">cichocki_correction</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">propagation_scheme</span><span class="o">=</span><span class="s2">"midpoint"</span><span class="p">,</span> <span class="n">m_midpoint</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">immobile_labels</span><span class="o">=</span><span class="p">[],</span>
+<span class="gp">... </span>    <span class="n">check_overlaps</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">overlap_treshold</span><span class="o">=</span><span class="mf">0.</span><span class="p">,</span> <span class="n">max_move_attempts</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">external_force</span><span class="o">=</span><span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="n">energy_unit</span><span class="o">=</span><span class="s2">"joule"</span><span class="p">,</span> <span class="n">custom_interactions</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">lennard_jones_6</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">lennard_jones_12</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">box</span> <span class="o">=</span> <span class="n">Box</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">settings</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">box</span><span class="o">.</span><span class="n">propagate</span><span class="p">(</span><span class="mf">1e-4</span><span class="p">,</span> <span class="n">build_Dff</span><span class="o">=</span><span class="n">step</span> <span class="o">%</span> <span class="mi">100</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="n">build_Dnf</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="gp">... </span>                  <span class="n">cholesky</span><span class="o">=</span><span class="n">step</span> <span class="o">%</span> <span class="mi">100</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">box</span><span class="o">.</span><span class="n">B</span> <span class="o">@</span> <span class="n">box</span><span class="o">.</span><span class="n">B</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">box</span><span class="o">.</span><span class="n">D</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-14</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">box</span><span class="o">.</span><span class="n">D</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">box</span><span class="o">.</span><span class="n">draw_count</span>
+<span class="go">((6, 6), 18)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<section id="how-a-step-is-computed">
+<span id="integration-details"></span><h2>How a step is computed<a class="headerlink" href="#how-a-step-is-computed" title="Link to this heading"></a></h2>
+<p>These methods describe the implementation. Use <a class="reference internal" href="#pyBrown.box.Box.propagate" title="pyBrown.box.Box.propagate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pyBrown.box.Box.propagate()</span></code></a>
+to run a complete step. Calling a single helper can leave the positions,
+geometry and stored matrices at different stages of the algorithm.</p>
+<section id="geometry-and-forces">
+<h3>Geometry and forces<a class="headerlink" href="#geometry-and-forces" title="Link to this heading"></a></h3>
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.box.Box._refresh_box">
+<span class="sig-prename descclassname"><span class="pre">Box.</span></span><span class="sig-name descname"><span class="pre">_refresh_box</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box._refresh_box"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box._refresh_box" title="Link to this definition"></a></dt>
+<dd><p>Rebuild bead groups, exclusions, forces and geometry after a reaction.</p>
+<p>The reaction objects retain their counters and random streams. A changed
+mobile index list forces a full HI update in <a class="reference internal" href="#pyBrown.box.Box.propagate" title="pyBrown.box.Box.propagate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">propagate()</span></code></a>, even when
+the number of mobile beads stays the same.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.box.Box._hydrodynamic_geometry_needed">
+<span class="sig-prename descclassname"><span class="pre">Box.</span></span><span class="sig-name descname"><span class="pre">_hydrodynamic_geometry_needed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">build_Dff</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_Dnf</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box._hydrodynamic_geometry_needed"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box._hydrodynamic_geometry_needed" title="Link to this definition"></a></dt>
+<dd><p>Return whether a requested matrix update needs fresh pair displacements.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.box.Box._compute_forces">
+<span class="sig-prename descclassname"><span class="pre">Box.</span></span><span class="sig-name descname"><span class="pre">_compute_forces</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box._compute_forces"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box._compute_forces" title="Link to this definition"></a></dt>
+<dd><p>Start with the external field, accumulate interactions and convert forces to J/Å.</p>
+<p>Interaction callbacks add to <code class="docutils literal notranslate"><span class="pre">F</span></code>. Their summed potential energy <code class="docutils literal notranslate"><span class="pre">E</span></code>
+stays in the requested energy unit and excludes the external field.</p>
+</dd></dl>
+
+</section>
+<section id="diffusion-and-thermal-noise">
+<h3>Diffusion and thermal noise<a class="headerlink" href="#diffusion-and-thermal-noise" title="Link to this heading"></a></h3>
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.box.Box._compute_Dff_matrix">
+<span class="sig-prename descclassname"><span class="pre">Box.</span></span><span class="sig-name descname"><span class="pre">_compute_Dff_matrix</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box._compute_Dff_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box._compute_Dff_matrix" title="Link to this definition"></a></dt>
+<dd><p>Build the diagonal diffusion, the full RPY diffusion or the far-field resistance.</p>
+<p>For <code class="docutils literal notranslate"><span class="pre">nohi</span></code> each bead contributes the Stokes–Einstein coefficient
+<span class="math notranslate nohighlight">\(k_\mathrm{B}T/(6\pi\eta a)\)</span> three times. The RPY kernels return
+mobility at unit viscosity. The scale <span class="math notranslate nohighlight">\(10^{19}/\eta\)</span> accounts for
+Å, ps and poise when <span class="math notranslate nohighlight">\(k_\mathrm{B}T\)</span> is expressed in joules.</p>
+<p>Without lubrication the result goes straight into <code class="docutils literal notranslate"><span class="pre">D</span></code>. With lubrication
+this updates <code class="docutils literal notranslate"><span class="pre">Mff</span></code> and its inverse <code class="docutils literal notranslate"><span class="pre">Rff</span></code> only. The existing total
+diffusion remains valid until <a class="reference internal" href="#pyBrown.box.Box._compute_Dtot_matrix" title="pyBrown.box.Box._compute_Dtot_matrix"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_compute_Dtot_matrix()</span></code></a> runs.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.box.Box._compute_Dtot_matrix">
+<span class="sig-prename descclassname"><span class="pre">Box.</span></span><span class="sig-name descname"><span class="pre">_compute_Dtot_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cholesky</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box._compute_Dtot_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box._compute_Dtot_matrix" title="Link to this definition"></a></dt>
+<dd><p>Combine far-field and pair resistance to obtain the total diffusion.</p>
+<div class="math notranslate nohighlight">
+\[R = R_\mathrm{ff} + \Delta R_\mathrm{lub},\qquad
+D = k_\mathrm{B}T R^{-1}.\]</div>
+<p>During propagation, <code class="docutils literal notranslate"><span class="pre">cholesky=True</span></code> constructs <code class="docutils literal notranslate"><span class="pre">B</span></code> directly from
+the resistance and forms <code class="docutils literal notranslate"><span class="pre">D</span></code> from that factor. On factorization failure
+the code tries a dense inverse and ordinary Cholesky decomposition.
+A standalone matrix calculation with <code class="docutils literal notranslate"><span class="pre">cholesky=False</span></code> leaves <code class="docutils literal notranslate"><span class="pre">B</span></code>
+untouched and must not be used to draw a new step with an old factor.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.box.Box._cholesky_from_resistance">
+<span class="sig-prename descclassname"><span class="pre">Box.</span></span><span class="sig-name descname"><span class="pre">_cholesky_from_resistance</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box._cholesky_from_resistance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box._cholesky_from_resistance" title="Link to this definition"></a></dt>
+<dd><p>Construct the lower factor of <span class="math notranslate nohighlight">\(D=k_\mathrm{B}T R^{-1}\)</span> in bead order.</p>
+<p>Let <span class="math notranslate nohighlight">\(J\)</span> reverse the component order. Factor
+<span class="math notranslate nohighlight">\(J R J=U^\mathsf{T}U\)</span> with upper triangular <span class="math notranslate nohighlight">\(U\)</span>. Then
+<span class="math notranslate nohighlight">\(B=\sqrt{k_\mathrm{B}T}\,J U^{-1}J\)</span> is lower triangular and
+maps each random component to the usual Cholesky displacement.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The factor or <code class="docutils literal notranslate"><span class="pre">None</span></code> if the positive-definite factorization
+fails and the caller should try a general inverse.</p>
 </dd>
 </dl>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.box.Box._decompose_D_matrix">
+<span class="sig-prename descclassname"><span class="pre">Box.</span></span><span class="sig-name descname"><span class="pre">_decompose_D_matrix</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box._decompose_D_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box._decompose_D_matrix" title="Link to this definition"></a></dt>
+<dd><p>Compute the componentwise square root for diagonal diffusion or the dense lower factor.</p>
 </dd></dl>
 
+</section>
+<section id="propagation-and-hard-spheres">
+<h3>Propagation and hard spheres<a class="headerlink" href="#propagation-and-hard-spheres" title="Link to this heading"></a></h3>
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.box.Box._ermak_step">
+<span class="sig-prename descclassname"><span class="pre">Box.</span></span><span class="sig-name descname"><span class="pre">_ermak_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dt</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box._ermak_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box._ermak_step" title="Link to this definition"></a></dt>
+<dd><p>Apply the force displacement once and sample the thermal displacement.</p>
+<p>An unsuccessful trial undoes its noise increment and draws a new one.
+The initial force and diffusion stay fixed across attempts. This branch
+does not add the configuration-dependent midpoint correction.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.box.Box._midpoint_step">
+<span class="sig-prename descclassname"><span class="pre">Box.</span></span><span class="sig-name descname"><span class="pre">_midpoint_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_Dff</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_Dnf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cholesky</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box._midpoint_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box._midpoint_step" title="Link to this definition"></a></dt>
+<dd><p>Estimate the drift from a predictor using the same random vector as the full step.</p>
+<p>The trial position advances by <span class="math notranslate nohighlight">\(\Delta q_0/m\)</span>, where
+<span class="math notranslate nohighlight">\(m\)</span> is <code class="docutils literal notranslate"><span class="pre">m_midpoint</span></code>. Only the requested hydrodynamic terms are
+reevaluated there. The initial matrix references are restored before
+the corrected move is completed. A rejected final configuration returns
+to the deterministic part of the predictor for the next draw.</p>
+<p>The argument <code class="docutils literal notranslate"><span class="pre">cholesky</span></code> is retained for compatibility. The predictor
+uses the initial noise factor and needs no second Cholesky factor of
+the diffusion matrix.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.box.Box._midpoint_corrections">
+<span class="sig-prename descclassname"><span class="pre">Box.</span></span><span class="sig-name descname"><span class="pre">_midpoint_corrections</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">D0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">B0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deterministic_displacement</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">noise_product</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_resistance</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box._midpoint_corrections"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box._midpoint_corrections" title="Link to this definition"></a></dt>
+<dd><p>Return the force and thermal corrections to the original proposal.</p>
+<p>Let <span class="math notranslate nohighlight">\(D_0=B_0 B_0^\mathsf{T}\)</span> be the starting diffusion matrix,
+<span class="math notranslate nohighlight">\(D_*\)</span> the predictor value and <span class="math notranslate nohighlight">\(z=B_0^{-\mathsf{T}}\xi\)</span>.
+Since <span class="math notranslate nohighlight">\(D_0 z=B_0\xi\)</span>, a triangular solve with the original factor
+gives both products needed in the stochastic difference.</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\delta q_F &amp;= \frac{m\Delta t}{2k_\mathrm{B}T}(D_*-D_0) F,\\
+\delta q_B &amp;= \frac{m\sqrt{2\Delta t}}{2}(D_* z-B_0\xi).\end{split}\]</div>
+<p>The force and Gaussian vector are held fixed. With fresh lubrication,
+<a class="reference internal" href="#pyBrown.box.Box._solve_midpoint_resistance" title="pyBrown.box.Box._solve_midpoint_resistance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_solve_midpoint_resistance()</span></code></a> computes the predictor products
+directly from <span class="math notranslate nohighlight">\(R_*\)</span>. The returned pair contains displacements in Å.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.box.Box._solve_midpoint_resistance">
+<span class="sig-prename descclassname"><span class="pre">Box.</span></span><span class="sig-name descname"><span class="pre">_solve_midpoint_resistance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box._solve_midpoint_resistance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box._solve_midpoint_resistance" title="Link to this definition"></a></dt>
+<dd><p>Solve the predictor resistance system for the noise vector and force.</p>
+<p>Use one positive-definite solve with two right-hand sides when a force
+is present. Check each residual against its own scale using the full
+matrix. Fall back to the general solver if the factorization or residual
+check fails. The starting resistance stays available for the full step.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="math notranslate nohighlight">\(R_*^{-1}z\)</span> and <span class="math notranslate nohighlight">\(R_*^{-1}F\)</span>. A zero force gives
+a scalar zero for the second result and saves one solve.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.box.Box._reflected_step">
+<span class="sig-prename descclassname"><span class="pre">Box.</span></span><span class="sig-name descname"><span class="pre">_reflected_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_Dff</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_Dnf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">update_diffusion</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box._reflected_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box._reflected_step" title="Link to this definition"></a></dt>
+<dd><p>Reflect a proposed displacement with the starting diffusion matrix.</p>
+<p>For midpoint with evolving diffusion, trace the predictor separately
+on copies of the coordinates. Evaluate its correction, restore the
+starting state and reflect the corrected full step from that state.
+When diffusion is frozen the correction vanishes and one path suffices.</p>
+<p>See <a class="reference internal" href="bead.html#pyBrown.bead.reflect_sphere_step" title="pyBrown.bead.reflect_sphere_step"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.bead.reflect_sphere_step()</span></code></a> for the contact rule.</p>
+</dd></dl>
+
+</section>
+<section id="restart-consistency">
+<h3>Restart consistency<a class="headerlink" href="#restart-consistency" title="Link to this heading"></a></h3>
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.box.Box.__setstate__">
+<span class="sig-prename descclassname"><span class="pre">Box.</span></span><span class="sig-name descname"><span class="pre">__setstate__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/box.html#Box.__setstate__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.box.Box.__setstate__" title="Link to this definition"></a></dt>
+<dd><p>Restore a saved trajectory and check the noise covariance once on load.</p>
+<p>Preserve a valid factor exactly so a restart uses the same mapping from
+Gaussian draws to Cartesian displacements. Reject incompatible historical
+output formats before the driver truncates trajectory files.</p>
+</dd></dl>
+
+</section>
+</section>
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="bead.html" class="btn btn-neutral float-left" title="Bead" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="diffusion.html" class="btn btn-neutral float-right" title="Diffusion" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="../getting_started/custom_potentials.html" class="btn btn-neutral float-left" title="Custom potentials" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="bead.html" class="btn btn-neutral float-right" title="Bead" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2021, Tomasz Skóra.</p>
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

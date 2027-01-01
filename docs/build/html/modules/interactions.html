@@ -1,25 +1,25 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Interactions &mdash; pyBrown 0.1 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/copybutton.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="../_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
   
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/underscore.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
-        <script src="../_static/clipboard.min.js"></script>
-        <script src="../_static/copybutton.js"></script>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -32,11 +32,15 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
-            <a href="../index.html" class="icon icon-home"> pyBrown
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
@@ -46,13 +50,15 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/custom_potentials.html">Custom potentials</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="bead.html">Bead</a></li>
 <li class="toctree-l1"><a class="reference internal" href="box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plane.html">Plane</a></li>
 <li class="toctree-l1"><a class="reference internal" href="diffusion.html">Diffusion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="input.html">Input</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Interactions</a><ul>
@@ -60,25 +66,26 @@
 <li class="toctree-l3"><a class="reference internal" href="#pyBrown.interactions.Interactions.compute_forces_and_energy"><code class="docutils literal notranslate"><span class="pre">Interactions.compute_forces_and_energy()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_12_repulsive_energy"><code class="docutils literal notranslate"><span class="pre">LJ_12_repulsive_energy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.set_interactions"><code class="docutils literal notranslate"><span class="pre">set_interactions()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_bond_force"><code class="docutils literal notranslate"><span class="pre">harmonic_bond_force()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_bond_energy"><code class="docutils literal notranslate"><span class="pre">harmonic_bond_energy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_angle_force"><code class="docutils literal notranslate"><span class="pre">harmonic_angle_force()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_angle_energy"><code class="docutils literal notranslate"><span class="pre">harmonic_angle_energy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_force"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_force()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_energy"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_12_repulsive_force"><code class="docutils literal notranslate"><span class="pre">LJ_12_repulsive_force()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_12_repulsive_energy"><code class="docutils literal notranslate"><span class="pre">LJ_12_repulsive_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy"><code class="docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_12_force"><code class="docutils literal notranslate"><span class="pre">LJ_6_12_force()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_energy"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_energy()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_force"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_force()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.eV_to_joule"><code class="docutils literal notranslate"><span class="pre">eV_to_joule()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_angle_energy"><code class="docutils literal notranslate"><span class="pre">harmonic_angle_energy()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_angle_force"><code class="docutils literal notranslate"><span class="pre">harmonic_angle_force()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_bond_energy"><code class="docutils literal notranslate"><span class="pre">harmonic_bond_energy()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_bond_force"><code class="docutils literal notranslate"><span class="pre">harmonic_bond_force()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.joule_to_eV"><code class="docutils literal notranslate"><span class="pre">joule_to_eV()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.joule_to_kcal_per_mole"><code class="docutils literal notranslate"><span class="pre">joule_to_kcal_per_mole()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.kcal_per_mole_to_joule"><code class="docutils literal notranslate"><span class="pre">kcal_per_mole_to_joule()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.set_interactions"><code class="docutils literal notranslate"><span class="pre">set_interactions()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.joule_to_kcal_per_mole"><code class="docutils literal notranslate"><span class="pre">joule_to_kcal_per_mole()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.eV_to_joule"><code class="docutils literal notranslate"><span class="pre">eV_to_joule()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.joule_to_eV"><code class="docutils literal notranslate"><span class="pre">joule_to_eV()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="output.html">Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="native.html">Python–C interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -99,7 +106,7 @@
         <div class="rst-content">
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home"></a></li>
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">Interactions</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/modules/interactions.rst.txt" rel="nofollow"> View page source</a>
@@ -111,160 +118,251 @@
            <div itemprop="articleBody">
              
   <section id="module-pyBrown.interactions">
-<span id="interactions"></span><h1>Interactions<a class="headerlink" href="#module-pyBrown.interactions" title="Permalink to this heading"></a></h1>
+<span id="interactions"></span><h1>Interactions<a class="headerlink" href="#module-pyBrown.interactions" title="Link to this heading"></a></h1>
+<p>Evaluate forces and energies for the current bead geometry.</p>
+<p>Pair callbacks receive the vector from the first bead to the second.
+They return the <strong>force on the first bead</strong>. With this choice of direction,
+a radial potential <span class="math notranslate nohighlight">\(U(r)\)</span> gives <span class="math notranslate nohighlight">\(F_1=U'(r)\,\hat r_{12}\)</span>.
+The accumulator adds the opposite force to the second bead when it moves.</p>
+<p>All distances are in Å. Callback energies use the selected energy unit
+and forces use that unit per Å. The driver converts the summed forces
+to J/Å in <a class="reference internal" href="box.html#pyBrown.box.Box" title="pyBrown.box.Box"><code class="xref py py-class docutils literal notranslate"><span class="pre">pyBrown.box.Box</span></code></a>. The helpers at the end of this module
+convert energies per molecule as well as arrays of force components.</p>
+<p class="rubric">A stretched bond</p>
+<p>A spring stretched from 2 Å to 3 Å with force constant 4 pulls bead
+1 along the positive x axis. Store the bond parameters on one endpoint.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span><span class="p">,</span> <span class="n">compute_pointer_pbc_matrix</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.interactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Interactions</span><span class="p">,</span> <span class="n">harmonic_bond_force</span><span class="p">,</span> <span class="n">harmonic_bond_energy</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">=</span> <span class="n">Bead</span><span class="p">([</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">bead_id</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">b</span> <span class="o">=</span> <span class="n">Bead</span><span class="p">([</span><span class="mf">3.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">bead_id</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="o">.</span><span class="n">bonded_with</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="o">.</span><span class="n">bonded_how</span><span class="p">[</span><span class="mi">20</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mf">2.</span><span class="p">,</span> <span class="mf">4.</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">spring</span> <span class="o">=</span> <span class="n">Interactions</span><span class="p">(</span><span class="n">harmonic_bond_force</span><span class="p">,</span> <span class="n">harmonic_bond_energy</span><span class="p">,</span> <span class="n">bonded</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">F</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rij</span> <span class="o">=</span> <span class="n">compute_pointer_pbc_matrix</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">],</span> <span class="mf">30.</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">energy</span> <span class="o">=</span> <span class="n">spring</span><span class="o">.</span><span class="n">compute_forces_and_energy</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">],</span> <span class="n">rij</span><span class="p">,</span> <span class="n">F</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">energy</span><span class="p">),</span> <span class="n">F</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">(2.0, [4.0, 0.0, 0.0, -4.0, 0.0, 0.0])</span>
+</pre></div>
+</div>
 <dl class="py class">
 <dt class="sig sig-object py" id="pyBrown.interactions.Interactions">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">Interactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">force_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auxiliary_force_parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bonded</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">how_many_body</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.Interactions" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">Interactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">force_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auxiliary_force_parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bonded</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">how_many_body</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#Interactions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.Interactions" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>This is a class representing interactions between beads. It contains the functions
-used to evalute the force and energy. Apart from that, it contains the auxiliary
-force parameters used by the force and energy functions. Additionally, it contains the information
-about whether the interactions is bonded or not and how many bpdy the interaction is.</p>
+<p>Pair a force callback with its energy callback and select which beads to visit.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>force</strong> (class: <cite>function</cite>) – function filling inputted vector with the values of forces acting on the
-respective beads computed using the pointer array, bead objects and information contained
-auxiliary force parameters.</p></li>
-<li><p><strong>energy</strong> (class: <cite>function</cite>) – function returning the energy, taking the same input as the force function</p></li>
-<li><p><strong>auxiliary_force_parameters</strong> (class: <cite>dict</cite>) – dictionary containing all the parameters from the input
-file which are of relevance for these particular interactions</p></li>
-<li><p><strong>bonded</strong> (<cite>bool</cite>) – whether the interaction is bonded or not</p></li>
-<li><p><strong>how_many_body</strong> (<cite>int</cite>) – how many beads are involved in a single term of the potential/force expression</p></li>
+<li><p><strong>force_function</strong> – Callable returning three components for one bead
+or a pair, or nine components for a bonded angle.</p></li>
+<li><p><strong>energy_function</strong> – Callable accepting the same arguments and returning
+the scalar energy of one term.</p></li>
+<li><p><strong>auxiliary_force_parameters</strong> (<em>dict</em>) – Extra arguments passed by keyword
+to both callbacks.</p></li>
+<li><p><strong>bonded</strong> (<em>bool</em>) – Read the interaction partners from bead connectivity.
+Nonbonded pairs are visited regardless of the hard-sphere exclusion mask.</p></li>
+<li><p><strong>how_many_body</strong> (<em>int</em>) – Number of participants. Supported cases are one
+nonbonded bead, a bonded or nonbonded pair, and a bonded triplet.</p></li>
 </ul>
 </dd>
 </dl>
-<p>Constructor method</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>force_function</strong> (class: <cite>function</cite>) – function filling inputted vector with the values of forces acting on the
-respective beads computed using the pointer array, bead objects and information contained
-auxiliary force parameters.</p></li>
-<li><p><strong>energy_function</strong> (class: <cite>function</cite>) – function returning the energy, taking the same input as the force function</p></li>
-<li><p><strong>auxiliary_force_parameters</strong> (class: <cite>dict</cite>) – dictionary containing all the parameters from the input
-file which are of relevance for these particular interactions, defaults to <cite>{}</cite></p></li>
-<li><p><strong>bonded</strong> (<cite>bool</cite>) – whether the interaction is bonded or not, defaults to <cite>False</cite></p></li>
-<li><p><strong>how_many_body</strong> (<cite>int</cite>) – how many beads are involved in a single term of the potential/force
-expression, defaults to <cite>2</cite></p></li>
-</ul>
-</dd>
-</dl>
+<p>See <a class="reference internal" href="../getting_started/custom_potentials.html#custom-potentials"><span class="std std-ref">Custom potentials</span></a> for the names and argument order of
+user-defined functions.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pyBrown.interactions.Interactions.compute_forces_and_energy">
-<span class="sig-name descname"><span class="pre">compute_forces_and_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mobile_beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers_mobile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">F</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">immobile_beads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers_mobile_immobile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.Interactions.compute_forces_and_energy" title="Permalink to this definition"></a></dt>
-<dd><p>Computes force and energy.</p>
+<span class="sig-name descname"><span class="pre">compute_forces_and_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mobile_beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers_mobile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">F</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">immobile_beads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers_mobile_immobile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#Interactions.compute_forces_and_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.Interactions.compute_forces_and_energy" title="Link to this definition"></a></dt>
+<dd><p>Add all contributions from this interaction to an existing force array.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>mobile_beads</strong> ([class: <cite>pyBrown.bead.Bead</cite>, …]) – list of mobile beads</p></li>
-<li><p><strong>pointers_mobile</strong> (class: <cite>numpy.ndarray</cite>) – array of pointing vectors among the mobile beads</p></li>
-<li><p><strong>F</strong> (class: <cite>numpy.ndarray</cite>) – one-dimensional numpy array representing the total force vector, with dimension equal
-to the <cite>3</cite> times <cite>len(mobile_beads)</cite>. Its entries represent the force components acting
-on the beads,</p></li>
-<li><p><strong>immobile_beads</strong> ([class: <cite>pyBrown.bead.Bead</cite>, …]) – list of immobile beads, defaults to <cite>[]</cite></p></li>
-<li><p><strong>pointers_mobile_immobile</strong> (class: <cite>numpy.ndarray</cite>) – array of pointing vectors between the mobile and immobile beads</p></li>
+<li><p><strong>mobile_beads</strong> – Ordered list of the <code class="docutils literal notranslate"><span class="pre">M</span></code> mobile beads.</p></li>
+<li><p><strong>pointers_mobile</strong> – Mobile-to-mobile vectors of shape <code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">M,</span> <span class="pre">3)</span></code>.</p></li>
+<li><p><strong>F</strong> – Writable floating-point array of length <code class="docutils literal notranslate"><span class="pre">3M</span></code>. Values already
+present, such as the external field, are retained and incremented.</p></li>
+<li><p><strong>immobile_beads</strong> – Ordered list of the <code class="docutils literal notranslate"><span class="pre">K</span></code> fixed beads.</p></li>
+<li><p><strong>pointers_mobile_immobile</strong> – Mobile-to-fixed vectors of shape
+<code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">K,</span> <span class="pre">3)</span></code> when fixed beads participate.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>interaction energy</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The summed potential energy of the visited terms. Terms
+involving only fixed beads are omitted.</p>
 </dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p><cite>float</cite></p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>AssertionError</strong> – The force vector length differs from <code class="docutils literal notranslate"><span class="pre">3M</span></code>.</p>
+</dd>
+</dl>
+<p>A nonbonded pair is evaluated once. For bonded terms each topology
+record is evaluated once, so duplicate records double the contribution.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.set_interactions">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">set_interactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beads</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#set_interactions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.set_interactions" title="Link to this definition"></a></dt>
+<dd><p>Construct the list of interaction evaluators for a simulation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_data</strong> (<em>dict</em>) – Completed settings with Lennard-Jones and
+custom-interaction switches and their required parameters.</p></li>
+<li><p><strong>beads</strong> – All beads, including fixed participants and their connectivity.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A list of <a class="reference internal" href="#pyBrown.interactions.Interactions" title="pyBrown.interactions.Interactions"><code class="xref py py-class docutils literal notranslate"><span class="pre">Interactions</span></code></a> instances. Enabled Lennard-Jones
+terms are combined, followed by any bonds, angles and custom potentials.</p>
 </dd>
 </dl>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.harmonic_bond_force">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">harmonic_bond_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#harmonic_bond_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.harmonic_bond_force" title="Link to this definition"></a></dt>
+<dd><p>Return <span class="math notranslate nohighlight">\(k(r-r_0)\hat r_{12}\)</span> on bead 1 for a nonzero bond vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bead1</strong> – Owner of the bond record <code class="docutils literal notranslate"><span class="pre">[r0,</span> <span class="pre">k]</span></code>.</p></li>
+<li><p><strong>bead2</strong> – Partner whose ID selects the record on <code class="docutils literal notranslate"><span class="pre">bead1</span></code>.</p></li>
+<li><p><strong>pointer</strong> – Displacement from the first to the second bead in Å.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A three-component force towards the partner for a stretched bond.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.harmonic_bond_energy">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">harmonic_bond_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#harmonic_bond_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.harmonic_bond_energy" title="Link to this definition"></a></dt>
+<dd><p>Return <span class="math notranslate nohighlight">\(k(r-r_0)^2/2\)</span> for one recorded bond.</p>
+<p>The distance is the norm of <code class="docutils literal notranslate"><span class="pre">pointer</span></code>. The parameters are read from
+<code class="docutils literal notranslate"><span class="pre">bead1.bonded_how[bead2.bead_id]</span></code> in Å and energy per Å².</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.harmonic_angle_force">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">harmonic_angle_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer23</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#harmonic_angle_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.harmonic_angle_force" title="Link to this definition"></a></dt>
+<dd><p>Compute the nine force components of a harmonic angle centered on bead 2.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bead1</strong> – Owner of the angle record, keyed by the other two IDs.</p></li>
+<li><p><strong>bead2</strong> – Vertex of the angle.</p></li>
+<li><p><strong>bead3</strong> – Last bead in the ordered triplet.</p></li>
+<li><p><strong>pointer12</strong> – Displacement from bead 1 to 2 in Å.</p></li>
+<li><p><strong>pointer23</strong> – Displacement from bead 2 to 3 in Å.</p></li>
+<li><p><strong>box_length</strong> – Kept for the callback interface. The supplied vectors
+already incorporate the desired periodic images.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Flat vector ordered as three components each for beads 1, 2 and 3.</p>
+</dd>
+</dl>
+<p>Use nonzero bond lengths and avoid collinear triplets. The expression
+contains the reciprocal sine of the bond angle.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.harmonic_angle_energy">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">harmonic_angle_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer23</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#harmonic_angle_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.harmonic_angle_energy" title="Link to this definition"></a></dt>
+<dd><p>Return <span class="math notranslate nohighlight">\(k(\theta-\theta_0)^2/2\)</span> for the angle at bead 2.</p>
+<p>Both consecutive vectors and the bead order follow <a class="reference internal" href="#pyBrown.interactions.harmonic_angle_force" title="pyBrown.interactions.harmonic_angle_force"><code class="xref py py-func docutils literal notranslate"><span class="pre">harmonic_angle_force()</span></code></a>.
+The equilibrium angle is stored in degrees. The difference is evaluated
+in radians with a force constant in energy per radian squared.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.LJ_6_attractive_force">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_attractive_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_attractive_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_attractive_force" title="Link to this definition"></a></dt>
+<dd><p>Return the attractive force <span class="math notranslate nohighlight">\(6\alpha\epsilon(\sigma/r)^6\hat r_{12}/r\)</span> on bead 1.</p>
+<p>The mixing rules and scale factor are given in <a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.LJ_6_attractive_energy">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_attractive_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_attractive_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_attractive_energy" title="Link to this definition"></a></dt>
+<dd><p>Return the attractive contribution <span class="math notranslate nohighlight">\(-\alpha\epsilon(\sigma/r)^6\)</span> for one pair.</p>
+<p>The length of <code class="docutils literal notranslate"><span class="pre">pointer</span></code> supplies <span class="math notranslate nohighlight">\(r\)</span>. See <a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a>
+for the mixing rules.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.LJ_12_repulsive_force">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_12_repulsive_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_12_repulsive_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_12_repulsive_force" title="Link to this definition"></a></dt>
+<dd><p>Return the repulsive force <span class="math notranslate nohighlight">\(-12\alpha\epsilon(\sigma/r)^{12}\hat r_{12}/r\)</span> on bead 1.</p>
+<p>The negative sign points away from bead 2. See <a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a>
+for the mixing rules.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.LJ_12_repulsive_energy">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_12_repulsive_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.LJ_12_repulsive_energy" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.interactions.LJ_12_repulsive_force">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_12_repulsive_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.LJ_12_repulsive_force" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_12_repulsive_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_12_repulsive_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_12_repulsive_energy" title="Link to this definition"></a></dt>
+<dd><p>Return the repulsive contribution <span class="math notranslate nohighlight">\(\alpha\epsilon(\sigma/r)^{12}\)</span> for one pair.</p>
+<p>The length of <code class="docutils literal notranslate"><span class="pre">pointer</span></code> supplies <span class="math notranslate nohighlight">\(r\)</span>. See <a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a>
+for the mixing rules.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.LJ_6_12_energy">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_12_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.LJ_6_12_energy" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_12_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_12_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_12_energy" title="Link to this definition"></a></dt>
+<dd><p>Evaluate both Lennard-Jones terms for a single pair.</p>
+<div class="math notranslate nohighlight">
+\[U(r) = \alpha\epsilon\left[(\sigma/r)^{12}-(\sigma/r)^6\right].\]</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bead1</strong> – First bead with a Lennard-Jones radius and energy parameter.</p></li>
+<li><p><strong>bead2</strong> – Second bead, using the same energy unit.</p></li>
+<li><p><strong>pointer</strong> – Nonzero displacement from bead 1 to 2 in Å.</p></li>
+<li><p><strong>lennard_jones_alpha</strong> (<em>float</em>) – Overall prefactor. The drivers default to 4.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Pair potential energy in the input energy unit.</p>
+</dd>
+</dl>
+<p>The length <span class="math notranslate nohighlight">\(\sigma\)</span> is the sum of the two <code class="docutils literal notranslate"><span class="pre">hard_core_radius</span></code>
+values. The pair energy scale is the geometric mean of the two
+<code class="docutils literal notranslate"><span class="pre">epsilon_LJ</span></code> values. Hard-sphere checks use the hydrodynamic radii.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.LJ_6_12_force">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_12_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.LJ_6_12_force" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.interactions.LJ_6_attractive_energy">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_attractive_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.LJ_6_attractive_energy" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.interactions.LJ_6_attractive_force">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_attractive_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.LJ_6_attractive_force" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.interactions.eV_to_joule">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">eV_to_joule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.eV_to_joule" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.interactions.harmonic_angle_energy">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">harmonic_angle_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer23</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.harmonic_angle_energy" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.interactions.harmonic_angle_force">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">harmonic_angle_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer23</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.harmonic_angle_force" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.interactions.harmonic_bond_energy">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">harmonic_bond_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.harmonic_bond_energy" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.interactions.harmonic_bond_force">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">harmonic_bond_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.harmonic_bond_force" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.interactions.joule_to_eV">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">joule_to_eV</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.joule_to_eV" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.interactions.joule_to_kcal_per_mole">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">joule_to_kcal_per_mole</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.joule_to_kcal_per_mole" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_12_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_12_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_12_force" title="Link to this definition"></a></dt>
+<dd><p>Return the full Lennard-Jones force on bead 1.</p>
+<p>Arguments and mixing rules follow <a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a>. The three
+components are in energy per Å, oriented along the supplied vector
+when attraction dominates and opposite to it when repulsion dominates.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.kcal_per_mole_to_joule">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">kcal_per_mole_to_joule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.kcal_per_mole_to_joule" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">kcal_per_mole_to_joule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#kcal_per_mole_to_joule"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.kcal_per_mole_to_joule" title="Link to this definition"></a></dt>
+<dd><p>Convert kcal/mol to joules per molecule, using the code’s factor <span class="math notranslate nohighlight">\(6.9477\times10^{-21}\)</span>.</p>
+</dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.interactions.set_interactions">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">set_interactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beads</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.interactions.set_interactions" title="Permalink to this definition"></a></dt>
-<dd><p>Sets the interactions based on the input data. Returns a list of interactions.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>input_data</strong> (class: <cite>dict</cite>) – dictionary with data inputted to <cite>pyBrown</cite></p></li>
-<li><p><strong>beads</strong> ([class: <cite>pyBrown.bead.Bead</cite>, …]) – list of all the beads between the interactions are to be set</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>list of interactions (objects)</p>
-</dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p>[class: <cite>pyBrown.interactions.Interactions</cite>, …]</p>
-</dd>
-</dl>
+<dt class="sig sig-object py" id="pyBrown.interactions.joule_to_kcal_per_mole">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">joule_to_kcal_per_mole</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#joule_to_kcal_per_mole"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.joule_to_kcal_per_mole" title="Link to this definition"></a></dt>
+<dd><p>Convert joules per molecule to kcal/mol for a scalar or NumPy array.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.eV_to_joule">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">eV_to_joule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#eV_to_joule"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.eV_to_joule" title="Link to this definition"></a></dt>
+<dd><p>Convert eV to joules for a scalar or array, preserving any inverse-length factor.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.joule_to_eV">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">joule_to_eV</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#joule_to_eV"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.joule_to_eV" title="Link to this definition"></a></dt>
+<dd><p>Convert joules to eV for a scalar or array, preserving any inverse-length factor.</p>
 </dd></dl>
 
 </section>
@@ -280,7 +378,9 @@ on the beads,</p></li>
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2021, Tomasz Skóra.</p>
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

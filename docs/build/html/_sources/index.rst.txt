@@ -4,61 +4,49 @@ pyBrown
     *These motions were such as to satisfy me ... that they arose neither from currents in the fluid, nor from its gradual evaporation, but belonged to the particle itself*
     - `Robert Brown <https://en.wikipedia.org/wiki/Robert_Brown_(botanist,_born_1773)>`_
 
-`Github repository <https://github.com/tskora/pyBrown>`_
-
 .. rubric:: Overview
 
-``pyBrown`` is a Brownian and Stokesian dynamics package and simulation tool. It is written mainly in ``python 3``, with the most computationally demanding functions written in ``C``. Brownian and Stokesian dynamics are computational methods to simulate systems driven by thermal fluctuations. Hydrodynamic interactions are taken into account using far-field *Rotne-Prager-Yamakawa* approximation but correcting for near-field *lubrication* effects is available as well.
+``pyBrown`` simulates the Brownian and Stokesian dynamics of spherical
+particles in a periodic cell. Python controls propagation, interactions
+and reactions. C routines compute pair geometry, contact events and
+hydrodynamic matrices.
 
-.. warning::
-    The work on ``pyBrown`` is still in progress. Some functionalities may be temporally unavailable.
+* For a first simulation, follow :ref:`preparing-input` and
+  :ref:`running-simulation`. The :ref:`beenakker` guide includes runnable inputs.
+* To use the Python API, start with :meth:`pyBrown.box.Box.propagate`
+  and its two-sphere example.
+* For details of the algorithm, see :ref:`integration-details`,
+  :ref:`sphere-reflections` and the :ref:`native-kernels`.
 
 .. rubric:: Quickstart
 
-To configure, type the following command in the command line:
+Run the build from the repository root. Replace ``DIR`` with the
+installation prefix and ``LAPACK_LIBS`` with the linker flags for
+your LAPACK installation, for example ``"-llapack"``.
 
 .. code-block:: console
 
-    $ ./configure --prefix=DIR --with-lapack=LAPACK_LIBS
+   $ ./configure --prefix=DIR --with-lapack=LAPACK_LIBS
+   $ make
+   $ make install
+   $ python -m pip install -r requirements.txt
+   $ make -C src/bdsim/tests test
 
-where ``DIR`` is the installation directory (``/usr/local/`` by default) and ``LAPACK_LIBS`` is lapack libraries to use (e.g. ``--with-lapack="-llapack"``).
-
-Then to compile and install proceed with:
-
-.. code-block:: console
-
-    $ make
-    $ make install
-
-You can check :ref:`installation` for more details.
-
-To ensure that all ``python`` packages needed by ``pyBrown`` are present on your computer you can run
+See :ref:`installation` for build options. Once the driver and library
+are on your search paths, prepare the ``.str`` and ``.json`` inputs as
+described in :ref:`preparing-input`. Run the driver with the JSON file.
 
 .. code-block:: console
 
-    $ pip3 install -r requirements.txt
+   $ BD.py inp.json
 
-If you want to run unit tests, go to a project directory ``src/bdsim/tests/`` and type:
-
-.. code-block:: console
-
-    $ make test
-
-To run simulation, prepare ``.str`` and ``.json`` input files (see :ref:`preparing-input`) and type:
+If the run wrote a checkpoint, keep its matching trajectory and any
+energy output. Resume from that checkpoint as described in
+:ref:`running-simulation`.
 
 .. code-block:: console
 
-    $ BD.py INPUT_JSON_FILENAME
-
-where instead of ``INPUT_JSON_FILENAME`` substitute the name of your input ``.json`` file.
-
-Provided that you have the restart ``.rst`` file and the trajectory ``.xyz``, you can restart the simulation from the last save typing:
-
-.. code-block:: console
-
-    $ BD-restart.py RESTART_FILENAME
-
-where instead of ``RESTART_FILENAME`` substitute the name of your restart file. For more details regarding running simulations check :ref:`running-simulation`.
+   $ BD-restart.py my_restart.rst
 
 .. _units:
 
@@ -76,15 +64,28 @@ where instead of ``RESTART_FILENAME`` substitute the name of your restart file. 
 |      Distance     |        angstrom (*Å*)      |
 +-------------------+----------------------------+
 
-You can choose the energy units by ``"energy_unit"`` keyword in input ``.json`` file. Default is "joule" (*J*), other options are "kcal/mol" (kilocalorie per mol, *kcal/mol*) and "eV" (electronvolt, *eV*). Force unit is then energy unit per angstrom.
+Set ``energy_unit`` in the JSON file to ``"joule"`` (default),
+``"kcal/mol"`` or ``"eV"``. Input forces use the chosen energy unit per
+angstrom. Diffusion coefficients are in Å²/ps.
 
-.. warning::
-    The work on ``pyBrown`` is still in progress. Some functionalities may be temporally unavailable.
+.. rubric:: Building and checking this manual
 
-.. todo::
-    - propagation schemes different than Ermak and Midpoint,
-    - predefined 1-body force and energy,
-    - dihedral bonded interactions
+GitHub Actions rebuilds this manual after each push to ``master``.
+The published site keeps the last successful build if the checks fail.
+To reproduce the checks locally, make the compiled ``libpyBrown`` library
+visible to the dynamic loader and use a separate Python environment.
+From the repository root, run
+
+.. code-block:: console
+
+   $ python3.12 -m venv .venv-docs
+   $ source .venv-docs/bin/activate
+   $ python -m pip install -r docs/requirements.txt
+   $ make -C docs check
+
+The check rebuilds the HTML using the local source files, checks references
+and runs the examples. Open ``docs/build/html/index.html`` to inspect it.
+To generate the PDF with XeLaTeX and latexmk, run ``make -C docs latexpdf``.
 
 .. toctree::
    :maxdepth: 1
@@ -92,6 +93,7 @@ You can choose the energy units by ``"energy_unit"`` keyword in input ``.json`` 
 
    getting_started/installation
    getting_started/preparing_input
+   getting_started/beenakker
    getting_started/running_simulation
    getting_started/custom_potentials
 
@@ -99,13 +101,15 @@ You can choose the energy units by ``"energy_unit"`` keyword in input ``.json`` 
    :maxdepth: 1
    :caption: API
 
-   modules/bead
    modules/box
+   modules/bead
+   modules/plane
    modules/diffusion
    modules/input
    modules/interactions
    modules/output
    modules/reactions
+   modules/native
 
 .. toctree::
    :maxdepth: 1

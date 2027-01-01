@@ -1,29 +1,28 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Reactions &mdash; pyBrown 0.1 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/copybutton.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="../_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
   
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/underscore.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
-        <script src="../_static/clipboard.min.js"></script>
-        <script src="../_static/copybutton.js"></script>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Authors" href="../reference/authors.html" />
+    <link rel="next" title="Python–C interface" href="native.html" />
     <link rel="prev" title="Output" href="output.html" /> 
 </head>
 
@@ -32,11 +31,15 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
-            <a href="../index.html" class="icon icon-home"> pyBrown
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
@@ -46,13 +49,15 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/custom_potentials.html">Custom potentials</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="bead.html">Bead</a></li>
 <li class="toctree-l1"><a class="reference internal" href="box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plane.html">Plane</a></li>
 <li class="toctree-l1"><a class="reference internal" href="diffusion.html">Diffusion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="input.html">Input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="interactions.html">Interactions</a></li>
@@ -65,6 +70,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.reactions.set_reactions"><code class="docutils literal notranslate"><span class="pre">set_reactions()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="native.html">Python–C interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -85,7 +91,7 @@
         <div class="rst-content">
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home"></a></li>
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">Reactions</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/modules/reactions.rst.txt" rel="nofollow"> View page source</a>
@@ -97,22 +103,106 @@
            <div itemprop="articleBody">
              
   <section id="module-pyBrown.reactions">
-<span id="reactions"></span><h1>Reactions<a class="headerlink" href="#module-pyBrown.reactions" title="Permalink to this heading"></a></h1>
+<span id="reactions"></span><h1>Reactions<a class="headerlink" href="#module-pyBrown.reactions" title="Link to this heading"></a></h1>
+<p>Evaluate reaction rules on the geometry at the start of a simulation step.</p>
+<p>A rule has four fields separated by vertical bars. For example, stop a
+trajectory when a bead labeled A comes within 4 Å of a bead labeled B.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span><span class="p">,</span> <span class="n">compute_pointer_pbc_matrix</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.reactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_reactions</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">config</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"reaction_configuration_strings"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"capture | A+B-&gt;C | dist A B &lt; 4 | end_simulation"</span><span class="p">]}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rule</span><span class="p">,</span> <span class="o">=</span> <span class="n">set_reactions</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">beads</span> <span class="o">=</span> <span class="p">[</span><span class="n">Bead</span><span class="p">([</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">1.</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="n">bead_id</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">Bead</span><span class="p">([</span><span class="mf">3.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">1.</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="n">bead_id</span><span class="o">=</span><span class="mi">2</span><span class="p">)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rule</span><span class="o">.</span><span class="n">check_for_reactions</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">compute_pointer_pbc_matrix</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="mf">30.</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rule</span><span class="o">.</span><span class="n">reaction_count</span><span class="p">,</span> <span class="n">rule</span><span class="o">.</span><span class="n">end_simulation</span>
+<span class="go">(1, True)</span>
+</pre></div>
+</div>
+<p>The substrate labels select candidate groups. The effect specifies what
+changes. Product labels are stored as metadata. This example leaves both
+beads present and signals the driver to stop.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="pyBrown.reactions.Reactions">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.reactions.</span></span><span class="sig-name descname"><span class="pre">Reactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reaction_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reaction_string</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">condition_string</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">effect_string</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.reactions.Reactions" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.reactions.</span></span><span class="sig-name descname"><span class="pre">Reactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reaction_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reaction_string</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">condition_string</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">effect_string</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/reactions.html#Reactions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.reactions.Reactions" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Parse one irreversible reaction and retain its counts, flags and optional random stream.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>reaction_name</strong> (<em>str</em>) – Identifier used in pathway counts.</p></li>
+<li><p><strong>reaction_string</strong> (<em>str</em>) – Label expression such as <code class="docutils literal notranslate"><span class="pre">A+B-&gt;C</span></code>. Use
+<code class="docutils literal notranslate"><span class="pre">+</span></code> to separate labels and omit spaces around the arrow and plus
+signs. Repeated labels specify multiplicity.</p></li>
+<li><p><strong>condition_string</strong> (<em>str</em>) – Comma-separated tests evaluated in order.
+Use single spaces between the tokens within each condition.</p></li>
+<li><p><strong>effect_string</strong> (<em>str</em>) – Action such as <code class="docutils literal notranslate"><span class="pre">end_simulation</span></code>, <code class="docutils literal notranslate"><span class="pre">freeze</span></code>
+or <code class="docutils literal notranslate"><span class="pre">unfreeze</span></code>. See the limitation on <code class="docutils literal notranslate"><span class="pre">bond</span></code> below.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Conditions</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dist</span> <span class="pre">A</span> <span class="pre">B</span> <span class="pre">&lt;</span> <span class="pre">4</span></code> compares the center distance in Å. The label order
+is interchangeable. For two fixed beads, a stored bond takes the
+place of a distance check.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pole_dist</span> <span class="pre">A</span> <span class="pre">B</span> <span class="pre">C</span> <span class="pre">&lt;=</span> <span class="pre">2</span></code> compares the distance to C from the pole on
+B facing away from A. Both consecutive displacements must be available.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">random</span> <span class="pre">0.1</span></code> passes with probability 0.1 on each evaluation reached.
+Place the random test last to draw only for geometrically eligible groups.</p></li>
+</ul>
+<p>Distance comparisons support <code class="docutils literal notranslate"><span class="pre">&lt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;=</span></code>, <code class="docutils literal notranslate"><span class="pre">&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">&gt;=</span></code>. All conditions
+must hold for a group to trigger. A probability is per evaluation and
+depends on how often the rule is checked.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The current <code class="docutils literal notranslate"><span class="pre">bond</span></code> effect uses positions within the candidate tuple
+as indices into the combined bead list. It can select the wrong beads
+when a reactive group is a subset of a larger system. Verify bond
+identities before relying on that effect.</p>
+</div>
 <dl class="py method">
 <dt class="sig sig-object py" id="pyBrown.reactions.Reactions.check_for_reactions">
-<span class="sig-name descname"><span class="pre">check_for_reactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mobile_beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers_mobile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">immobile_beads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers_mobile_immobile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.reactions.Reactions.check_for_reactions" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-name descname"><span class="pre">check_for_reactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mobile_beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers_mobile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">immobile_beads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers_mobile_immobile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/reactions.html#Reactions.check_for_reactions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.reactions.Reactions.check_for_reactions" title="Link to this definition"></a></dt>
+<dd><p>Test all distinct candidate groups and apply the effect to each match.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mobile_beads</strong> – Ordered list of the <code class="docutils literal notranslate"><span class="pre">M</span></code> mobile beads.</p></li>
+<li><p><strong>pointers_mobile</strong> – Mobile-pair displacement array of shape <code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">M,</span> <span class="pre">3)</span></code>.</p></li>
+<li><p><strong>immobile_beads</strong> – Ordered list of the <code class="docutils literal notranslate"><span class="pre">K</span></code> fixed beads.</p></li>
+<li><p><strong>pointers_mobile_immobile</strong> – Mobile-to-fixed displacements of shape
+<code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">K,</span> <span class="pre">3)</span></code> when fixed beads participate.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">None</span></code>. Read <code class="docutils literal notranslate"><span class="pre">reaction_count</span></code>, <code class="docutils literal notranslate"><span class="pre">end_simulation</span></code> and
+<code class="docutils literal notranslate"><span class="pre">refresh_box</span></code> on the rule after evaluation.</p>
+</dd>
+</dl>
+<p>Indices refer to the mobile list followed by the fixed list. Conditions
+use the supplied geometry. A successful effect may change bead mobility
+or connectivity in place. The integrator uses <code class="docutils literal notranslate"><span class="pre">refresh_box</span></code> to decide
+when to rebuild the corresponding state.</p>
+</dd></dl>
 
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.reactions.set_reactions">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.reactions.</span></span><span class="sig-name descname"><span class="pre">set_reactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.reactions.set_reactions" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.reactions.</span></span><span class="sig-name descname"><span class="pre">set_reactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/reactions.html#set_reactions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.reactions.set_reactions" title="Link to this definition"></a></dt>
+<dd><p>Build one <a class="reference internal" href="#pyBrown.reactions.Reactions" title="pyBrown.reactions.Reactions"><code class="xref py py-class docutils literal notranslate"><span class="pre">Reactions</span></code></a> object per configured rule, in input order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>input_data</strong> (<em>dict</em>) – Settings with an optional <code class="docutils literal notranslate"><span class="pre">reaction_configuration_strings</span></code>
+list. Each entry has the form <code class="docutils literal notranslate"><span class="pre">name</span> <span class="pre">|</span> <span class="pre">substrates-&gt;products</span> <span class="pre">|</span> <span class="pre">tests</span> <span class="pre">|</span> <span class="pre">effect</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A list of parsed rules, empty when the setting is absent.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>AssertionError</strong> – A rule has the wrong number of fields or lacks a forward arrow.</p>
+</dd>
+</dl>
+</dd></dl>
 
 </section>
 
@@ -121,13 +211,15 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="output.html" class="btn btn-neutral float-left" title="Output" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="../reference/authors.html" class="btn btn-neutral float-right" title="Authors" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="native.html" class="btn btn-neutral float-right" title="Python–C interface" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2021, Tomasz Skóra.</p>
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

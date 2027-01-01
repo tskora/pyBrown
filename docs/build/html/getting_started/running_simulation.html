@@ -1,30 +1,29 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Running simulation &mdash; pyBrown 0.1 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/copybutton.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="../_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+  <title>Running simulations &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
   
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/underscore.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
-        <script src="../_static/clipboard.min.js"></script>
-        <script src="../_static/copybutton.js"></script>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Custom potentials" href="custom_potentials.html" />
-    <link rel="prev" title="Preparing input" href="preparing_input.html" /> 
+    <link rel="prev" title="Periodic RPY with Beenakker summation" href="beenakker.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -32,11 +31,15 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
-            <a href="../index.html" class="icon icon-home"> pyBrown
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
@@ -46,23 +49,27 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Running simulation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#brownian-stokesian-dynamics-using-bd-py">Brownian/Stokesian dynamics using <code class="docutils literal notranslate"><span class="pre">BD.py</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#restarting-simulation-using-bd-restart-py">Restarting simulation using <code class="docutils literal notranslate"><span class="pre">BD-restart.py</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#using-input-patch">Using input patch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Running simulations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#fixed-number-of-steps">Fixed number of steps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#restarting-or-extending-a-run">Restarting or extending a run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#reaction-driven-runs">Reaction-driven runs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#restarting-a-reaction-driven-run">Restarting a reaction-driven run</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="custom_potentials.html">Custom potentials</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../modules/bead.html">Bead</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/plane.html">Plane</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/diffusion.html">Diffusion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/input.html">Input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/interactions.html">Interactions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/output.html">Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/native.html">Python–C interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -83,8 +90,8 @@
         <div class="rst-content">
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home"></a></li>
-      <li class="breadcrumb-item active">Running simulation</li>
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Running simulations</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/getting_started/running_simulation.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -94,40 +101,74 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="running-simulation">
-<span id="id1"></span><h1>Running simulation<a class="headerlink" href="#running-simulation" title="Permalink to this heading"></a></h1>
-<section id="brownian-stokesian-dynamics-using-bd-py">
-<h2>Brownian/Stokesian dynamics using <code class="docutils literal notranslate"><span class="pre">BD.py</span></code><a class="headerlink" href="#brownian-stokesian-dynamics-using-bd-py" title="Permalink to this heading"></a></h2>
-<p>To run the simulations defined in <code class="docutils literal notranslate"><span class="pre">inp.json</span></code> on a bead system defined in <code class="docutils literal notranslate"><span class="pre">inp.str</span></code> (and addressed in  <code class="docutils literal notranslate"><span class="pre">inp.json</span></code>)</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD.py inp.json
-</pre></div>
-</div>
-</section>
-<section id="restarting-simulation-using-bd-restart-py">
-<h2>Restarting simulation using <code class="docutils literal notranslate"><span class="pre">BD-restart.py</span></code><a class="headerlink" href="#restarting-simulation-using-bd-restart-py" title="Permalink to this heading"></a></h2>
-<p>It is often the case that simulation is interrupted. <code class="docutils literal notranslate"><span class="pre">pyBrown</span></code> ensures that the hours or days of computing are not lost. With a frequency defined by user in <code class="docutils literal notranslate"><span class="pre">inp.json</span></code> (keyword <code class="docutils literal notranslate"><span class="pre">&quot;rst_write_freq&quot;</span></code>) <code class="docutils literal notranslate"><span class="pre">BD.py</span></code> pickles its state to the file again defined by user in <code class="docutils literal notranslate"><span class="pre">inp.json</span></code> (keyword <code class="docutils literal notranslate"><span class="pre">&quot;rst_Write_freq&quot;</span></code>). You can restart the simulation in a following way:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD-restart.py my_restart.rst
-</pre></div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>If you are really unlucky, the simulation may be interrupted in the very moment of writing restart. To ensure that the whole simulation will not be damaged, extra copy is made everytime restart file is created. it has exactly the same filename apart of extra <code class="docutils literal notranslate"><span class="pre">2</span></code> character at the end. For instance, if restart file has a name <code class="docutils literal notranslate"><span class="pre">my_restart.rst</span></code>, backup restart file has a name <code class="docutils literal notranslate"><span class="pre">my_restart.rst2</span></code>. If your primary restart file does not work, try using the backup one.</p>
-</div>
-</section>
-<section id="using-input-patch">
-<h2>Using input patch<a class="headerlink" href="#using-input-patch" title="Permalink to this heading"></a></h2>
-<p>Sometimes it is useful to change some values provided in initial <code class="docutils literal notranslate"><span class="pre">.json</span></code> when restarting the simulation. It is very common to do that with <code class="docutils literal notranslate"><span class="pre">&quot;number_of_steps&quot;</span></code> keyword. To do that, you can provide additional optional <code class="docutils literal notranslate"><span class="pre">.json</span></code> file to <code class="docutils literal notranslate"><span class="pre">BD-restart.py</span></code>.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD-restart.py -j inp_patch.json my_restart.rst
-</pre></div>
-</div>
-<p>In <code class="docutils literal notranslate"><span class="pre">inp_patch.json</span></code> provide only those <code class="docutils literal notranslate"><span class="pre">keyword:</span> <span class="pre">value</span></code> pairs which you want to change. The rest will stay as it was configured in initial <code class="docutils literal notranslate"><span class="pre">inp.json</span></code> file.</p>
+  <section id="running-simulations">
+<span id="running-simulation"></span><h1>Running simulations<a class="headerlink" href="#running-simulations" title="Link to this heading"></a></h1>
+<p>Use the driver that matches your stopping condition. If the scripts
+are outside your search path, invoke them with their full paths.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>In text above it is assumed that the <code class="docutils literal notranslate"><span class="pre">pyBrown</span></code> was properly installed. If not, you can still use it but always providing the path (absolute or relative) to the <code class="docutils literal notranslate"><span class="pre">BD.py</span></code> or <code class="docutils literal notranslate"><span class="pre">BD-restart.py</span></code> script, eg.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>/path/to/script/BD.py inp.json
+<p>Only load checkpoints you trust. Restart files contain Python pickle
+records, and resuming truncates the matching output files to their
+saved lengths. Keep a separate copy if you need the later frames.</p>
+</div>
+<section id="fixed-number-of-steps">
+<h2>Fixed number of steps<a class="headerlink" href="#fixed-number-of-steps" title="Link to this heading"></a></h2>
+<p>Run a trajectory for a fixed number of steps with <code class="docutils literal notranslate"><span class="pre">BD.py</span></code>.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD.py<span class="w"> </span>inp.json
 </pre></div>
 </div>
+<p>The JSON file selects the structure, output paths, timestep and total
+number of steps. See <a class="reference internal" href="preparing_input.html#preparing-input"><span class="std std-ref">Preparing input</span></a> for the full input format.
+The driver writes a frame at the beginning of each requested step and
+passes the update flags to <a class="reference internal" href="../modules/box.html#pyBrown.box.Box.propagate" title="pyBrown.box.Box.propagate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pyBrown.box.Box.propagate()</span></code></a>. Step zero
+requests all matrices. A saved box describes the state after the step.</p>
+<p>To enable checkpoints, set <code class="docutils literal notranslate"><span class="pre">output_rst_filename</span></code> and <code class="docutils literal notranslate"><span class="pre">rst_write_freq</span></code>.
+The driver writes a backup with <code class="docutils literal notranslate"><span class="pre">2</span></code> appended to the filename after
+the main checkpoint is complete.</p>
+</section>
+<section id="restarting-or-extending-a-run">
+<h2>Restarting or extending a run<a class="headerlink" href="#restarting-or-extending-a-run" title="Link to this heading"></a></h2>
+<p>Resume a fixed-length trajectory with <code class="docutils literal notranslate"><span class="pre">BD-restart.py</span></code>.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD-restart.py<span class="w"> </span>my_restart.rst
+</pre></div>
 </div>
+<p>The driver trims output files to the saved line counts and continues
+at the next step. It restores the random stream and the original step
+number so that matrix and output schedules keep their phase.
+See <a class="reference internal" href="../modules/output.html#pyBrown.output.write_to_restart_file" title="pyBrown.output.write_to_restart_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.output.write_to_restart_file()</span></code></a> for the record order.</p>
+<p>To extend a run, place the new <strong>total</strong> step count in a small JSON
+patch and pass it with <code class="docutils literal notranslate"><span class="pre">-j</span></code>.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">"number_of_steps"</span><span class="p">:</span><span class="w"> </span><span class="mi">200000</span><span class="p">}</span>
+</pre></div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD-restart.py<span class="w"> </span>my_restart.rst<span class="w"> </span>-j<span class="w"> </span>inp_patch.json
+</pre></div>
+</div>
+<p>The patch updates input keys. Settings already used to construct the
+saved box can also be stored in its internal state. Use a fresh run
+when changing the physical model.</p>
+</section>
+<section id="reaction-driven-runs">
+<h2>Reaction-driven runs<a class="headerlink" href="#reaction-driven-runs" title="Link to this heading"></a></h2>
+<p>Run until a stopping reaction fires with <code class="docutils literal notranslate"><span class="pre">BD-NAM.py</span></code>.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD-NAM.py<span class="w"> </span>reactions.json
+</pre></div>
+</div>
+<p>Supply <code class="docutils literal notranslate"><span class="pre">reaction_configuration_strings</span></code> with at least one reachable
+<code class="docutils literal notranslate"><span class="pre">end_simulation</span></code> rule. This driver has no fixed step limit. It counts
+the stopping pathways across the batch and saves those counts in each
+checkpoint. See <a class="reference internal" href="../modules/reactions.html#module-pyBrown.reactions" title="pyBrown.reactions"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyBrown.reactions</span></code></a> for the rule syntax and a
+two-bead capture example.</p>
+</section>
+<section id="restarting-a-reaction-driven-run">
+<h2>Restarting a reaction-driven run<a class="headerlink" href="#restarting-a-reaction-driven-run" title="Link to this heading"></a></h2>
+<p>Continue a reaction-driven trajectory with <code class="docutils literal notranslate"><span class="pre">BD-NAM-restart.py</span></code>.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD-NAM-restart.py<span class="w"> </span>reactions.rst
+</pre></div>
+</div>
+<p>Use a checkpoint from <code class="docutils literal notranslate"><span class="pre">BD-NAM.py</span></code>. Its final pickle record contains
+the pathway counts needed to resume the batch. The restart driver uses
+the settings stored in the checkpoint.</p>
 </section>
 </section>
 
@@ -135,14 +176,16 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="preparing_input.html" class="btn btn-neutral float-left" title="Preparing input" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="beenakker.html" class="btn btn-neutral float-left" title="Periodic RPY with Beenakker summation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="custom_potentials.html" class="btn btn-neutral float-right" title="Custom potentials" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2021, Tomasz Skóra.</p>
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

@@ -1,25 +1,24 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Input &mdash; pyBrown 0.1 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/copybutton.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="../_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
   
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/underscore.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
-        <script src="../_static/clipboard.min.js"></script>
-        <script src="../_static/copybutton.js"></script>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -32,11 +31,15 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
-            <a href="../index.html" class="icon icon-home"> pyBrown
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
@@ -46,15 +49,18 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/custom_potentials.html">Custom potentials</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="bead.html">Bead</a></li>
 <li class="toctree-l1"><a class="reference internal" href="box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plane.html">Plane</a></li>
 <li class="toctree-l1"><a class="reference internal" href="diffusion.html">Diffusion</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Input</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.normalize_simulation_options"><code class="docutils literal notranslate"><span class="pre">normalize_simulation_options()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.InputData"><code class="docutils literal notranslate"><span class="pre">InputData</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.read_str_file"><code class="docutils literal notranslate"><span class="pre">read_str_file()</span></code></a></li>
 </ul>
@@ -62,6 +68,7 @@
 <li class="toctree-l1"><a class="reference internal" href="interactions.html">Interactions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="output.html">Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="native.html">Python–C interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -82,7 +89,7 @@
         <div class="rst-content">
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home"></a></li>
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">Input</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/modules/input.rst.txt" rel="nofollow"> View page source</a>
@@ -94,44 +101,95 @@
            <div itemprop="articleBody">
              
   <section id="module-pyBrown.input">
-<span id="input"></span><h1>Input<a class="headerlink" href="#module-pyBrown.input" title="Permalink to this heading"></a></h1>
-<dl class="py class">
-<dt class="sig sig-object py" id="pyBrown.input.InputData">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">InputData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obligatory_keywords</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">defaults</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">all_keywords</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.input.InputData" title="Permalink to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>This is a class parsing and storing input json file.</p>
+<span id="input"></span><h1>Input<a class="headerlink" href="#module-pyBrown.input" title="Link to this heading"></a></h1>
+<p>Read run settings and particle topology.</p>
+<p>A JSON file defines the model and the driver settings. A separate
+<code class="docutils literal notranslate"><span class="pre">.str</span></code> file supplies positions, radii, identifiers and connectivity.
+The command-line drivers provide required keys, defaults and allowed
+keys to <a class="reference internal" href="#pyBrown.input.InputData" title="pyBrown.input.InputData"><code class="xref py py-class docutils literal notranslate"><span class="pre">InputData</span></code></a>. See <a class="reference internal" href="../getting_started/preparing_input.html#preparing-input"><span class="std std-ref">Preparing input</span></a> for file formats.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.input.normalize_simulation_options">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">normalize_simulation_options</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/input.html#normalize_simulation_options"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.input.normalize_simulation_options" title="Link to this definition"></a></dt>
+<dd><p>Validate collision options and apply model-specific defaults.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>input_data</strong> (class: <cite>dictionary</cite>) – keyword-value pairs loaded from the input JSON file</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<em>dict</em>) – Settings from JSON, a direct box constructor or a restart.</p>
 </dd>
-</dl>
-<p>Constructor method</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A settings dictionary. Use the return value because normalization
+can make a shallow copy. General driver defaults are applied separately.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>input_filename</strong> (<cite>string</cite>) – the name of the input <cite>.json</cite> file with simulalion configuration</p></li>
-<li><p><strong>obligatory_keywords</strong> (class: <cite>list</cite>) – the list of obligatory keywords, defaults to <cite>[]</cite></p></li>
-<li><p><strong>defaults</strong> (class: <cite>dictionary</cite>) – the dictionary containg default keyword-value pairs, deaults to <cite>{}</cite></p></li>
+<li><p><strong>ValueError</strong> – Incompatible reflection settings, an unknown collision
+method or a retired option that cannot be honored.</p></li>
+<li><p><strong>RuntimeError</strong> – Reflection is requested with an older native library.</p></li>
 </ul>
 </dd>
 </dl>
+<p>For Beenakker modes the Ewald defaults are applied before the driver’s
+generic defaults. Explicit values take precedence. An inactive historical
+<code class="docutils literal notranslate"><span class="pre">divergence_term</span></code> is discarded to allow compatible restarts.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalize_simulation_options</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">opts</span> <span class="o">=</span> <span class="n">normalize_simulation_options</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">hydrodynamics</span><span class="o">=</span><span class="s2">"rpy_beenakker"</span><span class="p">,</span> <span class="n">ewald_real</span><span class="o">=</span><span class="mi">4</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">opts</span><span class="p">[</span><span class="s2">"ewald_real"</span><span class="p">],</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"ewald_imag"</span><span class="p">]</span>
+<span class="go">(4, 3)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pyBrown.input.InputData">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">InputData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obligatory_keywords</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">defaults</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">all_keywords</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/input.html#InputData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.input.InputData" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Read a JSON object and expose the completed settings as <code class="docutils literal notranslate"><span class="pre">input_data</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_filename</strong> – Path to the JSON settings file.</p></li>
+<li><p><strong>obligatory_keywords</strong> – Keys that must exist after defaults are applied.</p></li>
+<li><p><strong>defaults</strong> (<em>dict</em>) – Values to insert for absent keys. Explicit values
+from the file or model-specific normalization take precedence.</p></li>
+<li><p><strong>all_keywords</strong> – Allowed keys, including defaulted ones. Passing
+<code class="docutils literal notranslate"><span class="pre">None</span></code> skips the unknown-key check.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>AssertionError</strong> – A required key is missing or a key is outside
+the supplied allowed set when Python assertions are enabled.</p>
+</dd>
+</dl>
+<p>The accepted key sets depend on the driver. To reproduce a driver run
+programmatically, use its keyword lists and defaults.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.input.read_str_file">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">read_str_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_str_filename</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.input.read_str_file" title="Permalink to this definition"></a></dt>
-<dd><p>Reads bead positions and parameters.</p>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">read_str_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_str_filename</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/input.html#read_str_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.input.read_str_file" title="Link to this definition"></a></dt>
+<dd><p>Read bead records and attach bonds and angles to their first listed bead.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>input_str_filename</strong> (<cite>string</cite>) – the name of the input <cite>.str</cite> file with bead initial coordinates and parameters</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>input_str_filename</strong> – Path to a whitespace-delimited structure file.</p>
 </dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>list of bead objects</p>
-</dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p>class: <cite>list</cite> of objects of class: <cite>Bead</cite></p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A list of <a class="reference internal" href="bead.html#pyBrown.bead.Bead" title="pyBrown.bead.Bead"><code class="xref py py-class docutils literal notranslate"><span class="pre">Bead</span></code></a> objects in <code class="docutils literal notranslate"><span class="pre">sub</span></code> record order.</p>
 </dd>
 </dl>
+<p>Use unique integer IDs and place particle definitions before their
+connectivity records. Omit blank lines. The parser consumes these fields.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sub</span> <span class="pre">label</span> <span class="pre">id</span> <span class="pre">x</span> <span class="pre">y</span> <span class="pre">z</span> <span class="pre">a</span> <span class="pre">charge</span> <span class="pre">sigma</span> <span class="pre">epsilon</span> <span class="pre">mass</span></code> stores the center,
+hydrodynamic radius <code class="docutils literal notranslate"><span class="pre">a</span></code> and Lennard-Jones parameters. The bead’s
+Lennard-Jones radius is <code class="docutils literal notranslate"><span class="pre">sigma</span> <span class="pre">/</span> <span class="pre">2</span></code>. Charge and mass are read but
+are unused by this integrator.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bond</span> <span class="pre">id1</span> <span class="pre">id2</span> <span class="pre">r0</span> <span class="pre">rmax</span> <span class="pre">k</span></code> associates <code class="docutils literal notranslate"><span class="pre">[r0,</span> <span class="pre">k]</span></code> with the second ID
+on the first bead. The harmonic interaction ignores <code class="docutils literal notranslate"><span class="pre">rmax</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angle</span> <span class="pre">type</span> <span class="pre">id1</span> <span class="pre">id2</span> <span class="pre">id3</span> <span class="pre">theta0</span> <span class="pre">k</span></code> stores the equilibrium angle in
+degrees and the force constant on the first bead. The second bead
+is the vertex.</p></li>
+</ul>
+<p>Specify each interaction once. Lengths are in Å. Angles are converted
+to radians during evaluation by <a class="reference internal" href="interactions.html#module-pyBrown.interactions" title="pyBrown.interactions"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyBrown.interactions</span></code></a>.</p>
 </dd></dl>
 
 </section>
@@ -147,7 +205,9 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2021, Tomasz Skóra.</p>
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

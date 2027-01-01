@@ -1,0 +1,386 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyBrown.input &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyBrown.input</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyBrown.input</h1><div class="highlight"><pre>
+<span></span><span class="c1"># pyBrown is a Brownian and Stokesian dynamics simulation tool</span>
+<span class="c1"># Copyright (C) 2021  Tomasz Skora (tskora@ichf.edu.pl)</span>
+<span class="c1">#</span>
+<span class="c1"># This program is free software: you can redistribute it and/or modify</span>
+<span class="c1"># it under the terms of the GNU General Public License as published by</span>
+<span class="c1"># the Free Software Foundation, either version 3 of the License, or</span>
+<span class="c1"># (at your option) any later version.</span>
+<span class="c1">#</span>
+<span class="c1"># This program is distributed in the hope that it will be useful,</span>
+<span class="c1"># but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="c1"># MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="c1"># GNU General Public License for more details.</span>
+<span class="c1">#</span>
+<span class="c1"># You should have received a copy of the GNU General Public License</span>
+<span class="c1"># along with this program.  If not, see https://www.gnu.org/licenses.</span>
+
+<span class="sd">"""Read run settings and particle topology.</span>
+
+<span class="sd">A JSON file defines the model and the driver settings. A separate</span>
+<span class="sd">``.str`` file supplies positions, radii, identifiers and connectivity.</span>
+<span class="sd">The command-line drivers provide required keys, defaults and allowed</span>
+<span class="sd">keys to :class:`InputData`. See :ref:`preparing-input` for file formats.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span><span class="p">,</span> <span class="n">require_reflection_library</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<span class="n">BEENAKKER_MODES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"rpy_beenakker"</span><span class="p">,</span> <span class="s2">"rpy_beenakker_lub"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="normalize_simulation_options">
+<a class="viewcode-back" href="../../modules/input.html#pyBrown.input.normalize_simulation_options">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">normalize_simulation_options</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Validate collision options and apply model-specific defaults.</span>
+
+<span class="sd">    :param dict data: Settings from JSON, a direct box constructor or a restart.</span>
+<span class="sd">    :returns: A settings dictionary. Use the return value because normalization</span>
+<span class="sd">        can make a shallow copy. General driver defaults are applied separately.</span>
+<span class="sd">    :raises ValueError: Incompatible reflection settings, an unknown collision</span>
+<span class="sd">        method or a retired option that cannot be honored.</span>
+<span class="sd">    :raises RuntimeError: Reflection is requested with an older native library.</span>
+
+<span class="sd">    For Beenakker modes the Ewald defaults are applied before the driver's</span>
+<span class="sd">    generic defaults. Explicit values take precedence. An inactive historical</span>
+<span class="sd">    ``divergence_term`` is discarded to allow compatible restarts.</span>
+
+<span class="sd">    &gt;&gt;&gt; from pyBrown.input import normalize_simulation_options</span>
+<span class="sd">    &gt;&gt;&gt; opts = normalize_simulation_options(dict(hydrodynamics="rpy_beenakker", ewald_real=4))</span>
+<span class="sd">    &gt;&gt;&gt; opts["ewald_real"], opts["ewald_imag"]</span>
+<span class="sd">    (4, 3)</span>
+<span class="sd">    """</span>
+    <span class="n">collision</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"collision_method"</span><span class="p">,</span> <span class="s2">"resample"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">collision</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"resample"</span><span class="p">,</span> <span class="s2">"reflect"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown collision_method: </span><span class="si">{</span><span class="n">collision</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">collision</span> <span class="o">==</span> <span class="s2">"reflect"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"check_overlaps"</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"collision_method='reflect' requires check_overlaps=true"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"walls"</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"collision_method='reflect' handles spheres only, not walls"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"propagation_scheme"</span><span class="p">,</span> <span class="s2">"ermak"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ermak"</span><span class="p">,</span> <span class="s2">"midpoint"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Sphere reflections require ermak or midpoint"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"m_midpoint"</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"max_move_attempts"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Sphere reflections require positive m_midpoint and max_move_attempts"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"hydrodynamics"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"_lub"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"overlap_treshold"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Sphere reflections with lubrication require overlap_treshold &gt;= 0"</span><span class="p">)</span>
+        <span class="n">require_reflection_library</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"hydrodynamics"</span><span class="p">)</span> <span class="ow">in</span> <span class="n">BEENAKKER_MODES</span><span class="p">:</span>
+        <span class="c1"># Apply before the CLI fills in the legacy Smith cutoffs of zero.</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"ewald_alpha"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">))</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"ewald_real"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"ewald_imag"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"measure_flux"</span><span class="p">,</span> <span class="s2">"measure_concentration"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> was removed from the integrator. "</span>
+                             <span class="s2">"Remove the option and analyze the trajectory in postprocessing."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"divergence_term"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">data</span>
+    <span class="k">if</span> <span class="n">data</span><span class="p">[</span><span class="s2">"divergence_term"</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The explicit divergence_term diagnostic was removed. "</span>
+                         <span class="s2">"For stochastic drift, use propagation_scheme='midpoint'."</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="k">del</span> <span class="n">data</span><span class="p">[</span><span class="s2">"divergence_term"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">data</span></div>
+
+
+
+<div class="viewcode-block" id="InputData">
+<a class="viewcode-back" href="../../modules/input.html#pyBrown.input.InputData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">InputData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Read a JSON object and expose the completed settings as ``input_data``.</span>
+
+<span class="sd">    :param input_filename: Path to the JSON settings file.</span>
+<span class="sd">    :param obligatory_keywords: Keys that must exist after defaults are applied.</span>
+<span class="sd">    :param dict defaults: Values to insert for absent keys. Explicit values</span>
+<span class="sd">        from the file or model-specific normalization take precedence.</span>
+<span class="sd">    :param all_keywords: Allowed keys, including defaulted ones. Passing</span>
+<span class="sd">        ``None`` skips the unknown-key check.</span>
+<span class="sd">    :raises AssertionError: A required key is missing or a key is outside</span>
+<span class="sd">        the supplied allowed set when Python assertions are enabled.</span>
+
+<span class="sd">    The accepted key sets depend on the driver. To reproduce a driver run</span>
+<span class="sd">    programmatically, use its keyword lists and defaults.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_filename</span><span class="p">,</span> <span class="n">obligatory_keywords</span> <span class="o">=</span> <span class="p">[],</span> <span class="n">defaults</span> <span class="o">=</span> <span class="p">{},</span> <span class="n">all_keywords</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Load, normalize and complete settings before checking required and allowed keys."""</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_read_input_file</span><span class="p">(</span><span class="n">input_filename</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_complete_with_defaults</span><span class="p">(</span><span class="n">defaults</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_check_for_missing_keywords</span><span class="p">(</span><span class="n">obligatory_keywords</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">all_keywords</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">_abort_if_unknown_keyword_present</span><span class="p">(</span><span class="n">all_keywords</span><span class="p">)</span>
+
+    <span class="c1">#---------------------------------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_read_input_file</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_filename</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Decode the JSON object and normalize options that depend on the selected model."""</span>
+
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">input_filename</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">read_file</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">input_data</span> <span class="o">=</span> <span class="n">normalize_simulation_options</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">read_file</span><span class="p">))</span>
+
+    <span class="c1">#---------------------------------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_complete_with_defaults</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">defaults</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Insert only keys still absent after model-specific normalization."""</span>
+
+        <span class="k">for</span> <span class="n">default_keyword</span> <span class="ow">in</span> <span class="n">defaults</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+
+            <span class="k">if</span> <span class="n">default_keyword</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">input_data</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+
+                <span class="bp">self</span><span class="o">.</span><span class="n">input_data</span><span class="p">[</span><span class="n">default_keyword</span><span class="p">]</span> <span class="o">=</span> <span class="n">defaults</span><span class="p">[</span><span class="n">default_keyword</span><span class="p">]</span>
+
+    <span class="c1">#---------------------------------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_for_missing_keywords</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obligatory_keywords</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Check for all required keys in the completed settings."""</span>
+
+        <span class="k">for</span> <span class="n">keyword</span> <span class="ow">in</span> <span class="n">obligatory_keywords</span><span class="p">:</span>
+            <span class="k">assert</span> <span class="n">keyword</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">input_data</span><span class="o">.</span><span class="n">keys</span><span class="p">(),</span>\
+                <span class="s1">'Missing </span><span class="si">{}</span><span class="s1"> keyword in input JSON file.'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">keyword</span><span class="p">)</span>
+
+    <span class="c1">#---------------------------------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_abort_if_unknown_keyword_present</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">all_keywords</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Check the completed settings against the driver's accepted key set."""</span>
+
+        <span class="k">for</span> <span class="n">keyword</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">input_data</span><span class="p">:</span>
+            <span class="k">assert</span> <span class="n">keyword</span> <span class="ow">in</span> <span class="n">all_keywords</span><span class="p">,</span>\
+                <span class="s1">'Unrecognized </span><span class="si">{}</span><span class="s1"> keyword in input JSON file.'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">keyword</span><span class="p">)</span>
+
+    <span class="c1">#---------------------------------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+
+        <span class="n">string_representation</span> <span class="o">=</span> <span class="s1">''</span>
+
+        <span class="k">for</span> <span class="n">keyword</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">input_data</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="n">string_representation</span> <span class="o">+=</span> <span class="s1">'</span><span class="si">{}</span><span class="s1">: </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">keyword</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">input_data</span><span class="p">[</span><span class="n">keyword</span><span class="p">])</span>
+
+        <span class="k">return</span> <span class="n">string_representation</span>
+
+    <span class="c1">#---------------------------------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="read_str_file">
+<a class="viewcode-back" href="../../modules/input.html#pyBrown.input.read_str_file">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_str_file</span><span class="p">(</span><span class="n">input_str_filename</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Read bead records and attach bonds and angles to their first listed bead.</span>
+
+<span class="sd">    :param input_str_filename: Path to a whitespace-delimited structure file.</span>
+<span class="sd">    :returns: A list of :class:`~pyBrown.bead.Bead` objects in ``sub`` record order.</span>
+
+<span class="sd">    Use unique integer IDs and place particle definitions before their</span>
+<span class="sd">    connectivity records. Omit blank lines. The parser consumes these fields.</span>
+
+<span class="sd">    * ``sub label id x y z a charge sigma epsilon mass`` stores the center,</span>
+<span class="sd">      hydrodynamic radius ``a`` and Lennard-Jones parameters. The bead's</span>
+<span class="sd">      Lennard-Jones radius is ``sigma / 2``. Charge and mass are read but</span>
+<span class="sd">      are unused by this integrator.</span>
+<span class="sd">    * ``bond id1 id2 r0 rmax k`` associates ``[r0, k]`` with the second ID</span>
+<span class="sd">      on the first bead. The harmonic interaction ignores ``rmax``.</span>
+<span class="sd">    * ``angle type id1 id2 id3 theta0 k`` stores the equilibrium angle in</span>
+<span class="sd">      degrees and the force constant on the first bead. The second bead</span>
+<span class="sd">      is the vertex.</span>
+
+<span class="sd">    Specify each interaction once. Lengths are in Å. Angles are converted</span>
+<span class="sd">    to radians during evaluation by :mod:`pyBrown.interactions`.</span>
+<span class="sd">    """</span>
+
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">input_str_filename</span><span class="p">)</span> <span class="k">as</span> <span class="n">str_file</span><span class="p">:</span>
+        
+        <span class="n">beads</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">str_file</span><span class="p">:</span>
+
+            <span class="n">line_segments</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'sub'</span><span class="p">:</span>
+                <span class="n">label</span> <span class="o">=</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+                <span class="n">bead_id</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">line_segments</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+                <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span> <span class="nb">float</span><span class="p">(</span><span class="n">line_segments</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span> <span class="p">])</span>
+                <span class="n">hydrodynamic_radius</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">line_segments</span><span class="p">[</span><span class="mi">6</span><span class="p">])</span>
+                <span class="n">charge</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">line_segments</span><span class="p">[</span><span class="mi">7</span><span class="p">])</span>
+                <span class="n">lennard_jones_radius</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">line_segments</span><span class="p">[</span><span class="mi">8</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">lennard_jones_energy</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">line_segments</span><span class="p">[</span><span class="mi">9</span><span class="p">])</span>
+                <span class="n">mass</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">line_segments</span><span class="p">[</span><span class="mi">10</span><span class="p">])</span>
+
+                <span class="n">beads</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="n">Bead</span><span class="p">(</span><span class="n">coords</span> <span class="o">=</span> <span class="n">coords</span><span class="p">,</span> <span class="n">hydrodynamic_radius</span> <span class="o">=</span> <span class="n">hydrodynamic_radius</span><span class="p">,</span> <span class="n">label</span> <span class="o">=</span> <span class="n">label</span><span class="p">,</span> <span class="n">hard_core_radius</span> <span class="o">=</span> <span class="n">lennard_jones_radius</span><span class="p">,</span> <span class="n">epsilon_LJ</span> <span class="o">=</span> <span class="n">lennard_jones_energy</span><span class="p">,</span> <span class="n">bead_id</span> <span class="o">=</span> <span class="n">bead_id</span><span class="p">)</span> <span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'bond'</span><span class="p">:</span>
+                <span class="n">id1</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="p">)</span>
+                <span class="n">id2</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="p">)</span>
+                <span class="n">dist_eq</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="p">)</span>
+                <span class="n">force_constant</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="p">)</span>
+
+                <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">b</span><span class="o">.</span><span class="n">bead_id</span> <span class="o">==</span> <span class="n">id1</span><span class="p">:</span>
+                        <span class="n">b1</span> <span class="o">=</span> <span class="n">b</span>
+
+                <span class="n">b1</span><span class="o">.</span><span class="n">bonded_with</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">id2</span><span class="p">)</span>
+
+                <span class="n">b1</span><span class="o">.</span><span class="n">bonded_how</span><span class="p">[</span><span class="n">id2</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">dist_eq</span><span class="p">,</span> <span class="n">force_constant</span><span class="p">]</span>
+
+            <span class="k">if</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'angle'</span><span class="p">:</span>
+                <span class="n">id1</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="p">)</span>
+                <span class="n">id2</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="p">)</span>
+                <span class="n">id3</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="p">)</span>
+                <span class="n">angle_eq</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="p">)</span>
+                <span class="n">force_constant</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="p">)</span>
+
+                <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">b</span><span class="o">.</span><span class="n">bead_id</span> <span class="o">==</span> <span class="n">id1</span><span class="p">:</span>
+                        <span class="n">b1</span> <span class="o">=</span> <span class="n">b</span>
+
+                <span class="n">b1</span><span class="o">.</span><span class="n">angled_with</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">id2</span><span class="p">,</span> <span class="n">id3</span><span class="p">])</span>
+
+                <span class="n">b1</span><span class="o">.</span><span class="n">angled_how</span><span class="p">[(</span><span class="n">id2</span><span class="p">,</span> <span class="n">id3</span><span class="p">)]</span> <span class="o">=</span> <span class="p">[</span><span class="n">angle_eq</span><span class="p">,</span> <span class="n">force_constant</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">beads</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,30 +1,30 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Diffusion &mdash; pyBrown 0.1 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/copybutton.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="../_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
   
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/underscore.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
-        <script src="../_static/clipboard.min.js"></script>
-        <script src="../_static/copybutton.js"></script>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Input" href="input.html" />
-    <link rel="prev" title="Box" href="box.html" /> 
+    <link rel="prev" title="Plane" href="plane.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -32,11 +32,15 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
-            <a href="../index.html" class="icon icon-home"> pyBrown
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
@@ -46,24 +50,29 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/custom_potentials.html">Custom potentials</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="bead.html">Bead</a></li>
 <li class="toctree-l1"><a class="reference internal" href="box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plane.html">Plane</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Diffusion</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.diffusion.JO_2B_R_matrix"><code class="docutils literal notranslate"><span class="pre">JO_2B_R_matrix()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.diffusion.JO_R_lubrication_correction_matrix"><code class="docutils literal notranslate"><span class="pre">JO_R_lubrication_correction_matrix()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.diffusion.RPY_M_matrix"><code class="docutils literal notranslate"><span class="pre">RPY_M_matrix()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.diffusion.RPY_Smith_M_matrix"><code class="docutils literal notranslate"><span class="pre">RPY_Smith_M_matrix()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.diffusion.validate_beenakker_parameters"><code class="docutils literal notranslate"><span class="pre">validate_beenakker_parameters()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.diffusion.RPY_Beenakker_M_matrix"><code class="docutils literal notranslate"><span class="pre">RPY_Beenakker_M_matrix()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.diffusion.JO_2B_R_matrix"><code class="docutils literal notranslate"><span class="pre">JO_2B_R_matrix()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.diffusion.JO_R_lubrication_correction_matrix"><code class="docutils literal notranslate"><span class="pre">JO_R_lubrication_correction_matrix()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="input.html">Input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="interactions.html">Interactions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="output.html">Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="native.html">Python–C interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -84,7 +93,7 @@
         <div class="rst-content">
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home"></a></li>
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">Diffusion</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/modules/diffusion.rst.txt" rel="nofollow"> View page source</a>
@@ -95,27 +104,182 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="module-pyBrown.diffusion">
-<span id="diffusion"></span><h1>Diffusion<a class="headerlink" href="#module-pyBrown.diffusion" title="Permalink to this heading"></a></h1>
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.diffusion.JO_2B_R_matrix">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.diffusion.</span></span><span class="sig-name descname"><span class="pre">JO_2B_R_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beadi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beadj</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.diffusion.JO_2B_R_matrix" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.diffusion.JO_R_lubrication_correction_matrix">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.diffusion.</span></span><span class="sig-name descname"><span class="pre">JO_R_lubrication_correction_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lubrication_cutoff</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cichocki_correction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.diffusion.JO_R_lubrication_correction_matrix" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
+  <section id="diffusion">
+<h1>Diffusion<a class="headerlink" href="#diffusion" title="Link to this heading"></a></h1>
+<p>For a worked example using <a class="reference internal" href="#pyBrown.diffusion.RPY_Beenakker_M_matrix" title="pyBrown.diffusion.RPY_Beenakker_M_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.diffusion.RPY_Beenakker_M_matrix()</span></code></a>,
+see <a class="reference internal" href="../getting_started/beenakker.html#beenakker"><span class="std std-ref">Periodic RPY with Beenakker summation</span></a>.</p>
+<p id="module-pyBrown.diffusion">Construct translational mobility and resistance matrices using <code class="docutils literal notranslate"><span class="pre">libpyBrown</span></code>.</p>
+<p>All functions use the input bead order. For <span class="math notranslate nohighlight">\(N\)</span> beads, matrix
+block <code class="docutils literal notranslate"><span class="pre">[3*i:3*i+3,</span> <span class="pre">3*j:3*j+3]</span></code> couples the three components of beads
+<code class="docutils literal notranslate"><span class="pre">i</span></code> and <code class="docutils literal notranslate"><span class="pre">j</span></code>. Supply a snapshot from
+<a class="reference internal" href="bead.html#pyBrown.bead.compute_pointer_pbc_matrix" title="pyBrown.bead.compute_pointer_pbc_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.bead.compute_pointer_pbc_matrix()</span></code></a> for the same coordinates
+and ordering. The Python wrapper packs each distinct pair once.</p>
+<p>The RPY functions return <strong>mobility at unit viscosity</strong>. The Jeffrey–Onishi
+functions return <strong>resistance at unit viscosity</strong>. For radii and lengths
+in Å, viscosity <span class="math notranslate nohighlight">\(\eta\)</span> in poise and thermal energy in J,
+<a class="reference internal" href="box.html#pyBrown.box.Box" title="pyBrown.box.Box"><code class="xref py py-class docutils literal notranslate"><span class="pre">pyBrown.box.Box</span></code></a> converts the far-field result to diffusion in
+Å²/ps using <span class="math notranslate nohighlight">\(D_\mathrm{ff}=k_\mathrm{B}T\,10^{19} M/\eta\)</span>.
+For lubrication the resistance correction is added before inversion.</p>
+<p>A single isolated bead has three identical self-mobilities. The following
+check uses the free-space kernel.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span><span class="p">,</span> <span class="n">compute_pointer_pbc_matrix</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.diffusion</span><span class="w"> </span><span class="kn">import</span> <span class="n">RPY_M_matrix</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">spheres</span> <span class="o">=</span> <span class="p">[</span><span class="n">Bead</span><span class="p">([</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">2.</span><span class="p">)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">compute_pointer_pbc_matrix</span><span class="p">(</span><span class="n">spheres</span><span class="p">,</span> <span class="mf">30.</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">M</span> <span class="o">=</span> <span class="n">RPY_M_matrix</span><span class="p">(</span><span class="n">spheres</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">6</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mf">2.</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>See <a class="reference internal" href="native.html#native-kernels"><span class="std std-ref">Python–C interface</span></a> for array layout and buffer ownership.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.diffusion.RPY_M_matrix">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.diffusion.</span></span><span class="sig-name descname"><span class="pre">RPY_M_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.diffusion.RPY_M_matrix" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.diffusion.</span></span><span class="sig-name descname"><span class="pre">RPY_M_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/diffusion.html#RPY_M_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.diffusion.RPY_M_matrix" title="Link to this definition"></a></dt>
+<dd><p>Compute the free-space Rotne–Prager–Yamakawa (RPY) mobility for the supplied pairs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>beads</strong> – Sequence of spheres with positive hydrodynamic radii in Å.</p></li>
+<li><p><strong>pointers</strong> – Displacements in Å with shape <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">N,</span> <span class="pre">3)</span></code>. Minimum-image
+vectors give the nearest-image approximation used by <code class="docutils literal notranslate"><span class="pre">rpy</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Symmetric <code class="docutils literal notranslate"><span class="pre">(3N,</span> <span class="pre">3N)</span></code> mobility at unit viscosity.</p>
+</dd>
+</dl>
+<p>The self block is <span class="math notranslate nohighlight">\(I/(6\pi a_i)\)</span>. Pair blocks distinguish separated,
+partially overlapping and fully contained spheres. Each pair contributes
+once. To include a periodic lattice sum, call <a class="reference internal" href="#pyBrown.diffusion.RPY_Smith_M_matrix" title="pyBrown.diffusion.RPY_Smith_M_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">RPY_Smith_M_matrix()</span></code></a>
+or <a class="reference internal" href="#pyBrown.diffusion.RPY_Beenakker_M_matrix" title="pyBrown.diffusion.RPY_Beenakker_M_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">RPY_Beenakker_M_matrix()</span></code></a>.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.diffusion.RPY_Smith_M_matrix">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.diffusion.</span></span><span class="sig-name descname"><span class="pre">RPY_Smith_M_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.diffusion.RPY_Smith_M_matrix" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.diffusion.</span></span><span class="sig-name descname"><span class="pre">RPY_Smith_M_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/diffusion.html#RPY_Smith_M_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.diffusion.RPY_Smith_M_matrix" title="Link to this definition"></a></dt>
+<dd><p>Compute periodic RPY mobility with the Smith convention used by <code class="docutils literal notranslate"><span class="pre">rpy_smith</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>beads</strong> – Ordered spheres with radii in Å.</p></li>
+<li><p><strong>pointers</strong> – Minimum-image displacements in Å with shape <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">N,</span> <span class="pre">3)</span></code>.</p></li>
+<li><p><strong>box_length</strong> (<em>float</em>) – Positive cubic cell edge in Å.</p></li>
+<li><p><strong>alpha</strong> (<em>float</em>) – Positive dimensionless Ewald splitting parameter.</p></li>
+<li><p><strong>m</strong> (<em>int</em>) – Real-space cutoff on the sum of absolute lattice indices.</p></li>
+<li><p><strong>n</strong> (<em>int</em>) – Reciprocal-space cutoff on the sum of absolute lattice indices.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Dense <code class="docutils literal notranslate"><span class="pre">(3N,</span> <span class="pre">3N)</span></code> mobility at unit viscosity.</p>
+</dd>
+</dl>
+<p>For instance, real-space terms obey <span class="math notranslate nohighlight">\(|i|+|j|+|k|\le m\)</span>.
+The Beenakker kernel uses different summation domains. Check convergence
+for each implementation separately when choosing finite cutoffs.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.diffusion.validate_beenakker_parameters">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.diffusion.</span></span><span class="sig-name descname"><span class="pre">validate_beenakker_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/diffusion.html#validate_beenakker_parameters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.diffusion.validate_beenakker_parameters" title="Link to this definition"></a></dt>
+<dd><p>Check the scalar arguments before passing them to the Beenakker kernel.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>box_length</strong> (<em>float</em>) – Finite positive cubic cell edge in Å.</p></li>
+<li><p><strong>alpha</strong> (<em>float</em>) – Finite positive dimensionless splitting parameter.</p></li>
+<li><p><strong>m</strong> (<em>int</em>) – Nonnegative real-space cutoff.</p></li>
+<li><p><strong>n</strong> (<em>int</em>) – Nonnegative reciprocal-space cutoff.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – A length or splitting parameter is invalid, or a cutoff
+is outside the supported C integer range. Booleans are rejected.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.diffusion.RPY_Beenakker_M_matrix">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.diffusion.</span></span><span class="sig-name descname"><span class="pre">RPY_Beenakker_M_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/diffusion.html#RPY_Beenakker_M_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.diffusion.RPY_Beenakker_M_matrix" title="Link to this definition"></a></dt>
+<dd><p>Compute periodic RPY mobility using Beenakker (1986), Eqs. (4)–(6).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>beads</strong> – Ordered spheres with finite positive radii in Å.</p></li>
+<li><p><strong>pointers</strong> – Minimum-image displacements in Å with shape <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">N,</span> <span class="pre">3)</span></code>.</p></li>
+<li><p><strong>box_length</strong> (<em>float</em>) – Cubic cell edge <span class="math notranslate nohighlight">\(L\)</span> in Å.</p></li>
+<li><p><strong>alpha</strong> (<em>float</em>) – Dimensionless splitting parameter. The inverse length
+used in the Ewald sum is <span class="math notranslate nohighlight">\(\alpha/L\)</span>.</p></li>
+<li><p><strong>m</strong> (<em>int</em>) – Real-space index limit along each axis, from <code class="docutils literal notranslate"><span class="pre">-m</span></code> to <code class="docutils literal notranslate"><span class="pre">m</span></code>.</p></li>
+<li><p><strong>n</strong> (<em>int</em>) – Reciprocal-space limit along each axis, from <code class="docutils literal notranslate"><span class="pre">-n</span></code> to <code class="docutils literal notranslate"><span class="pre">n</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Dense <code class="docutils literal notranslate"><span class="pre">(3N,</span> <span class="pre">3N)</span></code> mobility at unit viscosity.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ValueError</strong> – Invalid radii, geometry shape or Ewald parameters.</p></li>
+<li><p><strong>RuntimeError</strong> – The installed library lacks the Beenakker kernel.</p></li>
+<li><p><strong>MemoryError</strong> – Allocation of the reciprocal lattice failed.</p></li>
+</ul>
+</dd>
+</dl>
+<p>The zero wave vector is omitted. For a nonzero net force this convention
+corresponds to a compensating background. Overlap regularization applies
+to the free-space part only. See <a class="reference internal" href="../getting_started/beenakker.html#beenakker"><span class="std std-ref">Periodic RPY with Beenakker summation</span></a> for a convergence example.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.diffusion.JO_2B_R_matrix">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.diffusion.</span></span><span class="sig-name descname"><span class="pre">JO_2B_R_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beadi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beadj</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/diffusion.html#JO_2B_R_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.diffusion.JO_2B_R_matrix" title="Link to this definition"></a></dt>
+<dd><p>Evaluate the Jeffrey–Onishi translational resistance of one isolated pair.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>beadi</strong> – First sphere, occupying rows and columns 0 through 2.</p></li>
+<li><p><strong>beadj</strong> – Second sphere, occupying rows and columns 3 through 5.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Symmetric <code class="docutils literal notranslate"><span class="pre">(6,</span> <span class="pre">6)</span></code> resistance at unit viscosity, expanded
+from the 18 independent entries produced by the native routine.</p>
+</dd>
+</dl>
+<p>This call uses the stored Cartesian separation directly. Choose the
+intended images before calling it. The surface gap must be strictly
+positive because the resistance contains logarithms singular at contact.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.diffusion.JO_R_lubrication_correction_matrix">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.diffusion.</span></span><span class="sig-name descname"><span class="pre">JO_R_lubrication_correction_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lubrication_cutoff</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cichocki_correction</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/diffusion.html#JO_R_lubrication_correction_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.diffusion.JO_R_lubrication_correction_matrix" title="Link to this definition"></a></dt>
+<dd><p>Assemble the pairwise near-field correction to the far-field resistance.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>beads</strong> – Ordered spheres with hydrodynamic radii in Å.</p></li>
+<li><p><strong>pointers</strong> – Minimum-image displacements in Å with shape <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">N,</span> <span class="pre">3)</span></code>.</p></li>
+<li><p><strong>lubrication_cutoff</strong> (<em>float</em>) – Inclusive upper bound on the dimensionless
+gap <span class="math notranslate nohighlight">\((r_{ij}-a_i-a_j)/(a_i+a_j)\)</span>.</p></li>
+<li><p><strong>cichocki_correction</strong> (<em>bool</em>) – Project each pair contribution onto relative
+motion so that translating the two beads together gives no correction.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Dense <code class="docutils literal notranslate"><span class="pre">(3N,</span> <span class="pre">3N)</span></code> resistance increment at unit viscosity.</p>
+</dd>
+</dl>
+<p>For each included pair the kernel subtracts the inverse two-bead RPY
+mobility from the Jeffrey–Onishi resistance. This subtraction removes the
+pair contribution already represented by the far field. The global
+resistance is formed separately by <a class="reference internal" href="box.html#pyBrown.box.Box" title="pyBrown.box.Box"><code class="xref py py-class docutils literal notranslate"><span class="pre">pyBrown.box.Box</span></code></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Keep the spheres strictly separated. The cutoff controls the largest
+gap included and supplies no regularization at zero gap.</p>
+</div>
+</dd></dl>
 
 </section>
 
@@ -123,14 +287,16 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="box.html" class="btn btn-neutral float-left" title="Box" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="plane.html" class="btn btn-neutral float-left" title="Plane" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="input.html" class="btn btn-neutral float-right" title="Input" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2021, Tomasz Skóra.</p>
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

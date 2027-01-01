@@ -1,31 +1,30 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bead &mdash; pyBrown 0.1 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/copybutton.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="../_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
   
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/underscore.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
-        <script src="../_static/clipboard.min.js"></script>
-        <script src="../_static/copybutton.js"></script>
-        <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Box" href="box.html" />
-    <link rel="prev" title="Custom potentials" href="../getting_started/custom_potentials.html" /> 
+    <link rel="next" title="Plane" href="plane.html" />
+    <link rel="prev" title="Box" href="box.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -33,11 +32,15 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
-            <a href="../index.html" class="icon icon-home"> pyBrown
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
@@ -47,43 +50,47 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/custom_potentials.html">Custom potentials</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="box.html">Box</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Bead</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.Bead"><code class="docutils literal notranslate"><span class="pre">Bead</span></code></a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.is_there_bond_between"><code class="docutils literal notranslate"><span class="pre">Bead.is_there_bond_between()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.keep_in_box"><code class="docutils literal notranslate"><span class="pre">Bead.keep_in_box()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.translate"><code class="docutils literal notranslate"><span class="pre">Bead.translate()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.translate_and_check_for_plane_crossing"><code class="docutils literal notranslate"><span class="pre">Bead.translate_and_check_for_plane_crossing()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.translate_and_return_flux"><code class="docutils literal notranslate"><span class="pre">Bead.translate_and_return_flux()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.keep_in_box"><code class="docutils literal notranslate"><span class="pre">Bead.keep_in_box()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.is_there_bond_between"><code class="docutils literal notranslate"><span class="pre">Bead.is_there_bond_between()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.pointer"><code class="docutils literal notranslate"><span class="pre">pointer()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.pole_pointer"><code class="docutils literal notranslate"><span class="pre">pole_pointer()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.pointer_pbc"><code class="docutils literal notranslate"><span class="pre">pointer_pbc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.pole_pointer_pbc"><code class="docutils literal notranslate"><span class="pre">pole_pointer_pbc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.angle_pbc"><code class="docutils literal notranslate"><span class="pre">angle_pbc()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.build_connection_matrix"><code class="docutils literal notranslate"><span class="pre">build_connection_matrix()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.check_overlaps"><code class="docutils literal notranslate"><span class="pre">check_overlaps()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.compute_pointer_immobile_pbc_matrix"><code class="docutils literal notranslate"><span class="pre">compute_pointer_immobile_pbc_matrix()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.compute_pointer_pbc_matrix"><code class="docutils literal notranslate"><span class="pre">compute_pointer_pbc_matrix()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.compute_pointer_immobile_pbc_matrix"><code class="docutils literal notranslate"><span class="pre">compute_pointer_immobile_pbc_matrix()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.distance"><code class="docutils literal notranslate"><span class="pre">distance()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.distance_pbc"><code class="docutils literal notranslate"><span class="pre">distance_pbc()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.get_bead_with_id"><code class="docutils literal notranslate"><span class="pre">get_bead_with_id()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.pole_distance_pbc"><code class="docutils literal notranslate"><span class="pre">pole_distance_pbc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.overlap"><code class="docutils literal notranslate"><span class="pre">overlap()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.overlap_pbc"><code class="docutils literal notranslate"><span class="pre">overlap_pbc()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.pointer"><code class="docutils literal notranslate"><span class="pre">pointer()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.pointer_pbc"><code class="docutils literal notranslate"><span class="pre">pointer_pbc()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.pole_distance_pbc"><code class="docutils literal notranslate"><span class="pre">pole_distance_pbc()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.pole_pointer"><code class="docutils literal notranslate"><span class="pre">pole_pointer()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.pole_pointer_pbc"><code class="docutils literal notranslate"><span class="pre">pole_pointer_pbc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.build_connection_matrix"><code class="docutils literal notranslate"><span class="pre">build_connection_matrix()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.check_overlaps"><code class="docutils literal notranslate"><span class="pre">check_overlaps()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.get_bead_with_id"><code class="docutils literal notranslate"><span class="pre">get_bead_with_id()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.require_reflection_library"><code class="docutils literal notranslate"><span class="pre">require_reflection_library()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.reflect_sphere_step"><code class="docutils literal notranslate"><span class="pre">reflect_sphere_step()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plane.html">Plane</a></li>
 <li class="toctree-l1"><a class="reference internal" href="diffusion.html">Diffusion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="input.html">Input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="interactions.html">Interactions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="output.html">Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="native.html">Python–C interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -104,7 +111,7 @@
         <div class="rst-content">
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home"></a></li>
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">Bead</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/modules/bead.rst.txt" rel="nofollow"> View page source</a>
@@ -116,103 +123,106 @@
            <div itemprop="articleBody">
              
   <section id="module-pyBrown.bead">
-<span id="bead"></span><h1>Bead<a class="headerlink" href="#module-pyBrown.bead" title="Permalink to this heading"></a></h1>
+<span id="bead"></span><h1>Bead<a class="headerlink" href="#module-pyBrown.bead" title="Link to this heading"></a></h1>
+<p>Represent spherical particles and compute pair geometry in a cubic periodic cell.</p>
+<p>Coordinates and radii are in Å. In this module a <em>pointer</em> is a Cartesian
+displacement vector. The vector for the ordered pair <code class="docutils literal notranslate"><span class="pre">(i,</span> <span class="pre">j)</span></code> points
+from bead <code class="docutils literal notranslate"><span class="pre">i</span></code> towards bead <code class="docutils literal notranslate"><span class="pre">j</span></code>. The matrix routines evaluate all such
+vectors in C and return NumPy arrays in the supplied bead order.</p>
+<p>For example, the nearest image of the second bead is 2 Å to the right
+of the first, although their stored coordinates differ by −8 Å.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">compute_pointer_pbc_matrix</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pair</span> <span class="o">=</span> <span class="p">[</span><span class="n">Bead</span><span class="p">([</span><span class="mf">4.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">),</span> <span class="n">Bead</span><span class="p">([</span><span class="o">-</span><span class="mf">4.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pointer</span><span class="p">(</span><span class="o">*</span><span class="n">pair</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[-8.0, 0.0, 0.0]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rij</span> <span class="o">=</span> <span class="n">compute_pointer_pbc_matrix</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="mf">10.</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rij</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">rij</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">((2, 2, 3), [2.0, 0.0, 0.0])</span>
+</pre></div>
+</div>
 <dl class="py class">
 <dt class="sig sig-object py" id="pyBrown.bead.Bead">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">Bead</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hydrodynamic_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'XXX'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hard_core_radius</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon_LJ</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mobile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.Bead" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">Bead</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hydrodynamic_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'XXX'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hard_core_radius</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon_LJ</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mobile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#Bead"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.Bead" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>This is a class representing spherical beads used in Brownian and Stokesian
-dynamics simulations. First and foremost, it contains geometric parameters of the
-bead – the position of its center and its hydrodynamic radius. Apart from that,
-bead’s label (name) is present there as well. Finally, bead parametrization with
-respect to Lennard-Jones interaction potential is contained – Lennard-Jones energy
-and radius. Energy units are declared independently in input <code class="docutils literal notranslate"><span class="pre">.json</span></code> file.</p>
+<p>Store the position, hydrodynamic size and interaction parameters of a sphere.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>r</strong> (class: <cite>numpy.ndarray(3)</cite>) – cartesian coordinates of the bead center</p></li>
-<li><p><strong>a</strong> (<cite>float</cite>) – hydrodynamic radius</p></li>
-<li><p><strong>label</strong> (<cite>string</cite>) – bead label</p></li>
-<li><p><strong>mobile</strong> (<cite>bool</cite>) – switching on/off mobility of the bead</p></li>
-<li><p><strong>hard_core_radius</strong> (<cite>float</cite>) – Lennard-Jones radius: for two interacting particles
-the potential crosses <span class="math notranslate nohighlight">\(0\)</span> for separation equal to
-sum of their Lennard-Jones (hard core) radii.</p></li>
-<li><p><strong>epsilon_LJ</strong> (<cite>float</cite>) – Lennard-Jones energy: for two interacting particles the
-depth of the potential (in case of using both LJ6 and LJ12 terms)
-is equal to geometric mean of their Lennard-Jones energies.</p></li>
+<li><p><strong>coords</strong> – Three Cartesian coordinates in Å. Supply floats for dynamics
+because translations update the array in place and preserve its dtype.</p></li>
+<li><p><strong>hydrodynamic_radius</strong> (<em>float</em>) – Radius in Å used for mobility, hard-sphere
+contacts and wall tests. Stored as <code class="docutils literal notranslate"><span class="pre">a</span></code>.</p></li>
+<li><p><strong>label</strong> (<em>str</em>) – Species name used by reaction and immobilization rules.</p></li>
+<li><p><strong>hard_core_radius</strong> – Radius in Å used in the Lennard-Jones mixing rule.
+Defaults to the hydrodynamic radius.</p></li>
+<li><p><strong>epsilon_LJ</strong> (<em>float</em>) – Lennard-Jones energy parameter in the selected energy unit.</p></li>
+<li><p><strong>mobile</strong> (<em>bool</em>) – Whether the bead can move under translation.</p></li>
+<li><p><strong>bead_id</strong> – Identifier used by structure records to refer to this bead.</p></li>
 </ul>
 </dd>
 </dl>
-<p>Constructor method</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>coords</strong> (<cite>[float, float, float]</cite>) – cartesian coordinates of the bead center</p></li>
-<li><p><strong>hydrodynamic_radius</strong> (<cite>float</cite>) – hydrodynamic radius</p></li>
-<li><p><strong>label</strong> (<cite>string</cite>) – bead label, defaults to <cite>“XXX”</cite></p></li>
-<li><p><strong>hard_core_radius</strong> (<cite>float</cite>) – radius used in computing Lennard-Jones
-potential, defaults to <cite>hydrodynamic_radius</cite></p></li>
-<li><p><strong>epsilon_LJ</strong> (<cite>float</cite>) – energy of Lennard-Jones interaction (for two beads
-interaction energy is a geometric mean of their Lennard-Jones
-energies), defaults to <cite>0.0</cite></p></li>
-<li><p><strong>mobile</strong> (<cite>bool</cite>) – switching on/off mobility of the bead, defaults to <cite>True</cite></p></li>
-</ul>
-</dd>
-</dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="pyBrown.bead.Bead.is_there_bond_between">
-<span class="sig-name descname"><span class="pre">is_there_bond_between</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.Bead.is_there_bond_between" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pyBrown.bead.Bead.keep_in_box">
-<span class="sig-name descname"><span class="pre">keep_in_box</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.Bead.keep_in_box" title="Permalink to this definition"></a></dt>
-<dd><p>Moves the bead into the box if it is outside of it by using a combination of
-translations parallel to the box sides and with length of a box length. Box’s interior
-lies between <cite>-box_length/2</cite> and <cite>box_length/2</cite>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>box_length</strong> (<cite>float</cite>) – simulation box length</p>
-</dd>
-</dl>
-</dd></dl>
-
+<p>The center is stored in <code class="docutils literal notranslate"><span class="pre">r</span></code>. The lists <code class="docutils literal notranslate"><span class="pre">bonded_with</span></code> and <code class="docutils literal notranslate"><span class="pre">angled_with</span></code>
+hold partner IDs. The corresponding parameters live in <code class="docutils literal notranslate"><span class="pre">bonded_how</span></code> and
+<code class="docutils literal notranslate"><span class="pre">angled_how</span></code>. A bond can be recorded on either partner. See
+<a class="reference internal" href="input.html#pyBrown.input.read_str_file" title="pyBrown.input.read_str_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.input.read_str_file()</span></code></a> for the structure-file conventions.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pyBrown.bead.Bead.translate">
-<span class="sig-name descname"><span class="pre">translate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.Bead.translate" title="Permalink to this definition"></a></dt>
-<dd><p>Moves a bead by the provided vector.</p>
+<span class="sig-name descname"><span class="pre">translate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#Bead.translate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.Bead.translate" title="Link to this definition"></a></dt>
+<dd><p>Add a Cartesian displacement to a mobile bead in place.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>vector</strong> (class: <cite>numpy.ndarray(3)</cite>) – translation vector</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>vector</strong> – Three displacement components in Å.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">None</span></code>. Fixed beads keep their position. Call <a class="reference internal" href="#pyBrown.bead.Bead.keep_in_box" title="pyBrown.bead.Bead.keep_in_box"><code class="xref py py-meth docutils literal notranslate"><span class="pre">keep_in_box()</span></code></a>
+separately to wrap the center into the periodic cell.</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pyBrown.bead.Bead.translate_and_check_for_plane_crossing">
-<span class="sig-name descname"><span class="pre">translate_and_check_for_plane_crossing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">planes</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.Bead.translate_and_check_for_plane_crossing" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pyBrown.bead.Bead.translate_and_return_flux">
-<span class="sig-name descname"><span class="pre">translate_and_return_flux</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plane</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.Bead.translate_and_return_flux" title="Permalink to this definition"></a></dt>
-<dd><p>Moves a bead by the provided vector and returns flux through the provided plane.
-Plane is defined by its normal vector and any point lying on the plane. <cite>1</cite> is returned
-if particle goes through the plana in the direction of the normal vector, <cite>-1</cite> if in the
-opposite direction and <cite>0</cite> if the particle does not go through the plane whatsoever.</p>
+<span class="sig-name descname"><span class="pre">translate_and_check_for_plane_crossing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">planes</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#Bead.translate_and_check_for_plane_crossing"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.Bead.translate_and_check_for_plane_crossing" title="Link to this definition"></a></dt>
+<dd><p>Apply a translation and test whether a surface point crossed a wall.</p>
+<p>For each plane, compare the sides occupied by the two points
+<span class="math notranslate nohighlight">\(\mathbf r \pm a\mathbf n\)</span> before and after the move. Supply unit
+normals so these points lie on the surface. The test uses unwrapped
+positions and the strict positive side of each plane.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>vector</strong> (class: <cite>numpy.ndarray(3)</cite>) – translation vector</p></li>
-<li><p><strong>normal</strong> – plane normal vector</p></li>
-<li><p><strong>plane_point</strong> (class: <cite>numpy.ndarray(3)</cite>) – any point in the plane</p></li>
+<li><p><strong>vector</strong> – Cartesian displacement in Å.</p></li>
+<li><p><strong>planes</strong> – Iterable of <a class="reference internal" href="plane.html#pyBrown.plane.Plane" title="pyBrown.plane.Plane"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plane</span></code></a> objects.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>flux through the provided plane</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if either point changed side for any plane. The caller
+decides whether to undo the translation.</p>
 </dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p><cite>int</cite></p>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.bead.Bead.keep_in_box">
+<span class="sig-name descname"><span class="pre">keep_in_box</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#Bead.keep_in_box"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.Bead.keep_in_box" title="Link to this definition"></a></dt>
+<dd><p>Wrap each center coordinate into <span class="math notranslate nohighlight">\([-L/2,L/2)\)</span> in place.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>box_length</strong> (<em>float</em>) – Positive edge length <span class="math notranslate nohighlight">\(L\)</span> in Å.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.bead.Bead.is_there_bond_between">
+<span class="sig-name descname"><span class="pre">is_there_bond_between</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#Bead.is_there_bond_between"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.Bead.is_there_bond_between" title="Link to this definition"></a></dt>
+<dd><p>Check both partners’ bond lists for the other bead’s identifier.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>bead</strong> – Second <a class="reference internal" href="#pyBrown.bead.Bead" title="pyBrown.bead.Bead"><code class="xref py py-class docutils literal notranslate"><span class="pre">Bead</span></code></a> in the pair.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A Boolean indicating whether either list contains the bond.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -220,127 +230,250 @@ opposite direction and <cite>0</cite> if the particle does not go through the pl
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.bead.pointer">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">pointer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#pointer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.pointer" title="Link to this definition"></a></dt>
+<dd><p>Return the unwrapped vector from <code class="docutils literal notranslate"><span class="pre">bead1</span></code> to <code class="docutils literal notranslate"><span class="pre">bead2</span></code> in Å.</p>
+<p>For a pair straddling a periodic boundary use <a class="reference internal" href="#pyBrown.bead.pointer_pbc" title="pyBrown.bead.pointer_pbc"><code class="xref py py-func docutils literal notranslate"><span class="pre">pointer_pbc()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.bead.pole_pointer">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">pole_pointer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#pole_pointer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.pole_pointer" title="Link to this definition"></a></dt>
+<dd><p>Return the vector from the forward pole of <code class="docutils literal notranslate"><span class="pre">bead2</span></code> to <code class="docutils literal notranslate"><span class="pre">bead3</span></code>.</p>
+<p>The pole lies one hydrodynamic radius beyond the second center in
+the direction from <code class="docutils literal notranslate"><span class="pre">bead1</span></code> to <code class="docutils literal notranslate"><span class="pre">bead2</span></code>. The first two centers must
+be distinct. All coordinates are taken as supplied.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.bead.pointer_pbc">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">pointer_pbc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_size</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#pointer_pbc"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.pointer_pbc" title="Link to this definition"></a></dt>
+<dd><p>Return the minimum-image displacement from <code class="docutils literal notranslate"><span class="pre">bead1</span></code> to <code class="docutils literal notranslate"><span class="pre">bead2</span></code> in Å.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>box_size</strong> (<em>float</em>) – Positive edge length of the cubic cell in Å.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A three-component vector. The scalar wrapping loops resolve
+half-box ties towards <span class="math notranslate nohighlight">\(+L/2\)</span>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.bead.pole_pointer_pbc">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">pole_pointer_pbc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_size</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#pole_pointer_pbc"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.pole_pointer_pbc" title="Link to this definition"></a></dt>
+<dd><p>Wrap the vector returned by <a class="reference internal" href="#pyBrown.bead.pole_pointer" title="pyBrown.bead.pole_pointer"><code class="xref py py-func docutils literal notranslate"><span class="pre">pole_pointer()</span></code></a> into the nearest image.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>box_size</strong> (<em>float</em>) – Positive cubic cell edge in Å.</p>
+</dd>
+</dl>
+<p>Choose consistent images for the first two beads. The pole orientation
+is constructed from their stored coordinates before wrapping the result.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.bead.angle_pbc">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">angle_pbc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r23</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.angle_pbc" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.bead.build_connection_matrix">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">build_connection_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.build_connection_matrix" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.bead.check_overlaps">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">check_overlaps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap_treshold</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connection_matrix</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.check_overlaps" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.bead.compute_pointer_immobile_pbc_matrix">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">compute_pointer_immobile_pbc_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mobile_beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">immobile_beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.compute_pointer_immobile_pbc_matrix" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">angle_pbc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r23</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#angle_pbc"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.angle_pbc" title="Link to this definition"></a></dt>
+<dd><p>Measure the angle at the middle bead of a three-bead chain in degrees.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r12</strong> – Nonzero displacement from bead 1 to bead 2.</p></li>
+<li><p><strong>r23</strong> – Nonzero displacement from bead 2 to bead 3.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Angle between <code class="docutils literal notranslate"><span class="pre">-r12</span></code> and <code class="docutils literal notranslate"><span class="pre">r23</span></code>, in the range 0 to 180.
+Both vectors must already refer to the intended periodic images.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.bead.compute_pointer_pbc_matrix">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">compute_pointer_pbc_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.compute_pointer_pbc_matrix" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">compute_pointer_pbc_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#compute_pointer_pbc_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.compute_pointer_pbc_matrix" title="Link to this definition"></a></dt>
+<dd><p>Compute minimum-image vectors for every pair in a single bead list.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>beads</strong> – Sequence of <a class="reference internal" href="#pyBrown.bead.Bead" title="pyBrown.bead.Bead"><code class="xref py py-class docutils literal notranslate"><span class="pre">Bead</span></code></a> objects in the required matrix order.</p></li>
+<li><p><strong>box_length</strong> (<em>float</em>) – Positive cubic cell edge in Å.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A float64 array of shape <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">N,</span> <span class="pre">3)</span></code>. Entry <code class="docutils literal notranslate"><span class="pre">[i,</span> <span class="pre">j]</span></code> points
+from bead <code class="docutils literal notranslate"><span class="pre">i</span></code> to the nearest image of bead <code class="docutils literal notranslate"><span class="pre">j</span></code>. The diagonal is
+zero and opposite entries are negatives, including at a half-box tie.</p>
+</dd>
+</dl>
+<p>Recompute this snapshot after a translation before using it for forces
+or a new mobility evaluation. See <a class="reference internal" href="diffusion.html#module-pyBrown.diffusion" title="pyBrown.diffusion"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyBrown.diffusion</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.bead.compute_pointer_immobile_pbc_matrix">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">compute_pointer_immobile_pbc_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mobile_beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">immobile_beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#compute_pointer_immobile_pbc_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.compute_pointer_immobile_pbc_matrix" title="Link to this definition"></a></dt>
+<dd><p>Compute rectangular geometry for mobile–fixed pairs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mobile_beads</strong> – Ordered list of the <code class="docutils literal notranslate"><span class="pre">M</span></code> moving particles.</p></li>
+<li><p><strong>immobile_beads</strong> – Ordered list of the <code class="docutils literal notranslate"><span class="pre">K</span></code> fixed particles.</p></li>
+<li><p><strong>box_length</strong> (<em>float</em>) – Positive cubic cell edge in Å.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A float64 array of shape <code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">K,</span> <span class="pre">3)</span></code> in Å. Entry <code class="docutils literal notranslate"><span class="pre">[i,</span> <span class="pre">j]</span></code>
+points from mobile row <code class="docutils literal notranslate"><span class="pre">i</span></code> to fixed column <code class="docutils literal notranslate"><span class="pre">j</span></code>. Negate the entry
+for the reverse direction.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.bead.distance">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">distance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.distance" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">distance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#distance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.distance" title="Link to this definition"></a></dt>
+<dd><p>Return the Euclidean center distance in Å using the two stored positions.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.bead.distance_pbc">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">distance_pbc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_size</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.distance_pbc" title="Permalink to this definition"></a></dt>
-<dd><p>Computes the distance between <cite>bead1</cite> and <cite>bead2</cite> (its closest translational replica)</p>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">distance_pbc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_size</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#distance_pbc"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.distance_pbc" title="Link to this definition"></a></dt>
+<dd><p>Return the norm of <a class="reference internal" href="#pyBrown.bead.pointer_pbc" title="pyBrown.bead.pointer_pbc"><code class="xref py py-func docutils literal notranslate"><span class="pre">pointer_pbc()</span></code></a> in a cubic cell of edge <code class="docutils literal notranslate"><span class="pre">box_size</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.bead.pole_distance_pbc">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">pole_distance_pbc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_size</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#pole_distance_pbc"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.pole_distance_pbc" title="Link to this definition"></a></dt>
+<dd><p>Return the pole-to-center distance in Å using <a class="reference internal" href="#pyBrown.bead.pole_pointer_pbc" title="pyBrown.bead.pole_pointer_pbc"><code class="xref py py-func docutils literal notranslate"><span class="pre">pole_pointer_pbc()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.bead.overlap">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">overlap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#overlap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.overlap" title="Link to this definition"></a></dt>
+<dd><p>Test whether two spheres touch or overlap using their stored centers and hydrodynamic radii.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.bead.overlap_pbc">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">overlap_pbc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#overlap_pbc"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.overlap_pbc" title="Link to this definition"></a></dt>
+<dd><p>Test the minimum-image center distance against the contact cutoff.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>bead1</strong> (class: <cite>pyBrown.bead.Bead</cite>) – bead</p></li>
-<li><p><strong>bead2</strong> (class: <cite>pyBrown.bead.Bead</cite>) – bead</p></li>
-<li><p><strong>box_size</strong> (<cite>float</cite>) – simulation box length</p></li>
+<li><p><strong>box_size</strong> (<em>float</em>) – Positive cubic cell edge in Å.</p></li>
+<li><p><strong>epsilon</strong> (<em>float</em>) – Extra surface gap in Å. Positive values keep the
+spheres farther apart. Negative values allow some penetration.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>distance</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Whether <span class="math notranslate nohighlight">\(r_{12}\leq a_1+a_2+\epsilon\)</span>. Equality counts
+as overlap. This pair test does not consult the bond lists.</p>
 </dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p><cite>float</cite></p>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.bead.build_connection_matrix">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">build_connection_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#build_connection_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.build_connection_matrix" title="Link to this definition"></a></dt>
+<dd><p>Mark the pairs excluded from hard-sphere checks and reflections.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>beads</strong> – Full bead list, including fixed particles.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Symmetric integer array of shape <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">N)</span></code> with ones for
+bonded pairs and pairs of two fixed beads. Rebuild the mask when
+mobility or connectivity changes.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.bead.check_overlaps">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">check_overlaps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap_treshold</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connection_matrix</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#check_overlaps"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.check_overlaps" title="Link to this definition"></a></dt>
+<dd><p>Stop at the first non-excluded pair at or inside the contact cutoff.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>beads</strong> – All beads in the same order used to build the mask.</p></li>
+<li><p><strong>box_length</strong> (<em>float</em>) – Positive cubic cell edge in Å.</p></li>
+<li><p><strong>overlap_treshold</strong> (<em>float</em>) – Signed surface gap in Å. This spelling
+matches the input keyword. The cutoff is inclusive.</p></li>
+<li><p><strong>connection_matrix</strong> – C-int mask from <a class="reference internal" href="#pyBrown.bead.build_connection_matrix" title="pyBrown.bead.build_connection_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_connection_matrix()</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Whether any eligible pair satisfies the <a class="reference internal" href="#pyBrown.bead.overlap_pbc" title="pyBrown.bead.overlap_pbc"><code class="xref py py-func docutils literal notranslate"><span class="pre">overlap_pbc()</span></code></a> test.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ValueError</strong> – The mask does not contain <code class="docutils literal notranslate"><span class="pre">N*N</span></code> values.</p></li>
+<li><p><strong>TypeError</strong> – Its dtype differs from <code class="docutils literal notranslate"><span class="pre">numpy.intc</span></code>.</p></li>
+</ul>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.bead.get_bead_with_id">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">get_bead_with_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.get_bead_with_id" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">get_bead_with_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#get_bead_with_id"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.get_bead_with_id" title="Link to this definition"></a></dt>
+<dd><p>Return the first list index whose <code class="docutils literal notranslate"><span class="pre">bead_id</span></code> matches, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if absent.</p>
+<p>Use the result to index the same list. IDs from a structure file need
+not be consecutive or coincide with indices in a mobile subset.</p>
+</dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.bead.overlap">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">overlap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.overlap" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.bead.overlap_pbc">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">overlap_pbc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.overlap_pbc" title="Permalink to this definition"></a></dt>
-<dd><p>Checks if there is an overlap between <cite>bead1</cite> and <cite>bead2</cite> (its closest translational replica)</p>
+<dt class="sig sig-object py" id="pyBrown.bead.require_reflection_library">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">require_reflection_library</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#require_reflection_library"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.require_reflection_library" title="Link to this definition"></a></dt>
+<dd><p>Check that the loaded native library exports the contact search.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>bead1</strong> (class: <cite>pyBrown.bead.Bead</cite>) – bead</p></li>
-<li><p><strong>bead2</strong> (class: <cite>pyBrown.bead.Bead</cite>) – bead</p></li>
-<li><p><strong>box_size</strong> (<cite>float</cite>) – simulation box length</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>do beads overlap?</p>
-</dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p><cite>bool</cite></p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – Rebuild and reinstall <code class="docutils literal notranslate"><span class="pre">libpyBrown</span></code> before using
+<code class="docutils literal notranslate"><span class="pre">collision_method=&quot;reflect&quot;</span></code> if the required symbol is absent.</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.bead.pointer">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">pointer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.pointer" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.bead.pointer_pbc">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">pointer_pbc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_size</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.pointer_pbc" title="Permalink to this definition"></a></dt>
-<dd><p>Computes the voctor pointing from <cite>bead1</cite> to <cite>bead2</cite> (its closest translational replica)</p>
+<dt class="sig sig-object py" id="pyBrown.bead.reflect_sphere_step">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">reflect_sphere_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mobile_indices</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connections</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">displacement</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">diffusion</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_events</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#reflect_sphere_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.reflect_sphere_step" title="Link to this definition"></a></dt>
+<dd><p>Trace a proposed step through sequential hard-sphere contacts under PBC.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>bead1</strong> (class: <cite>pyBrown.bead.Bead</cite>) – bead from which the vector points</p></li>
-<li><p><strong>bead2</strong> (class: <cite>pyBrown.bead.Bead</cite>) – bead to which the vector points</p></li>
-<li><p><strong>box_size</strong> (<cite>float</cite>) – simulation box length</p></li>
+<li><p><strong>beads</strong> – Full list of beads at the start of the proposal.</p></li>
+<li><p><strong>mobile_indices</strong> – Indices of the <code class="docutils literal notranslate"><span class="pre">M</span></code> mobile beads in displacement order.</p></li>
+<li><p><strong>connections</strong> – Full exclusion mask from <a class="reference internal" href="#pyBrown.bead.build_connection_matrix" title="pyBrown.bead.build_connection_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_connection_matrix()</span></code></a>.</p></li>
+<li><p><strong>box_length</strong> (<em>float</em>) – Positive cubic cell edge in Å.</p></li>
+<li><p><strong>gap</strong> (<em>float</em>) – Extra distance added to the sum of radii in Å.</p></li>
+<li><p><strong>displacement</strong> – Proposed displacement in Å with <code class="docutils literal notranslate"><span class="pre">3M</span></code> components.</p></li>
+<li><p><strong>diffusion</strong> – Length-<code class="docutils literal notranslate"><span class="pre">3M</span></code> diagonal or dense <code class="docutils literal notranslate"><span class="pre">(3M,</span> <span class="pre">3M)</span></code> diffusion
+matrix frozen at the start of the move.</p></li>
+<li><p><strong>max_events</strong> (<em>int</em>) – Maximum number of contacts to resolve in this call.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>pointing vector</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>New unwrapped mobile coordinates of shape <code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">3)</span></code> in Å.
+The input coordinates and proposed displacement stay unchanged.</p>
 </dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p>class: <cite>numpy.ndarray(3)</cite></p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ValueError</strong> – Dimensions or numerical inputs are invalid, a segment
+is excessive or diffusion along the contact normal is nonpositive.</p></li>
+<li><p><strong>RuntimeError</strong> – The library lacks contact support, the event limit
+is exceeded or a reflected path ends in an unresolved overlap.</p></li>
+</ul>
 </dd>
 </dl>
+<p>The C kernel finds the earliest approaching contact along each segment.
+Python advances to that event and reflects the unused proposal along
+<span class="math notranslate nohighlight">\(Dg\)</span>, with <span class="math notranslate nohighlight">\(g\)</span> the contact normal in mobile coordinates.
+No new random numbers are drawn. See <a class="reference internal" href="../getting_started/preparing_input.html#sphere-reflections"><span class="std std-ref">Hard-sphere collisions</span></a> for the
+finite-step limitations.</p>
 </dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.bead.pole_distance_pbc">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">pole_distance_pbc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_size</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.pole_distance_pbc" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.bead.pole_pointer">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">pole_pointer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.pole_pointer" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.bead.pole_pointer_pbc">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">pole_pointer_pbc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_size</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.bead.pole_pointer_pbc" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
 
 </section>
 
@@ -348,14 +481,16 @@ opposite direction and <cite>0</cite> if the particle does not go through the pl
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="../getting_started/custom_potentials.html" class="btn btn-neutral float-left" title="Custom potentials" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="box.html" class="btn btn-neutral float-right" title="Box" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="box.html" class="btn btn-neutral float-left" title="Box" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="plane.html" class="btn btn-neutral float-right" title="Plane" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2021, Tomasz Skóra.</p>
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

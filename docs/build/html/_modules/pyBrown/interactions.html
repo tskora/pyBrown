@@ -1,0 +1,1114 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyBrown.interactions &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyBrown.interactions</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyBrown.interactions</h1><div class="highlight"><pre>
+<span></span><span class="c1"># pyBrown is a Brownian and Stokesian dynamics simulation tool</span>
+<span class="c1"># Copyright (C) 2021  Tomasz Skora (tskora@ichf.edu.pl)</span>
+<span class="c1">#</span>
+<span class="c1"># This program is free software: you can redistribute it and/or modify</span>
+<span class="c1"># it under the terms of the GNU General Public License as published by</span>
+<span class="c1"># the Free Software Foundation, either version 3 of the License, or</span>
+<span class="c1"># (at your option) any later version.</span>
+<span class="c1">#</span>
+<span class="c1"># This program is distributed in the hope that it will be useful,</span>
+<span class="c1"># but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="c1"># MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="c1"># GNU General Public License for more details.</span>
+<span class="c1">#</span>
+<span class="c1"># You should have received a copy of the GNU General Public License</span>
+<span class="c1"># along with this program.  If not, see https://www.gnu.org/licenses.</span>
+
+<span class="sa">r</span><span class="sd">"""Evaluate forces and energies for the current bead geometry.</span>
+
+<span class="sd">Pair callbacks receive the vector from the first bead to the second.</span>
+<span class="sd">They return the **force on the first bead**. With this choice of direction,</span>
+<span class="sd">a radial potential :math:`U(r)` gives :math:`F_1=U'(r)\,\hat r_{12}`.</span>
+<span class="sd">The accumulator adds the opposite force to the second bead when it moves.</span>
+
+<span class="sd">All distances are in Å. Callback energies use the selected energy unit</span>
+<span class="sd">and forces use that unit per Å. The driver converts the summed forces</span>
+<span class="sd">to J/Å in :class:`pyBrown.box.Box`. The helpers at the end of this module</span>
+<span class="sd">convert energies per molecule as well as arrays of force components.</span>
+
+<span class="sd">.. rubric:: A stretched bond</span>
+
+<span class="sd">A spring stretched from 2 Å to 3 Å with force constant 4 pulls bead</span>
+<span class="sd">1 along the positive x axis. Store the bond parameters on one endpoint.</span>
+
+<span class="sd">&gt;&gt;&gt; import numpy as np</span>
+<span class="sd">&gt;&gt;&gt; from pyBrown.bead import Bead, compute_pointer_pbc_matrix</span>
+<span class="sd">&gt;&gt;&gt; from pyBrown.interactions import Interactions, harmonic_bond_force, harmonic_bond_energy</span>
+<span class="sd">&gt;&gt;&gt; a = Bead([0., 0., 0.], 0.5, bead_id=10)</span>
+<span class="sd">&gt;&gt;&gt; b = Bead([3., 0., 0.], 0.5, bead_id=20)</span>
+<span class="sd">&gt;&gt;&gt; a.bonded_with.append(20)</span>
+<span class="sd">&gt;&gt;&gt; a.bonded_how[20] = [2., 4.]</span>
+<span class="sd">&gt;&gt;&gt; spring = Interactions(harmonic_bond_force, harmonic_bond_energy, bonded=True)</span>
+<span class="sd">&gt;&gt;&gt; F = np.zeros(6)</span>
+<span class="sd">&gt;&gt;&gt; rij = compute_pointer_pbc_matrix([a, b], 30.)</span>
+<span class="sd">&gt;&gt;&gt; energy = spring.compute_forces_and_energy([a, b], rij, F)</span>
+<span class="sd">&gt;&gt;&gt; float(energy), F.tolist()</span>
+<span class="sd">(2.0, [4.0, 0.0, 0.0, -4.0, 0.0, 0.0])</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">angle_pbc</span><span class="p">,</span> <span class="n">get_bead_with_id</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Interactions">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.Interactions">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Interactions</span><span class="p">():</span>
+<span class="w">	</span><span class="sd">"""Pair a force callback with its energy callback and select which beads to visit.</span>
+
+<span class="sd">	:param force_function: Callable returning three components for one bead</span>
+<span class="sd">	    or a pair, or nine components for a bonded angle.</span>
+<span class="sd">	:param energy_function: Callable accepting the same arguments and returning</span>
+<span class="sd">	    the scalar energy of one term.</span>
+<span class="sd">	:param dict auxiliary_force_parameters: Extra arguments passed by keyword</span>
+<span class="sd">	    to both callbacks.</span>
+<span class="sd">	:param bool bonded: Read the interaction partners from bead connectivity.</span>
+<span class="sd">	    Nonbonded pairs are visited regardless of the hard-sphere exclusion mask.</span>
+<span class="sd">	:param int how_many_body: Number of participants. Supported cases are one</span>
+<span class="sd">	    nonbonded bead, a bonded or nonbonded pair, and a bonded triplet.</span>
+
+<span class="sd">	See :ref:`custom-potentials` for the names and argument order of</span>
+<span class="sd">	user-defined functions.</span>
+<span class="sd">	"""</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">force_function</span><span class="p">,</span> <span class="n">energy_function</span><span class="p">,</span> <span class="n">auxiliary_force_parameters</span> <span class="o">=</span> <span class="p">{},</span> <span class="n">bonded</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">how_many_body</span> <span class="o">=</span> <span class="mi">2</span><span class="p">):</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">force</span> <span class="o">=</span> <span class="n">force_function</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">energy</span> <span class="o">=</span> <span class="n">energy_function</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span> <span class="o">=</span> <span class="n">auxiliary_force_parameters</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">bonded</span> <span class="o">=</span> <span class="n">bonded</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">how_many_body</span> <span class="o">=</span> <span class="n">how_many_body</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Interactions.compute_forces_and_energy">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.Interactions.compute_forces_and_energy">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">compute_forces_and_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">F</span><span class="p">,</span> <span class="n">immobile_beads</span> <span class="o">=</span> <span class="p">[],</span> <span class="n">pointers_mobile_immobile</span> <span class="o">=</span> <span class="p">[]):</span>
+<span class="w">		</span><span class="sd">"""Add all contributions from this interaction to an existing force array.</span>
+
+<span class="sd">		:param mobile_beads: Ordered list of the ``M`` mobile beads.</span>
+<span class="sd">		:param pointers_mobile: Mobile-to-mobile vectors of shape ``(M, M, 3)``.</span>
+<span class="sd">		:param F: Writable floating-point array of length ``3M``. Values already</span>
+<span class="sd">		    present, such as the external field, are retained and incremented.</span>
+<span class="sd">		:param immobile_beads: Ordered list of the ``K`` fixed beads.</span>
+<span class="sd">		:param pointers_mobile_immobile: Mobile-to-fixed vectors of shape</span>
+<span class="sd">		    ``(M, K, 3)`` when fixed beads participate.</span>
+<span class="sd">		:returns: The summed potential energy of the visited terms. Terms</span>
+<span class="sd">		    involving only fixed beads are omitted.</span>
+<span class="sd">		:raises AssertionError: The force vector length differs from ``3M``.</span>
+
+<span class="sd">		A nonbonded pair is evaluated once. For bonded terms each topology</span>
+<span class="sd">		record is evaluated once, so duplicate records double the contribution.</span>
+<span class="sd">		"""</span>
+
+		<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">F</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">),</span> <span class="s1">'ERROR: invalid length of force vector'</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">how_many_body</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">bonded</span><span class="p">:</span>
+
+				<span class="nb">print</span><span class="p">(</span><span class="s1">'not implemented'</span><span class="p">)</span>
+
+				<span class="mi">1</span><span class="o">/</span><span class="mi">0</span>
+
+			<span class="k">elif</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">bonded</span><span class="p">:</span>
+
+				<span class="n">E</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_1B_nonbonded_force_and_energy</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">F</span><span class="p">)</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">how_many_body</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">bonded</span><span class="p">:</span>
+
+				<span class="n">E</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_2B_bonded_force_and_energy</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">F</span><span class="p">)</span>
+
+			<span class="k">elif</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">bonded</span><span class="p">:</span>
+
+				<span class="n">E</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_2B_nonbonded_force_and_energy</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">F</span><span class="p">)</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">how_many_body</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">bonded</span><span class="p">:</span>
+
+				<span class="n">E</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_3B_bonded_force_and_energy</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">F</span><span class="p">)</span>
+
+			<span class="k">elif</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">bonded</span><span class="p">:</span>
+
+				<span class="nb">print</span><span class="p">(</span><span class="s1">'not implemented'</span><span class="p">)</span>
+
+				<span class="mi">1</span><span class="o">/</span><span class="mi">0</span>
+
+		<span class="k">return</span> <span class="n">E</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_1B_nonbonded_force_and_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">F</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Evaluate a single-particle potential on each mobile center."""</span>
+
+		<span class="n">E</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">)):</span>
+
+			<span class="n">f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_1B_force</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+
+			<span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">+=</span> <span class="n">f</span>
+
+			<span class="n">E</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_1B_energy</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+
+		<span class="k">return</span> <span class="n">E</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_2B_bonded_force_and_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">F</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Resolve each stored partner ID in the mobile and fixed lists.</span>
+
+<span class="sd">		A record owned by a fixed bead needs the negative of the mobile-to-fixed</span>
+<span class="sd">		pointer. Only the mobile side of such a pair receives a force entry.</span>
+<span class="sd">		"""</span>
+
+		<span class="n">E</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">)):</span>
+
+			<span class="n">beadi</span> <span class="o">=</span> <span class="n">mobile_beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+			<span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="n">beadi</span><span class="o">.</span><span class="n">bonded_with</span><span class="p">:</span>
+
+				<span class="n">j</span> <span class="o">=</span> <span class="n">get_bead_with_id</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">idx</span><span class="p">)</span>
+
+				<span class="k">if</span> <span class="n">j</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+
+					<span class="n">beadj</span> <span class="o">=</span> <span class="n">mobile_beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+					<span class="n">pointerij</span> <span class="o">=</span> <span class="n">pointers_mobile</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+
+					<span class="n">f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_2B_force</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">)</span>
+
+					<span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">+=</span> <span class="n">f</span>
+
+					<span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">j</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">-=</span> <span class="n">f</span>
+
+					<span class="n">E</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_2B_energy</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">)</span>
+
+				<span class="k">else</span><span class="p">:</span>
+
+					<span class="n">j</span> <span class="o">=</span> <span class="n">get_bead_with_id</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">,</span> <span class="n">idx</span><span class="p">)</span>
+
+					<span class="n">beadj</span> <span class="o">=</span> <span class="n">immobile_beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+					<span class="n">pointerij</span> <span class="o">=</span> <span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+
+					<span class="n">f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_2B_force</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">)</span>
+
+					<span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">+=</span> <span class="n">f</span>
+
+					<span class="n">E</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_2B_energy</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">)</span>
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">)):</span>
+
+			<span class="n">beadi</span> <span class="o">=</span> <span class="n">immobile_beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+			<span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="n">beadi</span><span class="o">.</span><span class="n">bonded_with</span><span class="p">:</span>
+
+				<span class="n">j</span> <span class="o">=</span> <span class="n">get_bead_with_id</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">idx</span><span class="p">)</span>
+
+				<span class="k">if</span> <span class="n">j</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+
+					<span class="n">beadj</span> <span class="o">=</span> <span class="n">mobile_beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+					<span class="n">pointerij</span> <span class="o">=</span> <span class="o">-</span><span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">]</span>
+
+					<span class="n">f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_2B_force</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">)</span>
+
+					<span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">j</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">-=</span> <span class="n">f</span>
+
+					<span class="n">E</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_2B_energy</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">)</span>
+
+		<span class="k">return</span> <span class="n">E</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_2B_nonbonded_force_and_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">F</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Visit the strict lower triangle of mobile pairs, then all mobile–fixed pairs."""</span>
+
+		<span class="n">E</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">)):</span>
+
+			<span class="n">beadi</span> <span class="o">=</span> <span class="n">mobile_beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+			<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+
+				<span class="n">beadj</span> <span class="o">=</span> <span class="n">mobile_beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+				<span class="n">pointerij</span> <span class="o">=</span> <span class="n">pointers_mobile</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+
+				<span class="n">f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_2B_force</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">)</span>
+
+				<span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">+=</span> <span class="n">f</span>
+
+				<span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">j</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">-=</span> <span class="n">f</span>
+
+				<span class="n">E</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_2B_energy</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">)</span>
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">)):</span>
+
+			<span class="n">beadi</span> <span class="o">=</span> <span class="n">mobile_beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+			<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">)):</span>
+
+				<span class="n">beadj</span> <span class="o">=</span> <span class="n">immobile_beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+				<span class="n">pointerij</span> <span class="o">=</span> <span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+
+				<span class="n">f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_2B_force</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">)</span>
+
+				<span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">+=</span> <span class="n">f</span>
+
+				<span class="n">E</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_2B_energy</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">)</span>
+
+		<span class="k">return</span> <span class="n">E</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_3B_bonded_force_and_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">F</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Resolve ordered angle records and scatter each force triple to its mobile row.</span>
+
+<span class="sd">		The middle particle is the vertex. If two fixed beads share a term,</span>
+<span class="sd">		their relative vector is inferred from the two mobile–fixed vectors.</span>
+<span class="sd">		"""</span>
+
+		<span class="n">E</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">)):</span>
+
+			<span class="n">beadi</span> <span class="o">=</span> <span class="n">mobile_beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+			<span class="k">for</span> <span class="n">idx1</span><span class="p">,</span> <span class="n">idx2</span> <span class="ow">in</span> <span class="n">beadi</span><span class="o">.</span><span class="n">angled_with</span><span class="p">:</span>
+
+				<span class="n">j</span> <span class="o">=</span> <span class="n">get_bead_with_id</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">idx1</span><span class="p">)</span>
+
+				<span class="n">k</span> <span class="o">=</span> <span class="n">get_bead_with_id</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">idx2</span><span class="p">)</span>
+
+				<span class="k">if</span> <span class="n">j</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+
+					<span class="n">beadj</span> <span class="o">=</span> <span class="n">mobile_beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+					<span class="n">pointerij</span> <span class="o">=</span> <span class="n">pointers_mobile</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+
+				<span class="k">else</span><span class="p">:</span>
+
+					<span class="n">j</span> <span class="o">=</span> <span class="n">get_bead_with_id</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">,</span> <span class="n">idx1</span><span class="p">)</span>
+
+					<span class="n">beadj</span> <span class="o">=</span> <span class="n">immobile_beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+					<span class="n">pointerij</span> <span class="o">=</span> <span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+
+				<span class="k">if</span> <span class="n">k</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+
+					<span class="n">beadk</span> <span class="o">=</span> <span class="n">mobile_beads</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+
+					<span class="k">if</span> <span class="n">beadj</span><span class="o">.</span><span class="n">mobile</span><span class="p">:</span>
+
+						<span class="n">pointerjk</span> <span class="o">=</span> <span class="n">pointers_mobile</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">k</span><span class="p">]</span>
+
+					<span class="k">else</span><span class="p">:</span>
+
+						<span class="n">pointerjk</span> <span class="o">=</span> <span class="o">-</span><span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+
+				<span class="k">else</span><span class="p">:</span>
+
+					<span class="n">k</span> <span class="o">=</span> <span class="n">get_bead_with_id</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">,</span> <span class="n">idx2</span><span class="p">)</span>
+
+					<span class="n">beadk</span> <span class="o">=</span> <span class="n">immobile_beads</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+
+					<span class="k">if</span> <span class="n">beadj</span><span class="o">.</span><span class="n">mobile</span><span class="p">:</span>
+
+						<span class="n">pointerjk</span> <span class="o">=</span> <span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">k</span><span class="p">]</span>
+
+					<span class="k">else</span><span class="p">:</span>
+
+						<span class="n">pointerik</span> <span class="o">=</span> <span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">k</span><span class="p">]</span>
+
+						<span class="n">pointerjk</span> <span class="o">=</span> <span class="n">pointerik</span> <span class="o">-</span> <span class="n">pointerij</span>
+
+				<span class="n">f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_3B_force</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">beadk</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">,</span> <span class="n">pointerjk</span><span class="p">)</span>
+
+				<span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">+=</span> <span class="n">f</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span>
+
+				<span class="k">if</span> <span class="n">beadj</span><span class="o">.</span><span class="n">mobile</span><span class="p">:</span> <span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">j</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">+=</span> <span class="n">f</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span>
+
+				<span class="k">if</span> <span class="n">beadk</span><span class="o">.</span><span class="n">mobile</span><span class="p">:</span> <span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">k</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">k</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">+=</span> <span class="n">f</span><span class="p">[</span><span class="mi">6</span><span class="p">:]</span>
+
+				<span class="n">E</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_3B_energy</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">beadk</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">,</span> <span class="n">pointerjk</span><span class="p">)</span>
+
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">)):</span>
+
+			<span class="n">beadi</span> <span class="o">=</span> <span class="n">immobile_beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+			<span class="k">for</span> <span class="n">idx1</span><span class="p">,</span> <span class="n">idx2</span> <span class="ow">in</span> <span class="n">beadi</span><span class="o">.</span><span class="n">angled_with</span><span class="p">:</span>
+
+				<span class="n">j</span> <span class="o">=</span> <span class="n">get_bead_with_id</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">idx1</span><span class="p">)</span>
+
+				<span class="n">k</span> <span class="o">=</span> <span class="n">get_bead_with_id</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">idx2</span><span class="p">)</span>
+
+				<span class="k">if</span> <span class="n">j</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">k</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span> <span class="k">continue</span>
+
+				<span class="k">elif</span> <span class="p">(</span> <span class="n">j</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="p">)</span> <span class="ow">and</span> <span class="p">(</span> <span class="n">k</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="p">):</span>
+
+					<span class="n">beadj</span> <span class="o">=</span> <span class="n">mobile_beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+					<span class="n">beadk</span> <span class="o">=</span> <span class="n">mobile_beads</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+
+					<span class="n">pointerij</span> <span class="o">=</span> <span class="o">-</span><span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">]</span>
+
+					<span class="n">pointerjk</span> <span class="o">=</span> <span class="n">pointers_mobile</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">k</span><span class="p">]</span>
+
+				<span class="k">elif</span> <span class="n">j</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+
+					<span class="n">beadj</span> <span class="o">=</span> <span class="n">mobile_beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+					<span class="n">k</span> <span class="o">=</span> <span class="n">get_bead_with_id</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">,</span> <span class="n">idx2</span><span class="p">)</span>
+
+					<span class="n">beadk</span> <span class="o">=</span> <span class="n">immobile_beads</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+
+					<span class="n">pointerij</span> <span class="o">=</span> <span class="o">-</span><span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">]</span>
+
+					<span class="n">pointerjk</span> <span class="o">=</span> <span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">k</span><span class="p">]</span>
+
+				<span class="k">else</span><span class="p">:</span>
+
+					<span class="n">j</span> <span class="o">=</span> <span class="n">get_bead_with_id</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">,</span> <span class="n">idx1</span><span class="p">)</span>
+
+					<span class="n">beadj</span> <span class="o">=</span> <span class="n">immobile_beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+					<span class="n">beadk</span> <span class="o">=</span> <span class="n">mobile_beads</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+
+					<span class="n">pointerjk</span> <span class="o">=</span> <span class="o">-</span><span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+
+					<span class="n">pointerik</span> <span class="o">=</span> <span class="o">-</span><span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">i</span><span class="p">]</span>
+
+					<span class="n">pointerij</span> <span class="o">=</span> <span class="n">pointerik</span> <span class="o">-</span> <span class="n">pointerjk</span>
+
+				<span class="n">f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_3B_force</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">beadk</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">,</span> <span class="n">pointerjk</span><span class="p">)</span>
+
+				<span class="k">if</span> <span class="n">beadj</span><span class="o">.</span><span class="n">mobile</span><span class="p">:</span> <span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">j</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">+=</span> <span class="n">f</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span>
+
+				<span class="k">if</span> <span class="n">beadk</span><span class="o">.</span><span class="n">mobile</span><span class="p">:</span> <span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">k</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">k</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">+=</span> <span class="n">f</span><span class="p">[</span><span class="mi">6</span><span class="p">:]</span>
+
+				<span class="n">E</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_3B_energy</span><span class="p">(</span><span class="n">beadi</span><span class="p">,</span> <span class="n">beadj</span><span class="p">,</span> <span class="n">beadk</span><span class="p">,</span> <span class="n">pointerij</span><span class="p">,</span> <span class="n">pointerjk</span><span class="p">)</span>
+
+		<span class="k">return</span> <span class="n">E</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_1B_force</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bead1</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Call the single-bead force with the configured keyword parameters."""</span>
+
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_2B_force</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Return the pair force on bead 1 for the supplied displacement towards bead 2."""</span>
+
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_3B_force</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">,</span> <span class="n">pointer12</span><span class="p">,</span> <span class="n">pointer23</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Return the three ordered force triples for an angle centered on bead 2."""</span>
+
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">,</span> <span class="n">pointer12</span><span class="p">,</span> <span class="n">pointer23</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_4B_force</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">,</span> <span class="n">bead4</span><span class="p">,</span> <span class="n">pointer12</span><span class="p">,</span> <span class="n">pointer23</span><span class="p">,</span> <span class="n">pointer34</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Forward a four-bead force call. The main accumulator has no four-body traversal."""</span>
+
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">,</span> <span class="n">bead4</span><span class="p">,</span> <span class="n">pointer12</span><span class="p">,</span> <span class="n">pointer23</span><span class="p">,</span> <span class="n">pointer34</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_1B_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bead1</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Evaluate the single-bead contribution in the configured energy unit."""</span>
+
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_2B_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Evaluate one pair energy using the same geometry as the force callback."""</span>
+
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_3B_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">,</span> <span class="n">pointer12</span><span class="p">,</span> <span class="n">pointer23</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Evaluate one triplet energy using the two consecutive bond vectors."""</span>
+
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">,</span> <span class="n">pointer12</span><span class="p">,</span> <span class="n">pointer23</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_4B_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">,</span> <span class="n">bead4</span><span class="p">,</span> <span class="n">pointer12</span><span class="p">,</span> <span class="n">pointer23</span><span class="p">,</span> <span class="n">pointer34</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Forward a four-bead energy call. The main accumulator has no four-body traversal."""</span>
+
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">,</span> <span class="n">bead4</span><span class="p">,</span> <span class="n">pointer12</span><span class="p">,</span> <span class="n">pointer23</span><span class="p">,</span> <span class="n">pointer34</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+
+		<span class="n">string_template</span> <span class="o">=</span> <span class="s1">'Force: </span><span class="si">{}</span><span class="s1">, energy: </span><span class="si">{}</span><span class="s1">, auxiliary parameters: </span><span class="si">{}</span><span class="s1">; </span><span class="si">{}</span><span class="s1">-body </span><span class="si">{}</span><span class="s1">'</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">bonded</span><span class="p">:</span> <span class="n">bonded_string</span> <span class="o">=</span> <span class="s1">'bonded'</span>
+		<span class="k">else</span><span class="p">:</span> <span class="n">bonded_string</span> <span class="o">=</span> <span class="s1">'nonbonded'</span>
+
+		<span class="k">return</span> <span class="n">string_template</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">force</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">energy</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">how_many_body</span><span class="p">,</span> <span class="n">bonded_string</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="set_interactions">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.set_interactions">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">set_interactions</span><span class="p">(</span><span class="n">input_data</span><span class="p">,</span> <span class="n">beads</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Construct the list of interaction evaluators for a simulation.</span>
+
+<span class="sd">	:param dict input_data: Completed settings with Lennard-Jones and</span>
+<span class="sd">	    custom-interaction switches and their required parameters.</span>
+<span class="sd">	:param beads: All beads, including fixed participants and their connectivity.</span>
+<span class="sd">	:returns: A list of :class:`Interactions` instances. Enabled Lennard-Jones</span>
+<span class="sd">	    terms are combined, followed by any bonds, angles and custom potentials.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">interactions_for_simulation</span> <span class="o">=</span> <span class="p">[]</span>
+
+	<span class="k">if</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"lennard_jones_6"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"lennard_jones_12"</span><span class="p">]:</span>
+
+		<span class="n">_set_lennard_jones_interactions</span><span class="p">(</span><span class="n">input_data</span><span class="p">,</span> <span class="n">interactions_for_simulation</span><span class="p">)</span>
+
+	<span class="k">if</span> <span class="n">_are_bonds</span><span class="p">(</span><span class="n">beads</span><span class="p">):</span>
+
+		<span class="n">_set_harmonic_bond_interactions</span><span class="p">(</span><span class="n">input_data</span><span class="p">,</span> <span class="n">interactions_for_simulation</span><span class="p">)</span>
+
+	<span class="k">if</span> <span class="n">_are_angles</span><span class="p">(</span><span class="n">beads</span><span class="p">):</span>
+
+		<span class="n">_set_harmonic_angle_interactions</span><span class="p">(</span><span class="n">input_data</span><span class="p">,</span> <span class="n">interactions_for_simulation</span><span class="p">)</span>
+
+	<span class="k">if</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"custom_interactions"</span><span class="p">]:</span>
+
+		<span class="n">_set_custom_interactions</span><span class="p">(</span><span class="n">input_data</span><span class="p">,</span> <span class="n">interactions_for_simulation</span><span class="p">)</span>
+
+	<span class="k">return</span> <span class="n">interactions_for_simulation</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_are_bonds</span><span class="p">(</span><span class="n">beads</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return whether any bead owns a bond record."""</span>
+
+	<span class="k">for</span> <span class="n">bead</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">:</span>
+
+		<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">bead</span><span class="o">.</span><span class="n">bonded_with</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span> <span class="k">return</span> <span class="kc">True</span>
+
+	<span class="k">return</span> <span class="kc">False</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_are_angles</span><span class="p">(</span><span class="n">beads</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return whether any bead owns an ordered angle record."""</span>
+
+	<span class="k">for</span> <span class="n">bead</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">:</span>
+
+		<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">bead</span><span class="o">.</span><span class="n">angled_with</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span> <span class="k">return</span> <span class="kc">True</span>
+
+	<span class="k">return</span> <span class="kc">False</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_set_harmonic_bond_interactions</span><span class="p">(</span><span class="n">input_data</span><span class="p">,</span> <span class="n">interactions_for_simulation</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Append the harmonic spring evaluator for the recorded bonds."""</span>
+
+	<span class="n">aux_keywords</span> <span class="o">=</span> <span class="p">[</span>  <span class="p">]</span>
+
+	<span class="n">aux</span> <span class="o">=</span> <span class="p">{</span> <span class="n">keyword</span><span class="p">:</span> <span class="n">input_data</span><span class="p">[</span><span class="n">keyword</span><span class="p">]</span> <span class="k">for</span> <span class="n">keyword</span> <span class="ow">in</span> <span class="n">aux_keywords</span> <span class="p">}</span>
+
+	<span class="n">i</span> <span class="o">=</span> <span class="n">Interactions</span><span class="p">(</span><span class="n">harmonic_bond_force</span><span class="p">,</span> <span class="n">harmonic_bond_energy</span><span class="p">,</span> <span class="n">auxiliary_force_parameters</span> <span class="o">=</span> <span class="n">aux</span><span class="p">,</span> <span class="n">how_many_body</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">bonded</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+
+	<span class="n">interactions_for_simulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_set_harmonic_angle_interactions</span><span class="p">(</span><span class="n">input_data</span><span class="p">,</span> <span class="n">interactions_for_simulation</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Append the three-bead harmonic angle evaluator with its box-length argument."""</span>
+
+	<span class="k">if</span> <span class="kc">False</span><span class="p">:</span>
+
+		<span class="k">return</span>
+
+	<span class="n">aux_keywords</span> <span class="o">=</span> <span class="p">[</span> <span class="s2">"box_length"</span> <span class="p">]</span>
+
+	<span class="n">aux</span> <span class="o">=</span> <span class="p">{</span> <span class="n">keyword</span><span class="p">:</span> <span class="n">input_data</span><span class="p">[</span><span class="n">keyword</span><span class="p">]</span> <span class="k">for</span> <span class="n">keyword</span> <span class="ow">in</span> <span class="n">aux_keywords</span> <span class="p">}</span>
+
+	<span class="n">i</span> <span class="o">=</span> <span class="n">Interactions</span><span class="p">(</span><span class="n">harmonic_angle_force</span><span class="p">,</span> <span class="n">harmonic_angle_energy</span><span class="p">,</span> <span class="n">auxiliary_force_parameters</span> <span class="o">=</span> <span class="n">aux</span><span class="p">,</span> <span class="n">how_many_body</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">bonded</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+
+	<span class="n">interactions_for_simulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_set_lennard_jones_interactions</span><span class="p">(</span><span class="n">input_data</span><span class="p">,</span> <span class="n">interactions_for_simulation</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Choose one pair evaluator for the enabled attractive and repulsive terms."""</span>
+
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"lennard_jones_6"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"lennard_jones_12"</span><span class="p">]:</span>
+
+		<span class="k">return</span>
+
+	<span class="n">aux_keywords</span> <span class="o">=</span> <span class="p">[</span> <span class="s2">"lennard_jones_alpha"</span> <span class="p">]</span>
+
+	<span class="n">aux</span> <span class="o">=</span> <span class="p">{</span> <span class="n">keyword</span><span class="p">:</span> <span class="n">input_data</span><span class="p">[</span><span class="n">keyword</span><span class="p">]</span> <span class="k">for</span> <span class="n">keyword</span> <span class="ow">in</span> <span class="n">aux_keywords</span> <span class="p">}</span>
+
+	<span class="k">if</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"lennard_jones_6"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"lennard_jones_12"</span><span class="p">]:</span>
+
+		<span class="n">i</span> <span class="o">=</span> <span class="n">Interactions</span><span class="p">(</span><span class="n">LJ_6_12_force</span><span class="p">,</span> <span class="n">LJ_6_12_energy</span><span class="p">,</span> <span class="n">auxiliary_force_parameters</span> <span class="o">=</span> <span class="n">aux</span><span class="p">,</span> <span class="n">how_many_body</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">bonded</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+
+	<span class="k">elif</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"lennard_jones_6"</span><span class="p">]:</span>
+
+		<span class="n">i</span> <span class="o">=</span> <span class="n">Interactions</span><span class="p">(</span><span class="n">LJ_6_attractive_force</span><span class="p">,</span> <span class="n">LJ_6_attractive_energy</span><span class="p">,</span> <span class="n">auxiliary_force_parameters</span> <span class="o">=</span> <span class="n">aux</span><span class="p">,</span> <span class="n">how_many_body</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">bonded</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+
+	<span class="k">elif</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"lennard_jones_12"</span><span class="p">]:</span>
+
+		<span class="n">i</span> <span class="o">=</span> <span class="n">Interactions</span><span class="p">(</span><span class="n">LJ_12_repulsive_force</span><span class="p">,</span> <span class="n">LJ_12_repulsive_energy</span><span class="p">,</span> <span class="n">auxiliary_force_parameters</span> <span class="o">=</span> <span class="n">aux</span><span class="p">,</span> <span class="n">how_many_body</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">bonded</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+
+	<span class="n">interactions_for_simulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_set_custom_interactions</span><span class="p">(</span><span class="n">input_data</span><span class="p">,</span> <span class="n">interactions_for_simulation</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Import a trusted user module and pair its force and energy callbacks by name.</span>
+
+<span class="sd">	The penultimate name component supplies the body count. A separate</span>
+<span class="sd">	``bonded`` component selects connectivity-based traversal.</span>
+<span class="sd">	"""</span>
+
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"custom_interactions"</span><span class="p">]:</span>
+
+		<span class="k">return</span>
+
+	<span class="n">filename</span> <span class="o">=</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"custom_interactions_filename"</span><span class="p">]</span>
+
+	<span class="n">modulename</span> <span class="o">=</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"custom_interactions_filename"</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+	<span class="n">filename_location</span> <span class="o">=</span> <span class="s1">'/'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"custom_interactions_filename"</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="p">)</span>
+
+	<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">filename_location</span><span class="p">)</span>
+
+	<span class="n">aux</span> <span class="o">=</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"auxiliary_custom_interactions_keywords"</span><span class="p">]</span>
+
+	<span class="n">custom_module</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span> <span class="n">modulename</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="p">)</span>
+
+	<span class="n">energy_functions</span> <span class="o">=</span> <span class="p">[</span> <span class="n">function_name</span> <span class="k">for</span> <span class="n">function_name</span> <span class="ow">in</span> <span class="nb">dir</span><span class="p">(</span><span class="n">custom_module</span><span class="p">)</span> <span class="k">if</span> <span class="n">function_name</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"_"</span> <span class="k">if</span> <span class="n">function_name</span><span class="p">[</span><span class="o">-</span><span class="mi">6</span><span class="p">:]</span> <span class="o">==</span> <span class="s2">"energy"</span> <span class="p">]</span>
+
+	<span class="n">force_functions</span> <span class="o">=</span> <span class="p">[</span> <span class="n">function_name</span> <span class="k">for</span> <span class="n">function_name</span> <span class="ow">in</span> <span class="nb">dir</span><span class="p">(</span><span class="n">custom_module</span><span class="p">)</span> <span class="k">if</span> <span class="n">function_name</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"_"</span> <span class="k">if</span> <span class="n">function_name</span><span class="p">[</span><span class="o">-</span><span class="mi">5</span><span class="p">:]</span> <span class="o">==</span> <span class="s2">"force"</span> <span class="p">]</span>
+
+	<span class="n">energy_dictionary</span> <span class="o">=</span> <span class="p">{</span> <span class="n">e</span><span class="p">[:</span><span class="o">-</span><span class="mi">6</span><span class="p">]:</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">energy_functions</span> <span class="p">}</span>
+
+	<span class="n">force_dictionary</span> <span class="o">=</span> <span class="p">{</span> <span class="n">f</span><span class="p">[:</span><span class="o">-</span><span class="mi">5</span><span class="p">]:</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">force_functions</span> <span class="p">}</span>
+
+	<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">energy_functions</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">force_functions</span><span class="p">),</span> <span class="s2">"""unequal number of energy and force </span>
+<span class="s2">															 functions in custom interactions file"""</span>
+
+	<span class="k">assert</span> <span class="n">energy_dictionary</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">==</span> <span class="n">force_dictionary</span><span class="o">.</span><span class="n">keys</span><span class="p">(),</span> <span class="s2">"""different names of force and</span>
+<span class="s2">																  energy functions in custom </span>
+<span class="s2">																  interactions file"""</span>
+
+	<span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">energy_dictionary</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+
+		<span class="k">if</span> <span class="s2">"bonded"</span> <span class="ow">in</span> <span class="n">key</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'_'</span><span class="p">):</span> <span class="n">bonded</span> <span class="o">=</span> <span class="kc">True</span>
+		<span class="k">else</span><span class="p">:</span> <span class="n">bonded</span> <span class="o">=</span> <span class="kc">False</span>
+
+		<span class="n">how_many_body</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span> <span class="n">key</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'_'</span><span class="p">)[</span><span class="o">-</span><span class="mi">2</span><span class="p">][:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="p">)</span>
+
+		<span class="n">ff</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span> <span class="s1">'custom_module.'</span> <span class="o">+</span> <span class="n">force_dictionary</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="p">)</span>
+
+		<span class="n">ef</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span> <span class="s1">'custom_module.'</span> <span class="o">+</span> <span class="n">energy_dictionary</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="p">)</span>
+
+		<span class="n">interactions_for_simulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="n">Interactions</span><span class="p">(</span><span class="n">ff</span><span class="p">,</span> <span class="n">ef</span><span class="p">,</span> <span class="n">aux</span><span class="p">,</span> <span class="n">bonded</span> <span class="o">=</span> <span class="n">bonded</span><span class="p">,</span> <span class="n">how_many_body</span> <span class="o">=</span> <span class="n">how_many_body</span><span class="p">)</span> <span class="p">)</span>
+
+	<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="harmonic_bond_force">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.harmonic_bond_force">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">harmonic_bond_force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">):</span>
+<span class="w">	</span><span class="sa">r</span><span class="sd">"""Return :math:`k(r-r_0)\hat r_{12}` on bead 1 for a nonzero bond vector.</span>
+
+<span class="sd">	:param bead1: Owner of the bond record ``[r0, k]``.</span>
+<span class="sd">	:param bead2: Partner whose ID selects the record on ``bead1``.</span>
+<span class="sd">	:param pointer: Displacement from the first to the second bead in Å.</span>
+<span class="sd">	:returns: A three-component force towards the partner for a stretched bond.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">dist_eq</span><span class="p">,</span> <span class="n">force_constant</span> <span class="o">=</span> <span class="n">bead1</span><span class="o">.</span><span class="n">bonded_how</span><span class="p">[</span><span class="n">bead2</span><span class="o">.</span><span class="n">bead_id</span><span class="p">]</span>
+
+	<span class="n">dist2</span> <span class="o">=</span> <span class="n">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer</span><span class="p">)</span>
+
+	<span class="n">dist</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2</span><span class="p">)</span>
+
+	<span class="n">versor</span> <span class="o">=</span> <span class="n">pointer</span> <span class="o">/</span> <span class="n">dist</span>
+
+	<span class="k">return</span> <span class="n">versor</span> <span class="o">*</span> <span class="n">force_constant</span> <span class="o">*</span> <span class="p">(</span><span class="n">dist</span> <span class="o">-</span> <span class="n">dist_eq</span><span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="harmonic_bond_energy">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.harmonic_bond_energy">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">harmonic_bond_energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return :math:`k(r-r_0)^2/2` for one recorded bond.</span>
+
+<span class="sd">	The distance is the norm of ``pointer``. The parameters are read from</span>
+<span class="sd">	``bead1.bonded_how[bead2.bead_id]`` in Å and energy per Å².</span>
+<span class="sd">	"""</span>
+
+	<span class="n">dist_eq</span><span class="p">,</span> <span class="n">force_constant</span> <span class="o">=</span> <span class="n">bead1</span><span class="o">.</span><span class="n">bonded_how</span><span class="p">[</span><span class="n">bead2</span><span class="o">.</span><span class="n">bead_id</span><span class="p">]</span>
+
+	<span class="n">dist2</span> <span class="o">=</span> <span class="n">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer</span><span class="p">)</span>
+
+	<span class="n">dist</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2</span><span class="p">)</span>
+
+	<span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">force_constant</span> <span class="o">*</span> <span class="p">(</span><span class="n">dist</span> <span class="o">-</span> <span class="n">dist_eq</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="harmonic_angle_force">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.harmonic_angle_force">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">harmonic_angle_force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">,</span> <span class="n">pointer12</span><span class="p">,</span> <span class="n">pointer23</span><span class="p">,</span> <span class="n">box_length</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Compute the nine force components of a harmonic angle centered on bead 2.</span>
+
+<span class="sd">	:param bead1: Owner of the angle record, keyed by the other two IDs.</span>
+<span class="sd">	:param bead2: Vertex of the angle.</span>
+<span class="sd">	:param bead3: Last bead in the ordered triplet.</span>
+<span class="sd">	:param pointer12: Displacement from bead 1 to 2 in Å.</span>
+<span class="sd">	:param pointer23: Displacement from bead 2 to 3 in Å.</span>
+<span class="sd">	:param box_length: Kept for the callback interface. The supplied vectors</span>
+<span class="sd">	    already incorporate the desired periodic images.</span>
+<span class="sd">	:returns: Flat vector ordered as three components each for beads 1, 2 and 3.</span>
+
+<span class="sd">	Use nonzero bond lengths and avoid collinear triplets. The expression</span>
+<span class="sd">	contains the reciprocal sine of the bond angle.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">angle_eq</span><span class="p">,</span> <span class="n">force_constant</span> <span class="o">=</span> <span class="n">bead1</span><span class="o">.</span><span class="n">angled_how</span><span class="p">[(</span><span class="n">bead2</span><span class="o">.</span><span class="n">bead_id</span><span class="p">,</span> <span class="n">bead3</span><span class="o">.</span><span class="n">bead_id</span><span class="p">)]</span>
+
+	<span class="n">angle</span> <span class="o">=</span> <span class="n">angle_pbc</span><span class="p">(</span><span class="n">pointer12</span><span class="p">,</span> <span class="n">pointer23</span><span class="p">)</span>
+
+	<span class="n">angle_eq</span> <span class="o">*=</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mf">180.0</span>
+
+	<span class="n">angle</span> <span class="o">*=</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mf">180.0</span>
+
+	<span class="n">dist2_12</span> <span class="o">=</span> <span class="n">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer12</span><span class="p">)</span>
+
+	<span class="n">dist2_23</span> <span class="o">=</span> <span class="n">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer23</span><span class="p">)</span>
+
+	<span class="n">dist_12</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2_12</span><span class="p">)</span>
+
+	<span class="n">dist_23</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2_23</span><span class="p">)</span>
+
+	<span class="n">scaffold</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span>
+
+	<span class="n">scaffold</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span> <span class="n">pointer23</span> <span class="o">/</span> <span class="n">dist_23</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="n">pointer12</span> <span class="o">/</span> <span class="n">dist_12</span> <span class="p">)</span> <span class="o">/</span> <span class="n">dist_12</span>
+
+	<span class="n">scaffold</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">pointer12</span> <span class="o">-</span> <span class="n">pointer23</span><span class="p">)</span> <span class="o">/</span> <span class="n">dist_12</span> <span class="o">/</span> <span class="n">dist_23</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span> <span class="n">pointer12</span> <span class="o">/</span> <span class="n">dist2_12</span> <span class="o">-</span> <span class="n">pointer23</span> <span class="o">/</span> <span class="n">dist2_23</span> <span class="p">)</span>
+
+	<span class="n">scaffold</span><span class="p">[</span><span class="mi">6</span><span class="p">:]</span> <span class="o">=</span> <span class="o">-</span><span class="n">pointer12</span> <span class="o">/</span> <span class="n">dist_12</span> <span class="o">/</span> <span class="n">dist_23</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="n">pointer23</span> <span class="o">/</span> <span class="n">dist2_23</span>
+
+	<span class="k">return</span> <span class="n">force_constant</span> <span class="o">*</span> <span class="p">(</span><span class="n">angle</span> <span class="o">-</span> <span class="n">angle_eq</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="n">scaffold</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="harmonic_angle_energy">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.harmonic_angle_energy">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">harmonic_angle_energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">,</span> <span class="n">pointer12</span><span class="p">,</span> <span class="n">pointer23</span><span class="p">,</span> <span class="n">box_length</span><span class="p">):</span>
+<span class="w">	</span><span class="sa">r</span><span class="sd">"""Return :math:`k(\theta-\theta_0)^2/2` for the angle at bead 2.</span>
+
+<span class="sd">	Both consecutive vectors and the bead order follow :func:`harmonic_angle_force`.</span>
+<span class="sd">	The equilibrium angle is stored in degrees. The difference is evaluated</span>
+<span class="sd">	in radians with a force constant in energy per radian squared.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">angle_eq</span><span class="p">,</span> <span class="n">force_constant</span> <span class="o">=</span> <span class="n">bead1</span><span class="o">.</span><span class="n">angled_how</span><span class="p">[(</span><span class="n">bead2</span><span class="o">.</span><span class="n">bead_id</span><span class="p">,</span> <span class="n">bead3</span><span class="o">.</span><span class="n">bead_id</span><span class="p">)]</span>
+
+	<span class="n">angle</span> <span class="o">=</span> <span class="n">angle_pbc</span><span class="p">(</span><span class="n">pointer12</span><span class="p">,</span> <span class="n">pointer23</span><span class="p">)</span>
+
+	<span class="n">angle_eq</span> <span class="o">*=</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mf">180.0</span>
+
+	<span class="n">angle</span> <span class="o">*=</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mf">180.0</span>
+
+	<span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">force_constant</span> <span class="o">*</span> <span class="p">(</span><span class="n">angle</span> <span class="o">-</span> <span class="n">angle_eq</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="LJ_6_attractive_force">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.LJ_6_attractive_force">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">LJ_6_attractive_force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">lennard_jones_alpha</span><span class="p">):</span>
+<span class="w">	</span><span class="sa">r</span><span class="sd">"""Return the attractive force :math:`6\alpha\epsilon(\sigma/r)^6\hat r_{12}/r` on bead 1.</span>
+
+<span class="sd">	The mixing rules and scale factor are given in :func:`LJ_6_12_energy`.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">sigma</span> <span class="o">=</span> <span class="n">bead1</span><span class="o">.</span><span class="n">hard_core_radius</span> <span class="o">+</span> <span class="n">bead2</span><span class="o">.</span><span class="n">hard_core_radius</span>
+
+	<span class="n">epsilon</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="n">bead1</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="o">*</span> <span class="n">bead2</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="p">)</span>
+
+	<span class="n">dist2</span> <span class="o">=</span> <span class="n">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer</span><span class="p">)</span>
+
+	<span class="n">dist</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2</span><span class="p">)</span>
+
+	<span class="n">s2</span> <span class="o">=</span> <span class="n">sigma</span> <span class="o">*</span> <span class="n">sigma</span> <span class="o">/</span> <span class="n">dist2</span>
+
+	<span class="n">s6</span> <span class="o">=</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span>
+
+	<span class="n">versor</span> <span class="o">=</span> <span class="n">pointer</span> <span class="o">/</span> <span class="n">dist</span>
+
+	<span class="k">return</span> <span class="mf">6.0</span><span class="o">*</span><span class="n">lennard_jones_alpha</span><span class="o">*</span><span class="n">epsilon</span><span class="o">*</span><span class="n">s6</span><span class="o">/</span><span class="n">dist</span><span class="o">*</span><span class="n">versor</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="LJ_6_attractive_energy">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.LJ_6_attractive_energy">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">LJ_6_attractive_energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">lennard_jones_alpha</span><span class="p">):</span>
+<span class="w">	</span><span class="sa">r</span><span class="sd">"""Return the attractive contribution :math:`-\alpha\epsilon(\sigma/r)^6` for one pair.</span>
+
+<span class="sd">	The length of ``pointer`` supplies :math:`r`. See :func:`LJ_6_12_energy`</span>
+<span class="sd">	for the mixing rules.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">sigma</span> <span class="o">=</span> <span class="n">bead1</span><span class="o">.</span><span class="n">hard_core_radius</span> <span class="o">+</span> <span class="n">bead2</span><span class="o">.</span><span class="n">hard_core_radius</span>
+
+	<span class="n">epsilon</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="n">bead1</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="o">*</span> <span class="n">bead2</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="p">)</span>
+
+	<span class="n">dist2</span> <span class="o">=</span> <span class="n">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer</span><span class="p">)</span>
+
+	<span class="n">s2</span> <span class="o">=</span> <span class="n">sigma</span> <span class="o">*</span> <span class="n">sigma</span> <span class="o">/</span> <span class="n">dist2</span>
+
+	<span class="n">s6</span> <span class="o">=</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span>
+
+	<span class="k">return</span> <span class="o">-</span><span class="n">lennard_jones_alpha</span><span class="o">*</span><span class="n">epsilon</span><span class="o">*</span><span class="n">s6</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="LJ_12_repulsive_force">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.LJ_12_repulsive_force">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">LJ_12_repulsive_force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">lennard_jones_alpha</span><span class="p">):</span>
+<span class="w">	</span><span class="sa">r</span><span class="sd">"""Return the repulsive force :math:`-12\alpha\epsilon(\sigma/r)^{12}\hat r_{12}/r` on bead 1.</span>
+
+<span class="sd">	The negative sign points away from bead 2. See :func:`LJ_6_12_energy`</span>
+<span class="sd">	for the mixing rules.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">sigma</span> <span class="o">=</span> <span class="n">bead1</span><span class="o">.</span><span class="n">hard_core_radius</span> <span class="o">+</span> <span class="n">bead2</span><span class="o">.</span><span class="n">hard_core_radius</span>
+
+	<span class="n">epsilon</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="n">bead1</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="o">*</span> <span class="n">bead2</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="p">)</span>
+
+	<span class="n">dist2</span> <span class="o">=</span> <span class="n">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer</span><span class="p">)</span>
+
+	<span class="n">dist</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2</span><span class="p">)</span>
+
+	<span class="n">s2</span> <span class="o">=</span> <span class="n">sigma</span> <span class="o">*</span> <span class="n">sigma</span> <span class="o">/</span> <span class="n">dist2</span>
+
+	<span class="n">s12</span> <span class="o">=</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span>
+
+	<span class="n">versor</span> <span class="o">=</span> <span class="n">pointer</span> <span class="o">/</span> <span class="n">dist</span>
+
+	<span class="k">return</span> <span class="o">-</span><span class="mf">12.0</span><span class="o">*</span><span class="n">lennard_jones_alpha</span><span class="o">*</span><span class="n">epsilon</span><span class="o">*</span><span class="n">s12</span><span class="o">/</span><span class="n">dist</span><span class="o">*</span><span class="n">versor</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="LJ_12_repulsive_energy">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.LJ_12_repulsive_energy">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">LJ_12_repulsive_energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">lennard_jones_alpha</span><span class="p">):</span>
+<span class="w">	</span><span class="sa">r</span><span class="sd">"""Return the repulsive contribution :math:`\alpha\epsilon(\sigma/r)^{12}` for one pair.</span>
+
+<span class="sd">	The length of ``pointer`` supplies :math:`r`. See :func:`LJ_6_12_energy`</span>
+<span class="sd">	for the mixing rules.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">sigma</span> <span class="o">=</span> <span class="n">bead1</span><span class="o">.</span><span class="n">hard_core_radius</span> <span class="o">+</span> <span class="n">bead2</span><span class="o">.</span><span class="n">hard_core_radius</span>
+
+	<span class="n">epsilon</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="n">bead1</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="o">*</span> <span class="n">bead2</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="p">)</span>
+
+	<span class="n">dist2</span> <span class="o">=</span> <span class="n">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer</span><span class="p">)</span>
+
+	<span class="n">s2</span> <span class="o">=</span> <span class="n">sigma</span> <span class="o">*</span> <span class="n">sigma</span> <span class="o">/</span> <span class="n">dist2</span>
+
+	<span class="n">s12</span> <span class="o">=</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span>
+
+	<span class="k">return</span> <span class="n">lennard_jones_alpha</span><span class="o">*</span><span class="n">epsilon</span><span class="o">*</span><span class="n">s12</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="LJ_6_12_energy">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.LJ_6_12_energy">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">LJ_6_12_energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">lennard_jones_alpha</span><span class="p">):</span>
+<span class="w">	</span><span class="sa">r</span><span class="sd">"""Evaluate both Lennard-Jones terms for a single pair.</span>
+
+<span class="sd">	.. math::</span>
+
+<span class="sd">	   U(r) = \alpha\epsilon\left[(\sigma/r)^{12}-(\sigma/r)^6\right].</span>
+
+<span class="sd">	:param bead1: First bead with a Lennard-Jones radius and energy parameter.</span>
+<span class="sd">	:param bead2: Second bead, using the same energy unit.</span>
+<span class="sd">	:param pointer: Nonzero displacement from bead 1 to 2 in Å.</span>
+<span class="sd">	:param float lennard_jones_alpha: Overall prefactor. The drivers default to 4.</span>
+<span class="sd">	:returns: Pair potential energy in the input energy unit.</span>
+
+<span class="sd">	The length :math:`\sigma` is the sum of the two ``hard_core_radius``</span>
+<span class="sd">	values. The pair energy scale is the geometric mean of the two</span>
+<span class="sd">	``epsilon_LJ`` values. Hard-sphere checks use the hydrodynamic radii.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">sigma</span> <span class="o">=</span> <span class="n">bead1</span><span class="o">.</span><span class="n">hard_core_radius</span> <span class="o">+</span> <span class="n">bead2</span><span class="o">.</span><span class="n">hard_core_radius</span>
+
+	<span class="n">epsilon</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="n">bead1</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="o">*</span> <span class="n">bead2</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="p">)</span>
+
+	<span class="n">dist2</span> <span class="o">=</span> <span class="n">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer</span><span class="p">)</span>
+
+	<span class="n">s2</span> <span class="o">=</span> <span class="n">sigma</span> <span class="o">*</span> <span class="n">sigma</span> <span class="o">/</span> <span class="n">dist2</span>
+
+	<span class="n">s6</span> <span class="o">=</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span>
+
+	<span class="n">s12</span> <span class="o">=</span> <span class="n">s6</span> <span class="o">*</span> <span class="n">s6</span>
+
+	<span class="k">return</span> <span class="n">lennard_jones_alpha</span><span class="o">*</span><span class="n">epsilon</span><span class="o">*</span><span class="p">(</span><span class="n">s12</span> <span class="o">-</span> <span class="n">s6</span><span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="LJ_6_12_force">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.LJ_6_12_force">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">LJ_6_12_force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">lennard_jones_alpha</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the full Lennard-Jones force on bead 1.</span>
+
+<span class="sd">	Arguments and mixing rules follow :func:`LJ_6_12_energy`. The three</span>
+<span class="sd">	components are in energy per Å, oriented along the supplied vector</span>
+<span class="sd">	when attraction dominates and opposite to it when repulsion dominates.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">sigma</span> <span class="o">=</span> <span class="n">bead1</span><span class="o">.</span><span class="n">hard_core_radius</span> <span class="o">+</span> <span class="n">bead2</span><span class="o">.</span><span class="n">hard_core_radius</span>
+
+	<span class="n">epsilon</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="n">bead1</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="o">*</span> <span class="n">bead2</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="p">)</span>
+
+	<span class="n">dist2</span> <span class="o">=</span> <span class="n">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer</span><span class="p">)</span>
+
+	<span class="n">dist</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2</span><span class="p">)</span>
+
+	<span class="n">s2</span> <span class="o">=</span> <span class="n">sigma</span> <span class="o">*</span> <span class="n">sigma</span> <span class="o">/</span> <span class="n">dist2</span>
+
+	<span class="n">s6</span> <span class="o">=</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">s2</span>
+
+	<span class="n">s12</span> <span class="o">=</span> <span class="n">s6</span> <span class="o">*</span> <span class="n">s6</span>
+
+	<span class="n">versor</span> <span class="o">=</span> <span class="n">pointer</span> <span class="o">/</span> <span class="n">dist</span>
+
+	<span class="k">return</span> <span class="n">lennard_jones_alpha</span><span class="o">*</span><span class="n">epsilon</span><span class="o">/</span><span class="n">dist</span><span class="o">*</span><span class="p">(</span><span class="mi">6</span><span class="o">*</span><span class="n">s6</span><span class="o">-</span><span class="mi">12</span><span class="o">*</span><span class="n">s12</span><span class="p">)</span><span class="o">*</span><span class="n">versor</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="kcal_per_mole_to_joule">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.kcal_per_mole_to_joule">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">kcal_per_mole_to_joule</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">	</span><span class="sa">r</span><span class="sd">"""Convert kcal/mol to joules per molecule, using the code's factor :math:`6.9477\times10^{-21}`."""</span>
+
+	<span class="k">return</span> <span class="mi">10</span><span class="o">**</span><span class="p">(</span><span class="o">-</span><span class="mi">21</span><span class="p">)</span> <span class="o">*</span> <span class="mf">6.9477</span> <span class="o">*</span> <span class="n">value</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="joule_to_kcal_per_mole">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.joule_to_kcal_per_mole">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">joule_to_kcal_per_mole</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Convert joules per molecule to kcal/mol for a scalar or NumPy array."""</span>
+
+	<span class="k">return</span> <span class="n">value</span> <span class="o">/</span> <span class="p">(</span> <span class="mi">10</span><span class="o">**</span><span class="p">(</span><span class="o">-</span><span class="mi">21</span><span class="p">)</span> <span class="o">*</span> <span class="mf">6.9477</span> <span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="eV_to_joule">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.eV_to_joule">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">eV_to_joule</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Convert eV to joules for a scalar or array, preserving any inverse-length factor."""</span>
+
+	<span class="k">return</span> <span class="mi">10</span><span class="o">**</span><span class="p">(</span><span class="o">-</span><span class="mi">19</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1.602176634</span> <span class="o">*</span> <span class="n">value</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="joule_to_eV">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.joule_to_eV">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">joule_to_eV</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Convert joules to eV for a scalar or array, preserving any inverse-length factor."""</span>
+
+	<span class="k">return</span> <span class="n">value</span> <span class="o">/</span> <span class="p">(</span> <span class="mi">10</span><span class="o">**</span><span class="p">(</span><span class="o">-</span><span class="mi">19</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1.602176634</span> <span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the squared Euclidean length of a Cartesian displacement."""</span>
+
+	<span class="k">return</span> <span class="n">pointer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">pointer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">pointer</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">pointer</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">pointer</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">pointer</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

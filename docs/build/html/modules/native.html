@@ -1,0 +1,256 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python–C interface &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Authors" href="../reference/authors.html" />
+    <link rel="prev" title="Reactions" href="reactions.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reactions.html">Reactions</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Python–C interface</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#pair-geometry">Pair geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#exclusions-and-contact-search">Exclusions and contact search</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead._reflect_remaining"><code class="docutils literal notranslate"><span class="pre">_reflect_remaining()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#packing-a-mobility-matrix">Packing a mobility matrix</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pyBrown.diffusion._pair_inputs"><code class="docutils literal notranslate"><span class="pre">_pair_inputs()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#pair-resistance-and-lubrication">Pair resistance and lubrication</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Python–C interface</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/modules/native.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="pythonc-interface">
+<span id="native-kernels"></span><h1>Python–C interface<a class="headerlink" href="#pythonc-interface" title="Link to this heading"></a></h1>
+<p><a class="reference internal" href="bead.html#module-pyBrown.bead" title="pyBrown.bead"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyBrown.bead</span></code></a> and <a class="reference internal" href="diffusion.html#module-pyBrown.diffusion" title="pyBrown.diffusion"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyBrown.diffusion</span></code></a> call <code class="docutils literal notranslate"><span class="pre">libpyBrown</span></code>
+through <code class="docutils literal notranslate"><span class="pre">ctypes</span></code>. NumPy owns the arrays, and the pointers stay valid
+for the duration of a call. Each wrapper supplies aligned, C-contiguous
+buffers of type <code class="docutils literal notranslate"><span class="pre">float64</span></code> for real values or <code class="docutils literal notranslate"><span class="pre">intc</span></code> for C integers.
+Output arrays must be writable. The native routines never keep pointers
+to these arrays after returning.</p>
+<p>The following notes come from the C sources. They describe the buffers
+seen by the kernels. The Python functions accept the full arrays
+described in the corresponding API pages.</p>
+<section id="pair-geometry">
+<h2>Pair geometry<a class="headerlink" href="#pair-geometry" title="Link to this heading"></a></h2>
+<p>The geometry kernels receive centers as contiguous rows <code class="docutils literal notranslate"><span class="pre">[x,</span> <span class="pre">y,</span> <span class="pre">z]</span></code> in Å.
+For <code class="docutils literal notranslate"><span class="pre">pointer_pbc_matrix</span></code> the caller supplies a zero-filled array of
+shape <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">N,</span> <span class="pre">3)</span></code>. A single pass computes the upper triangle and writes
+the opposite vector to the transposed entry. This preserves antisymmetry
+even when two periodic images are equally close. The diagonal stays zero.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pointer_immobile_pbc_matrix</span></code> instead fills the entire rectangular array
+of shape <code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">K,</span> <span class="pre">3)</span></code>. Its first index selects a mobile center and its
+second a fixed center. No reverse entries are stored.</p>
+</section>
+<section id="exclusions-and-contact-search">
+<h2>Exclusions and contact search<a class="headerlink" href="#exclusions-and-contact-search" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">check_overlaps</span></code> reads a symmetric, row-major C <code class="docutils literal notranslate"><span class="pre">int</span></code> mask. A nonzero
+entry skips the pair. For each eligible pair, the axis filter rejects
+only separations outside the cutoff for both the direct and neighboring
+images. The final minimum-image distance test includes equality.</p>
+<p>The function returns 1 at the first overlap and 0 if all tested pairs
+are clear. Radii, the extra gap and the cell edge use the same units.</p>
+<p><code class="docutils literal notranslate"><span class="pre">first_sphere_contact</span></code> searches a straight segment, including periodic
+images. The caller limits each Cartesian displacement to half a box
+length and supplies zero steps for fixed particles. With initial relative
+position <span class="math notranslate nohighlight">\(d\)</span> and relative displacement <span class="math notranslate nohighlight">\(v\)</span>, a candidate time
+is the smaller root of <span class="math notranslate nohighlight">\(|d+t v|^2=R^2\)</span> in the interval <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>.
+The search ignores receding pairs and resolves equal times in pair order.</p>
+<p>On success the return value is 1 and the caller’s six doubles hold
+<code class="docutils literal notranslate"><span class="pre">(t,</span> <span class="pre">i,</span> <span class="pre">j,</span> <span class="pre">nx,</span> <span class="pre">ny,</span> <span class="pre">nz)</span></code>. Indices refer to the full bead list. The
+normal points from the selected image of <code class="docutils literal notranslate"><span class="pre">j</span></code> towards <code class="docutils literal notranslate"><span class="pre">i</span></code>. A return
+value of 0 leaves no usable event. Python maps the indices into mobile
+coordinates and reflects the remaining displacement.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.bead._reflect_remaining">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">_reflect_remaining</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">diffusion</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mobile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normal</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#_reflect_remaining"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead._reflect_remaining" title="Link to this definition"></a></dt>
+<dd><p>Reflect the unused displacement in place along the diffusion-weighted normal.</p>
+<p>For the contact normal <span class="math notranslate nohighlight">\(g\)</span> in mobile coordinates and the remaining
+step <span class="math notranslate nohighlight">\(u\)</span>, apply</p>
+<div class="math notranslate nohighlight">
+\[u' = u - 2Dg\,\frac{g^\mathsf{T}u}{g^\mathsf{T}Dg}.\]</div>
+<p>Only the contacting mobile particles contribute blocks to <span class="math notranslate nohighlight">\(g\)</span>.
+A dense <span class="math notranslate nohighlight">\(D\)</span> can transmit the impulse to every mobile particle.
+The index map assigns fixed particles the sentinel <code class="docutils literal notranslate"><span class="pre">-1</span></code>.</p>
+</dd></dl>
+
+</section>
+<section id="packing-a-mobility-matrix">
+<h2>Packing a mobility matrix<a class="headerlink" href="#packing-a-mobility-matrix" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.diffusion._pair_inputs">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.diffusion.</span></span><span class="sig-name descname"><span class="pre">_pair_inputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointers</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/diffusion.html#_pair_inputs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.diffusion._pair_inputs" title="Link to this definition"></a></dt>
+<dd><p>Pack radii and negated strict upper-triangle vectors for the native routines.</p>
+<p>For <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">&lt;</span> <span class="pre">j</span></code> the packed vector is <code class="docutils literal notranslate"><span class="pre">-pointers[i,</span> <span class="pre">j]</span></code>. Negation acts on
+an advanced-indexing copy. Forces and reactions can still use the
+original pointer array later in the same step.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Contiguous float64 buffers with shapes <code class="docutils literal notranslate"><span class="pre">(N,)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">*</span> <span class="pre">(N</span> <span class="pre">-</span> <span class="pre">1)</span> <span class="pre">//</span> <span class="pre">2,</span> <span class="pre">3)</span></code>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – The input array does not have shape <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">N,</span> <span class="pre">3)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<p>The Python wrapper supplies <code class="docutils literal notranslate"><span class="pre">N</span></code> radii and <code class="docutils literal notranslate"><span class="pre">N(N-1)/2</span></code> Cartesian
+triples. For a pair <code class="docutils literal notranslate"><span class="pre">j</span> <span class="pre">&lt;</span> <span class="pre">i</span></code> the triple is <code class="docutils literal notranslate"><span class="pre">-pointers[j,</span> <span class="pre">i]</span></code> in the
+Python convention. Its zero-based position in the packed buffer is</p>
+<div class="math notranslate nohighlight">
+\[p(j,i) = j(2N-j-1)/2 + i-j-1.\]</div>
+<p>For four beads the pair order is <code class="docutils literal notranslate"><span class="pre">01,</span> <span class="pre">02,</span> <span class="pre">03,</span> <span class="pre">12,</span> <span class="pre">13,</span> <span class="pre">23</span></code>.
+All three RPY routines return a dense, row-major <code class="docutils literal notranslate"><span class="pre">(3N,</span> <span class="pre">3N)</span></code> matrix
+through the final pointer. Internally a symmetric Cartesian block uses
+six entries in the order <code class="docutils literal notranslate"><span class="pre">xx,</span> <span class="pre">yy,</span> <span class="pre">zz,</span> <span class="pre">xy,</span> <span class="pre">xz,</span> <span class="pre">yz</span></code>.</p>
+<p>The free-space and Smith wrappers pre-zero their output. The Beenakker
+kernel fills the whole matrix and returns 0 on success or −1 on a
+reciprocal-lattice allocation failure. The Python wrapper handles the
+status before exposing the output array.</p>
+</section>
+<section id="pair-resistance-and-lubrication">
+<h2>Pair resistance and lubrication<a class="headerlink" href="#pair-resistance-and-lubrication" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">JO_2B_R_matrix</span></code> returns 18 doubles. The first six store the first
+self block, the next six the second self block and the last six the
+coupling block. Each uses the Cartesian order given above. The other
+coupling block follows by symmetry.</p>
+<p>The scalar resistance functions use <span class="math notranslate nohighlight">\(s=2r/(a_i+a_j)\)</span> and the
+radius ratio <span class="math notranslate nohighlight">\(a_j/a_i\)</span>. The logarithms require <span class="math notranslate nohighlight">\(s&gt;2\)</span>.
+The lubrication loop reuses its distance and squared distance when
+calling the same two-body calculation.</p>
+<p><code class="docutils literal notranslate"><span class="pre">JO_R_lubrication_correction_matrix</span></code> <strong>adds</strong> pair increments to its
+output buffer. Pass a zero-filled <code class="docutils literal notranslate"><span class="pre">(3N,</span> <span class="pre">3N)</span></code> array to obtain the
+correction alone. For every pair inside the inclusive gap cutoff, the
+kernel subtracts the two-sphere RPY resistance from the Jeffrey–Onishi
+resistance. If requested, it projects both terms onto relative motion
+before subtraction.</p>
+<p>Different pairs share diagonal blocks. OpenMP workers therefore compute
+pair contributions in batches and one thread adds them in serial pair
+order. Small systems and runs without scratch storage use the serial
+loop directly.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="reactions.html" class="btn btn-neutral float-left" title="Reactions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../reference/authors.html" class="btn btn-neutral float-right" title="Authors" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

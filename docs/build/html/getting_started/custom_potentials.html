@@ -1,30 +1,29 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Custom potentials &mdash; pyBrown 0.1 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/copybutton.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="../_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
   
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/underscore.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
-        <script src="../_static/clipboard.min.js"></script>
-        <script src="../_static/copybutton.js"></script>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Bead" href="../modules/bead.html" />
-    <link rel="prev" title="Running simulation" href="running_simulation.html" /> 
+    <link rel="next" title="Box" href="../modules/box.html" />
+    <link rel="prev" title="Running simulations" href="running_simulation.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -32,11 +31,15 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
-            <a href="../index.html" class="icon icon-home"> pyBrown
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
@@ -46,22 +49,25 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
-<li class="toctree-l1"><a class="reference internal" href="running_simulation.html">Running simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Custom potentials</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#return">Return</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#arguments">Arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#naming-and-return-values">Naming and return values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#example">Example</a></li>
 </ul>
 </li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../modules/bead.html">Bead</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/plane.html">Plane</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/diffusion.html">Diffusion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/input.html">Input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/interactions.html">Interactions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/output.html">Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/native.html">Python–C interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -82,7 +88,7 @@
         <div class="rst-content">
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home"></a></li>
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">Custom potentials</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/getting_started/custom_potentials.rst.txt" rel="nofollow"> View page source</a>
@@ -94,48 +100,88 @@
            <div itemprop="articleBody">
              
   <section id="custom-potentials">
-<span id="id1"></span><h1>Custom potentials<a class="headerlink" href="#custom-potentials" title="Permalink to this heading"></a></h1>
-<p>You can define your own potentials and use them in <code class="docutils literal notranslate"><span class="pre">pyBrown</span></code> simulation. However, you have to align with particular naming scheme. There are two questions you have to answer at first: whether the potential is <strong>bonded</strong> (only bonded beads interact, eg. harmonic bonds, angle potentials) and <strong>how-many-body</strong> the potential is. In your <code class="docutils literal notranslate"><span class="pre">python</span></code> file you have to define two functions: one for the force, and one for the energy per every interaction you want to define. The naming scheme is: <code class="docutils literal notranslate"><span class="pre">some_name(_bonded)_NB_force</span></code>/<code class="docutils literal notranslate"><span class="pre">some_name(_bonded)_NB_energy</span></code>, where <code class="docutils literal notranslate"><span class="pre">_bonded</span></code> is used only whene the potential is bonded. Instead of <code class="docutils literal notranslate"><span class="pre">N</span></code> provide the integer number saying how-many-body the potential is. Instead of <code class="docutils literal notranslate"><span class="pre">some_name</span></code> you can use any name you wish. For example look at the file <code class="docutils literal notranslate"><span class="pre">src/bdsim/tests/foo.py</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span id="id1"></span><h1>Custom potentials<a class="headerlink" href="#custom-potentials" title="Link to this heading"></a></h1>
+<p>Set <code class="docutils literal notranslate"><span class="pre">custom_interactions</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code> and provide a trusted Python module
+in <code class="docutils literal notranslate"><span class="pre">custom_interactions_filename</span></code>. Provide the additional keyword
+arguments shared by the callbacks in <code class="docutils literal notranslate"><span class="pre">auxiliary_custom_interactions_keywords</span></code>.
+The loader imports the module, so its top-level code runs during setup.</p>
+<section id="naming-and-return-values">
+<h2>Naming and return values<a class="headerlink" href="#naming-and-return-values" title="Link to this heading"></a></h2>
+<p>For each interaction, define matching functions ending in <code class="docutils literal notranslate"><span class="pre">_force</span></code>
+and <code class="docutils literal notranslate"><span class="pre">_energy</span></code>. Keep the same arguments for both. The energy function
+returns a scalar in the configured energy unit. Forces use that unit
+per Å. The supported combinations are listed below.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 32.0%" />
+<col style="width: 36.0%" />
+<col style="width: 32.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Example force name</p></th>
+<th class="head"><p>Positional arguments</p></th>
+<th class="head"><p>Force result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">field_1B_force</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bead1</span></code></p></td>
+<td><p>Three components on bead 1</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pair_2B_force</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bead1,</span> <span class="pre">bead2,</span> <span class="pre">pointer</span></code></p></td>
+<td><p>Three components on bead 1</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">spring_bonded_2B_force</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bead1,</span> <span class="pre">bead2,</span> <span class="pre">pointer</span></code></p></td>
+<td><p>Three components on bead 1</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bend_bonded_3B_force</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bead1,</span> <span class="pre">bead2,</span> <span class="pre">bead3,</span> <span class="pre">pointer12,</span> <span class="pre">pointer23</span></code></p></td>
+<td><p>Nine components in bead order</p></td>
+</tr>
+</tbody>
+</table>
+<p>A pair vector points from bead 1 to bead 2. The integrator assigns
+the opposite force to bead 2 when it is mobile. Angle vectors point
+from bead 1 to bead 2 and from bead 2 to bead 3. See
+<a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.Interactions.compute_forces_and_energy" title="pyBrown.interactions.Interactions.compute_forces_and_energy"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pyBrown.interactions.Interactions.compute_forces_and_energy()</span></code></a>
+for the accumulation rules.</p>
+</section>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>The following example defines a single-particle harmonic field. Both
+callbacks receive <code class="docutils literal notranslate"><span class="pre">k</span></code> in energy per Å². Save them in <code class="docutils literal notranslate"><span class="pre">trap.py</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-    <span class="k">def</span> <span class="nf">funny_1B_force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">test_parameter</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">trap_1B_force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="k">return</span> <span class="o">-</span><span class="n">k</span> <span class="o">*</span> <span class="n">bead1</span><span class="o">.</span><span class="n">r</span>
 
-            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span>
-
-    <span class="k">def</span> <span class="nf">angry_bonded_2B_force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">test_parameter</span><span class="p">):</span>
-
-            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-
-    <span class="k">def</span> <span class="nf">invalid_function</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">):</span>
-
-            <span class="k">return</span> <span class="kc">None</span>
-
-    <span class="k">def</span> <span class="nf">angry_bonded_2B_energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">test_parameter</span><span class="p">):</span>
-
-            <span class="k">return</span> <span class="o">-</span><span class="mf">1.0</span>
-
-    <span class="k">def</span> <span class="nf">funny_1B_energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">test_parameter</span><span class="p">):</span>
-
-            <span class="k">return</span> <span class="mf">100.0</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">trap_1B_energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">k</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">bead1</span><span class="o">.</span><span class="n">r</span><span class="p">,</span> <span class="n">bead1</span><span class="o">.</span><span class="n">r</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">invalid_function</span></code> does not follow the naming scheme, so it will be ignored. Then, <code class="docutils literal notranslate"><span class="pre">funny_1B_force</span></code> and <code class="docutils literal notranslate"><span class="pre">funny_1B_energy</span></code> define <strong>nonbonded</strong>, <strong>1-body</strong> interaction. Finally, <code class="docutils literal notranslate"><span class="pre">angry_bonded_2B_force</span></code> and <code class="docutils literal notranslate"><span class="pre">angry_bonded_2B_energy</span></code> define <strong>bonded</strong>, <strong>2-body</strong> interaction.</p>
-<section id="return">
-<h2>Return<a class="headerlink" href="#return" title="Permalink to this heading"></a></h2>
-<p>Energy function has to return a <code class="docutils literal notranslate"><span class="pre">float</span></code> value. Force function has to return a three-dimenstional <code class="docutils literal notranslate"><span class="pre">numpy.ndarray</span></code> of floats.</p>
-</section>
-<section id="arguments">
-<h2>Arguments<a class="headerlink" href="#arguments" title="Permalink to this heading"></a></h2>
-<p>When it comes to arguments, it depends on how-many-body the interaction is and on the additional parameters you want to provide to the interactions (see <a class="reference internal" href="preparing_input.html#preparing-input"><span class="std std-ref">Preparing input</span></a>). The scheme looks like that:</p>
-<p><code class="docutils literal notranslate"><span class="pre">1B_force(bead1,</span> <span class="pre">...)</span></code></p>
-<p><code class="docutils literal notranslate"><span class="pre">2B_force(bead1,</span> <span class="pre">bead2,</span> <span class="pre">pointer,</span> <span class="pre">...)</span></code></p>
-<p><code class="docutils literal notranslate"><span class="pre">3B_force(bead1,</span> <span class="pre">bead2,</span> <span class="pre">bead3,</span> <span class="pre">pointer12,</span> <span class="pre">pointer23,</span> <span class="pre">...)</span></code></p>
-<p><code class="docutils literal notranslate"><span class="pre">4B_force(bead1,</span> <span class="pre">bead2,</span> <span class="pre">bead3,</span> <span class="pre">bead4,</span> <span class="pre">pointer12,</span> <span class="pre">pointer23,</span> <span class="pre">pointer34,</span> <span class="pre">...)</span></code></p>
-<p><code class="docutils literal notranslate"><span class="pre">1B_energy(bead1,</span> <span class="pre">...)</span></code></p>
-<p><code class="docutils literal notranslate"><span class="pre">2B_energy(bead1,</span> <span class="pre">bead2,</span> <span class="pre">pointer,</span> <span class="pre">...)</span></code></p>
-<p><code class="docutils literal notranslate"><span class="pre">3B_energy(bead1,</span> <span class="pre">bead2,</span> <span class="pre">bead3,</span> <span class="pre">pointer12,</span> <span class="pre">pointer23,</span> <span class="pre">...)</span></code></p>
-<p><code class="docutils literal notranslate"><span class="pre">4B_energy(bead1,</span> <span class="pre">bead2,</span> <span class="pre">bead3,</span> <span class="pre">bead4,</span> <span class="pre">pointer12,</span> <span class="pre">pointer23,</span> <span class="pre">pointer34,</span> <span class="pre">...)</span></code></p>
-<p>where instead of … you have to put <strong>all</strong> the auxialiary interactions keywords you proviade via <code class="docutils literal notranslate"><span class="pre">.json</span></code> input file (see <a class="reference internal" href="preparing_input.html#preparing-input"><span class="std std-ref">Preparing input</span></a>).</p>
+<p>Use these settings alongside the other required keys from
+<a class="reference internal" href="preparing_input.html#preparing-input"><span class="std std-ref">Preparing input</span></a>.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"custom_interactions"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"custom_interactions_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"./trap.py"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"auxiliary_custom_interactions_keywords"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"k"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"energy_unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kcal/mol"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Check the sign and units on a bead 2 Å from the origin.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span>
+
+<span class="n">bead</span> <span class="o">=</span> <span class="n">Bead</span><span class="p">([</span><span class="mf">2.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">trap_1B_force</span><span class="p">(</span><span class="n">bead</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mf">0.1</span><span class="p">),</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">])</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">trap_1B_energy</span><span class="p">(</span><span class="n">bead</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mf">0.1</span><span class="p">),</span> <span class="mf">0.2</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The field uses the stored, periodically wrapped coordinates. A bead
+crossing the box boundary can therefore experience a discontinuous
+change of force.</p>
 </section>
 </section>
 
@@ -143,14 +189,16 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="running_simulation.html" class="btn btn-neutral float-left" title="Running simulation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="../modules/bead.html" class="btn btn-neutral float-right" title="Bead" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="running_simulation.html" class="btn btn-neutral float-left" title="Running simulations" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../modules/box.html" class="btn btn-neutral float-right" title="Box" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2021, Tomasz Skóra.</p>
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

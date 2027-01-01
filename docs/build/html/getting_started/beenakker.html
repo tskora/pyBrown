@@ -1,0 +1,305 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Periodic RPY with Beenakker summation &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Running simulations" href="running_simulation.html" />
+    <link rel="prev" title="Preparing input" href="preparing_input.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Periodic RPY with Beenakker summation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#run-a-two-sphere-example">Run a two-sphere example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#ewald-parameters">Ewald parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#check-the-mobility">Check the mobility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#physical-convention">Physical convention</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Periodic RPY with Beenakker summation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/getting_started/beenakker.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="periodic-rpy-with-beenakker-summation">
+<span id="beenakker"></span><h1>Periodic RPY with Beenakker summation<a class="headerlink" href="#periodic-rpy-with-beenakker-summation" title="Link to this heading"></a></h1>
+<p>Use <code class="docutils literal notranslate"><span class="pre">&quot;hydrodynamics&quot;:</span> <span class="pre">&quot;rpy_beenakker&quot;</span></code> for the periodic Rotne–Prager–Yamakawa
+(RPY) mobility in a cubic box. Choose <code class="docutils literal notranslate"><span class="pre">&quot;rpy_beenakker_lub&quot;</span></code> to add the
+Jeffrey–Onishi lubrication correction to the far-field resistance. Both modes
+support unequal hydrodynamic radii. Existing <code class="docutils literal notranslate"><span class="pre">rpy_smith</span></code> and <code class="docutils literal notranslate"><span class="pre">rpy_smith_lub</span></code>
+inputs keep the BD_BOX convention.</p>
+<p>If upgrading from an older build, rebuild and reinstall <code class="docutils literal notranslate"><span class="pre">libpyBrown</span></code>
+with the Python modules (see <a class="reference internal" href="installation.html#installation"><span class="std std-ref">Installation</span></a>). A missing
+<code class="docutils literal notranslate"><span class="pre">RPY_Beenakker_M_matrix</span></code> symbol indicates that Python loaded an old library.</p>
+<section id="run-a-two-sphere-example">
+<h2>Run a two-sphere example<a class="headerlink" href="#run-a-two-sphere-example" title="Link to this heading"></a></h2>
+<p>Save <a class="reference download internal" download="" href="../_downloads/b9688f4d05b37ebcbb4b8dda73f79101/pair.str"><code class="xref download docutils literal notranslate"><span class="pre">pair.str</span></code></a> and either
+<a class="reference download internal" download="" href="../_downloads/94af99c029e298ffe9e9c917bce0895e/beenakker.json"><code class="xref download docutils literal notranslate"><span class="pre">beenakker.json</span></code></a> or
+<a class="reference download internal" download="" href="../_downloads/42baaf29ad9e7c0a5210880411268d3b/beenakker_lub.json"><code class="xref download docutils literal notranslate"><span class="pre">beenakker_lub.json</span></code></a>
+in the same directory. The spheres have radius 51 Å and start 150 Å apart.</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">pair.str</span><a class="headerlink" href="#id1" title="Link to this code"></a></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sub A 1 0 0 0 51 0 102 0 1
+sub A 2 150 0 0 51 0 102 0 1
+</pre></div>
+</div>
+</div>
+<p>The first input uses the default Ermak scheme and Ewald parameters.</p>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">beenakker.json</span><a class="headerlink" href="#id2" title="Link to this code"></a></div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"input_str_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pair.str"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"output_xyz_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"beenakker.xyz"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"box_length"</span><span class="p">:</span><span class="w"> </span><span class="mf">750.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"T"</span><span class="p">:</span><span class="w"> </span><span class="mf">293.15</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"viscosity"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.01005</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"dt"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"number_of_steps"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"hydrodynamics"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rpy_beenakker"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD.py<span class="w"> </span>beenakker.json
+</pre></div>
+</div>
+<p>The second input evaluates the far field, lubrication correction and noise
+factor at every step. Midpoint accounts for the configuration-dependent
+stochastic drift. The choice of <code class="docutils literal notranslate"><span class="pre">lubrication_cutoff</span></code> here is an example.
+The default is 1.</p>
+<div class="literal-block-wrapper docutils container" id="id3">
+<div class="code-block-caption"><span class="caption-text">beenakker_lub.json</span><a class="headerlink" href="#id3" title="Link to this code"></a></div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"input_str_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pair.str"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"output_xyz_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"beenakker_lub.xyz"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"box_length"</span><span class="p">:</span><span class="w"> </span><span class="mf">750.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"T"</span><span class="p">:</span><span class="w"> </span><span class="mf">293.15</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"viscosity"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.01005</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"dt"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"number_of_steps"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"hydrodynamics"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rpy_beenakker_lub"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"propagation_scheme"</span><span class="p">:</span><span class="w"> </span><span class="s2">"midpoint"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"m_midpoint"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"lubrication_cutoff"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"cichocki_correction"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"check_overlaps"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"overlap_treshold"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.001</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"diff_freq"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"lub_freq"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"chol_freq"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>BD.py<span class="w"> </span>beenakker_lub.json
+</pre></div>
+</div>
+<p>Each run writes 100 XYZ frames to its own file. These short runs check
+installation and input handling. Production runs require time-step and
+sampling checks.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Lubrication requires a positive surface gap. Use the existing input
+spelling <code class="docutils literal notranslate"><span class="pre">overlap_treshold</span></code>. In the example, unbonded mobile spheres
+must stay more than 0.001 Å apart at their surfaces. The regularized RPY
+formula for overlapping spheres applies only to the far field.</p>
+</div>
+</section>
+<section id="ewald-parameters">
+<h2>Ewald parameters<a class="headerlink" href="#ewald-parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 15.0%" />
+<col style="width: 59.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Input key</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ewald_alpha</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\sqrt{\pi}\)</span></p></td>
+<td><p>Positive dimensionless splitting parameter. In Beenakker’s notation
+<span class="math notranslate nohighlight">\(\xi=\alpha/L\)</span>, where <span class="math notranslate nohighlight">\(L\)</span> is <code class="docutils literal notranslate"><span class="pre">box_length</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ewald_real</span></code></p></td>
+<td><p>3</p></td>
+<td><p>Maximum absolute integer index <span class="math notranslate nohighlight">\(m\)</span> along each real-space axis.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ewald_imag</span></code></p></td>
+<td><p>3</p></td>
+<td><p>Maximum absolute integer index <span class="math notranslate nohighlight">\(n\)</span> along each reciprocal-space axis.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The sums cover <span class="math notranslate nohighlight">\((2m+1)^3\)</span> real-space cells and <span class="math notranslate nohighlight">\((2n+1)^3-1\)</span>
+nonzero wave vectors. Smith uses the sum of absolute indices as the cutoff,
+so identical numbers select different lattices. Explicit zeros are honored.
+With both cutoffs zero, only the central real-space terms and self correction
+remain. Omit these keys to use the Beenakker defaults.</p>
+<p>Check convergence on a fixed configuration before changing the cutoffs.
+Increasing <span class="math notranslate nohighlight">\(\alpha\)</span> accelerates the real-space sum and slows the
+reciprocal sum. Increase each cutoff separately and check the mobility
+components relevant to your observable. Changing <code class="docutils literal notranslate"><span class="pre">diff_freq</span></code> controls how
+often the matrix is rebuilt, independently of the accuracy of each sum.</p>
+</section>
+<section id="check-the-mobility">
+<h2>Check the mobility<a class="headerlink" href="#check-the-mobility" title="Link to this heading"></a></h2>
+<p>The Python function <a class="reference internal" href="../modules/diffusion.html#pyBrown.diffusion.RPY_Beenakker_M_matrix" title="pyBrown.diffusion.RPY_Beenakker_M_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.diffusion.RPY_Beenakker_M_matrix()</span></code></a> returns a
+<span class="math notranslate nohighlight">\(3N\times3N\)</span> mobility at unit viscosity. The following check uses the
+structure above and normalizes by <span class="math notranslate nohighlight">\(\mu_0=1/(6\pi\eta a)\)</span>. It prints
+the self mobility and the longitudinal response to equal and opposite forces
+in units of <span class="math notranslate nohighlight">\(\mu_0\)</span>, before lubrication.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">compute_pointer_pbc_matrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.diffusion</span><span class="w"> </span><span class="kn">import</span> <span class="n">RPY_Beenakker_M_matrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_str_file</span>
+
+<span class="n">beads</span> <span class="o">=</span> <span class="n">read_str_file</span><span class="p">(</span><span class="s2">"pair.str"</span><span class="p">)</span>
+<span class="n">L</span> <span class="o">=</span> <span class="mf">750.0</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">compute_pointer_pbc_matrix</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">L</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">cutoff</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>
+    <span class="n">M</span> <span class="o">=</span> <span class="n">RPY_Beenakker_M_matrix</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">),</span> <span class="n">cutoff</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">)</span>
+    <span class="n">M</span> <span class="o">*=</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">beads</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">a</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">cutoff</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">M</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.10f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">M</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">M</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]</span><span class="si">:</span><span class="s2">.10f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Expected output for this pair only</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>1 0.8083026774 0.5166415954
+2 0.8083808611 0.5166506505
+3 0.8083808611 0.5166506505
+4 0.8083808611 0.5166506505
+</pre></div>
+</div>
+</section>
+<section id="physical-convention">
+<h2>Physical convention<a class="headerlink" href="#physical-convention" title="Link to this heading"></a></h2>
+<p>The implementation follows <a class="reference external" href="https://doi.org/10.1063/1.451199">C. W. J. Beenakker, J. Chem. Phys. 85,
+1581–1582 (1986)</a>, Eqs. (4)–(6),
+with the unequal-radius prescription on p. 1582. Equation (1) assumes zero
+net force in the cell. The implementation always omits <span class="math notranslate nohighlight">\(\mathbf{k}=0\)</span>.
+For a nonzero net force this amounts to adopting a compensating background.
+Use the same flow convention when comparing absolute mobilities.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="preparing_input.html" class="btn btn-neutral float-left" title="Preparing input" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="running_simulation.html" class="btn btn-neutral float-right" title="Running simulations" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

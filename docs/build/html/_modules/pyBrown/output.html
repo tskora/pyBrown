@@ -1,0 +1,331 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyBrown.output &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyBrown.output</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyBrown.output</h1><div class="highlight"><pre>
+<span></span><span class="c1"># pyBrown is a Brownian and Stokesian dynamics simulation tool</span>
+<span class="c1"># Copyright (C) 2021  Tomasz Skora (tskora@ichf.edu.pl)</span>
+<span class="c1">#</span>
+<span class="c1"># This program is free software: you can redistribute it and/or modify</span>
+<span class="c1"># it under the terms of the GNU General Public License as published by</span>
+<span class="c1"># the Free Software Foundation, either version 3 of the License, or</span>
+<span class="c1"># (at your option) any later version.</span>
+<span class="c1">#</span>
+<span class="c1"># This program is distributed in the hope that it will be useful,</span>
+<span class="c1"># but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="c1"># MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="c1"># GNU General Public License for more details.</span>
+<span class="c1">#</span>
+<span class="c1"># You should have received a copy of the GNU General Public License</span>
+<span class="c1"># along with this program.  If not, see https://www.gnu.org/licenses.</span>
+
+<span class="sd">"""Write trajectory frames, interaction energies and restart checkpoints.</span>
+
+<span class="sd">The drivers write coordinates **before** propagating step ``j``. They</span>
+<span class="sd">evaluate interaction energy at the beginning of that step and save the</span>
+<span class="sd">box **after** propagation. Thus a checkpoint tagged ``j`` resumes at</span>
+<span class="sd">``j + 1``. Its stored line counts let the restart driver discard output</span>
+<span class="sd">written beyond that checkpoint.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="timestamp">
+<a class="viewcode-back" href="../../modules/output.html#pyBrown.output.timestamp">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">timestamp</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="o">*</span><span class="n">variables</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Print a local timestamp followed by a formatted message.</span>
+
+<span class="sd">	:param str message: Format string passed to ``str.format``.</span>
+<span class="sd">	:param variables: Positional values for placeholders in the message.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">date</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">asctime</span><span class="p">(</span> <span class="n">time</span><span class="o">.</span><span class="n">localtime</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span> <span class="p">)</span>
+
+	<span class="nb">print</span><span class="p">(</span> <span class="s1">'</span><span class="si">{}</span><span class="s1">: '</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">date</span><span class="p">)</span> <span class="o">+</span> <span class="n">message</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">*</span><span class="n">variables</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span> <span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="timing">
+<a class="viewcode-back" href="../../modules/output.html#pyBrown.output.timing">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">timing</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Wrap a callable to print the elapsed wall time of each successful call.</span>
+
+<span class="sd">    :param f: Callable to measure.</span>
+<span class="sd">    :returns: A wrapper forwarding arguments and returning the original result.</span>
+<span class="sd">    """</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrap</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="n">time1</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="n">ret</span> <span class="o">=</span> <span class="n">f</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">time2</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'</span><span class="si">{:s}</span><span class="s1"> function took </span><span class="si">{:.3f}</span><span class="s1"> ms'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="p">(</span><span class="n">time2</span><span class="o">-</span><span class="n">time1</span><span class="p">)</span><span class="o">*</span><span class="mf">1000.0</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">ret</span>
+    <span class="k">return</span> <span class="n">wrap</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="truncate_output_file_during_restart">
+<a class="viewcode-back" href="../../modules/output.html#pyBrown.output.truncate_output_file_during_restart">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">truncate_output_file_during_restart</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">line</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Keep the first ``line`` lines of a text output file in place.</span>
+
+<span class="sd">    :param str filename: Existing trajectory or energy filename.</span>
+<span class="sd">    :param int line: Number of lines recorded in the matching checkpoint.</span>
+
+<span class="sd">    The function copies the prefix through ``filename + ".tmp"`` and</span>
+<span class="sd">    rewrites the original file. Validate the restart before this operation</span>
+<span class="sd">    because the discarded suffix cannot be recovered from the checkpoint.</span>
+<span class="sd">    """</span>
+    
+    <span class="n">tmp_filename</span> <span class="o">=</span> <span class="n">filename</span><span class="o">+</span><span class="s1">'.tmp'</span>
+    
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">source</span><span class="p">:</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">tmp_filename</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">)</span> <span class="k">as</span> <span class="n">destination</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">line</span><span class="p">):</span>
+                <span class="n">destination</span><span class="o">.</span><span class="n">write</span><span class="p">(</span> <span class="n">source</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span> <span class="p">)</span>
+                
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">)</span> <span class="k">as</span> <span class="n">destination</span><span class="p">:</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">tmp_filename</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">source</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">source</span><span class="p">:</span>
+                <span class="n">destination</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+                
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">tmp_filename</span><span class="p">):</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">tmp_filename</span><span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="write_to_xyz_file">
+<a class="viewcode-back" href="../../modules/output.html#pyBrown.output.write_to_xyz_file">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">write_to_xyz_file</span><span class="p">(</span><span class="n">xyz_file</span><span class="p">,</span> <span class="n">xyz_filename</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">beads</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Append one XYZ frame to an open trajectory stream.</span>
+
+<span class="sd">	:param xyz_file: Writable text stream positioned at the next frame.</span>
+<span class="sd">	:param str xyz_filename: Name printed on the frame's comment line.</span>
+<span class="sd">	:param int j: Zero-based timestep index.</span>
+<span class="sd">	:param float dt: Timestep in ps.</span>
+<span class="sd">	:param beads: Beads in output order, including fixed particles.</span>
+
+<span class="sd">	The first line gives the bead count. The second contains the trajectory</span>
+<span class="sd">	name and time ``j * dt`` in ps. Each remaining line contains a label</span>
+<span class="sd">	and the three stored coordinates in Å.</span>
+
+<span class="sd">	&gt;&gt;&gt; from io import StringIO</span>
+<span class="sd">	&gt;&gt;&gt; from pyBrown.bead import Bead</span>
+<span class="sd">	&gt;&gt;&gt; from pyBrown.output import write_to_xyz_file</span>
+<span class="sd">	&gt;&gt;&gt; stream = StringIO()</span>
+<span class="sd">	&gt;&gt;&gt; write_to_xyz_file(stream, "run.xyz", 5, 0.1, [Bead([1., 2., 3.], 1., label="A")])</span>
+<span class="sd">	&gt;&gt;&gt; stream.getvalue().splitlines()</span>
+<span class="sd">	['1', 'run.xyz time [ps] 0.5', 'A 1.0 2.0 3.0']</span>
+<span class="sd">	"""</span>
+
+	<span class="n">xyz_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'</span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">beads</span><span class="p">)))</span>
+	<span class="n">xyz_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'</span><span class="si">{}</span><span class="s1"> time [ps] </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">xyz_filename</span><span class="p">,</span> <span class="n">j</span><span class="o">*</span><span class="n">dt</span><span class="p">))</span>
+	<span class="k">for</span> <span class="n">bead</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">:</span>
+		<span class="n">xyz_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'</span><span class="si">{}</span><span class="s1"> </span><span class="si">{}</span><span class="s1"> </span><span class="si">{}</span><span class="s1"> </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">bead</span><span class="o">.</span><span class="n">label</span><span class="p">,</span> <span class="o">*</span><span class="n">bead</span><span class="o">.</span><span class="n">r</span><span class="p">))</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="write_to_restart_file">
+<a class="viewcode-back" href="../../modules/output.html#pyBrown.output.write_to_restart_file">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">write_to_restart_file</span><span class="p">(</span><span class="n">restart_filename</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">xyz_filename</span><span class="p">,</span> <span class="n">extra_output_filenames</span> <span class="o">=</span> <span class="p">[],</span> <span class="n">extra_data</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Serialize the post-step box and record matching output lengths.</span>
+
+<span class="sd">	:param str restart_filename: Checkpoint to overwrite. A second copy is</span>
+<span class="sd">	    written to the same name with ``2`` appended.</span>
+<span class="sd">	:param int index: Index of the active structure within a batch.</span>
+<span class="sd">	:param int j: Last completed step.</span>
+<span class="sd">	:param box: :class:`~pyBrown.box.Box` with random state and cached matrices.</span>
+<span class="sd">	:param str xyz_filename: Trajectory whose current line count is saved.</span>
+<span class="sd">	:param extra_output_filenames: Additional text outputs in reader order.</span>
+<span class="sd">	:param extra_data: Optional final record, such as reaction pathway counts.</span>
+
+<span class="sd">	Each parameter after the filename contributes a separate pickle record,</span>
+<span class="sd">	with output files represented by line counts. Make pending writes visible</span>
+<span class="sd">	before calling. Restart readers must consume records in the same order.</span>
+
+<span class="sd">	.. warning::</span>
+
+<span class="sd">	   Load checkpoints only from trusted sources. Unpickling can execute code.</span>
+<span class="sd">	"""</span>
+
+	<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">restart_filename</span><span class="p">,</span> <span class="s1">'wb'</span><span class="p">,</span> <span class="n">buffering</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="k">as</span> <span class="n">restart_file</span><span class="p">:</span>
+		<span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">restart_file</span><span class="p">)</span>
+		<span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="n">restart_file</span><span class="p">)</span>
+		<span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">box</span><span class="p">,</span> <span class="n">restart_file</span><span class="p">)</span>
+		<span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">_file_length</span><span class="p">(</span><span class="n">xyz_filename</span><span class="p">),</span> <span class="n">restart_file</span><span class="p">)</span>
+		<span class="k">for</span> <span class="n">extra_output_filename</span> <span class="ow">in</span> <span class="n">extra_output_filenames</span><span class="p">:</span>
+			<span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">_file_length</span><span class="p">(</span><span class="n">extra_output_filename</span><span class="p">),</span> <span class="n">restart_file</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">extra_data</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">extra_data</span><span class="p">,</span> <span class="n">restart_file</span><span class="p">)</span>
+
+	<span class="n">shutil</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">restart_filename</span><span class="p">,</span> <span class="n">restart_filename</span><span class="o">+</span><span class="s2">"2"</span><span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="write_to_enr_file">
+<a class="viewcode-back" href="../../modules/output.html#pyBrown.output.write_to_enr_file">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">write_to_enr_file</span><span class="p">(</span><span class="n">enr_file</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">E</span><span class="p">,</span> <span class="n">energy_unit_string</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Write the simulation time and total interaction energy for one step.</span>
+
+<span class="sd">	:param enr_file: Writable text stream. Step zero also writes a header.</span>
+<span class="sd">	:param int j: Zero-based timestep index.</span>
+<span class="sd">	:param float dt: Timestep in ps.</span>
+<span class="sd">	:param float E: Interaction energy in the chosen output unit.</span>
+<span class="sd">	:param str energy_unit_string: Unit label for the header. The value</span>
+<span class="sd">	    supplied as ``E`` is written without conversion.</span>
+<span class="sd">	"""</span>
+
+	<span class="k">if</span> <span class="n">j</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+
+		<span class="n">first_line_string</span> <span class="o">=</span> <span class="s1">'time/ps energy/</span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">energy_unit_string</span><span class="p">)</span>
+
+		<span class="n">enr_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">first_line_string</span><span class="p">)</span>
+
+	<span class="n">line_string</span> <span class="o">=</span> <span class="s1">'</span><span class="si">{}</span><span class="s1"> </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span>
+
+	<span class="n">enr_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">line_string</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">j</span><span class="o">*</span><span class="n">dt</span><span class="p">,</span> <span class="n">E</span><span class="p">))</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_file_length</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Count lines in an existing text file, returning zero for an empty file."""</span>
+	<span class="n">i</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+	<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+		<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>
+			<span class="k">pass</span>
+	<span class="k">return</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,1234 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyBrown.box &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyBrown.box</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyBrown.box</h1><div class="highlight"><pre>
+<span></span><span class="c1"># pyBrown is a Brownian and Stokesian dynamics simulation tool</span>
+<span class="c1"># Copyright (C) 2021  Tomasz Skora (tskora@ichf.edu.pl)</span>
+<span class="c1">#</span>
+<span class="c1"># This program is free software: you can redistribute it and/or modify</span>
+<span class="c1"># it under the terms of the GNU General Public License as published by</span>
+<span class="c1"># the Free Software Foundation, either version 3 of the License, or</span>
+<span class="c1"># (at your option) any later version.</span>
+<span class="c1">#</span>
+<span class="c1"># This program is distributed in the hope that it will be useful,</span>
+<span class="c1"># but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="c1"># MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="c1"># GNU General Public License for more details.</span>
+<span class="c1">#</span>
+<span class="c1"># You should have received a copy of the GNU General Public License</span>
+<span class="c1"># along with this program.  If not, see https://www.gnu.org/licenses.</span>
+
+<span class="sa">r</span><span class="sd">"""Advance a periodic suspension by one Brownian or Stokesian dynamics step.</span>
+
+<span class="sd">The integrator stores Cartesian components in bead order. For `N` mobile</span>
+<span class="sd">beads, a displacement has length `3N`. The three entries for mobile bead</span>
+<span class="sd">`i` occupy ``[3*i:3*i+3]``. A bead's position in this array can change</span>
+<span class="sd">after a reaction. Its structure-file identifier stays the same.</span>
+
+<span class="sd">At the beginning of a step the force and the thermal proposal use the</span>
+<span class="sd">same diffusion matrix. With :math:`\xi` a vector of independent standard</span>
+<span class="sd">normal variates, the uncorrected displacement is</span>
+
+<span class="sd">.. math::</span>
+
+<span class="sd">   \Delta q_0 = \frac{\Delta t}{k_\mathrm{B}T} D F</span>
+<span class="sd">              + \sqrt{2\Delta t}\,B\xi,</span>
+<span class="sd">   \qquad BB^\mathsf{T}=D.</span>
+
+<span class="sd">The covariance :math:`2D\Delta t` describes the random part of this proposal.</span>
+<span class="sd">Midpoint drift, rejection and reflection can all affect the accepted step.</span>
+<span class="sd">See :ref:`integration-details` for the predictor and the matrix update order.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">Boltzmann</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_triangular</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg.lapack</span><span class="w"> </span><span class="kn">import</span> <span class="n">dpotrf</span><span class="p">,</span> <span class="n">dtrtri</span><span class="p">,</span> <span class="n">dposv</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">compute_pointer_pbc_matrix</span><span class="p">,</span> <span class="n">compute_pointer_immobile_pbc_matrix</span><span class="p">,</span>
+                          <span class="n">check_overlaps</span><span class="p">,</span> <span class="n">build_connection_matrix</span><span class="p">,</span> <span class="n">reflect_sphere_step</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.diffusion</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">RPY_M_matrix</span><span class="p">,</span> <span class="n">RPY_Smith_M_matrix</span><span class="p">,</span> <span class="n">RPY_Beenakker_M_matrix</span><span class="p">,</span>
+                               <span class="n">JO_R_lubrication_correction_matrix</span><span class="p">,</span> <span class="n">validate_beenakker_parameters</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="n">BEENAKKER_MODES</span><span class="p">,</span> <span class="n">normalize_simulation_options</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.interactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_interactions</span><span class="p">,</span> <span class="n">kcal_per_mole_to_joule</span><span class="p">,</span> <span class="n">eV_to_joule</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.output</span><span class="w"> </span><span class="kn">import</span> <span class="n">timing</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.plane</span><span class="w"> </span><span class="kn">import</span> <span class="n">Plane</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.reactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_reactions</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<span class="n">_LUBRICATED</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"rpy_lub"</span><span class="p">,</span> <span class="s2">"rpy_smith_lub"</span><span class="p">,</span> <span class="s2">"rpy_beenakker_lub"</span><span class="p">)</span>
+<span class="n">_SMITH</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"rpy_smith"</span><span class="p">,</span> <span class="s2">"rpy_smith_lub"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="Box">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Box</span><span class="p">():</span>
+<span class="w">	</span><span class="sd">"""Store beads, simulation options and the random stream for one trajectory.</span>
+
+<span class="sd">	:param beads: Ordered list of :class:`~pyBrown.bead.Bead` instances. The</span>
+<span class="sd">	    integrator updates the supplied objects in place. Use floating-point</span>
+<span class="sd">	    coordinates and distinct bead IDs when defining bonds or angles.</span>
+<span class="sd">	:param dict input_data: Simulation settings as used by the drivers. A direct</span>
+<span class="sd">	    call needs a complete set of options for the selected model. The JSON</span>
+<span class="sd">	    defaults in ``BD.py`` are applied by the driver.</span>
+<span class="sd">	:raises AssertionError: The initial positions fail the enabled overlap check.</span>
+<span class="sd">	:raises ValueError: The hydrodynamic model or collision settings are invalid.</span>
+
+<span class="sd">	Lengths are in Å, time in ps, temperature in K and viscosity in poise.</span>
+<span class="sd">	The force vector ``F`` is converted to J/Å for propagation. The interaction</span>
+<span class="sd">	energy ``E`` remains in the selected output unit. See :ref:`units`.</span>
+
+<span class="sd">	.. rubric:: State available during a run</span>
+
+<span class="sd">	* ``mobile_beads`` and ``immobile_beads`` preserve the original order</span>
+<span class="sd">	  within each group. ``mobile_bead_indices`` maps mobile rows back to</span>
+<span class="sd">	  the full bead list.</span>
+<span class="sd">	* ``D`` holds diffusion coefficients in Å²/ps. ``B`` is the lower</span>
+<span class="sd">	  triangular noise factor. Both are length-``3N`` diagonals for ``nohi``</span>
+<span class="sd">	  and dense ``(3N, 3N)`` matrices for hydrodynamic interactions (HI).</span>
+<span class="sd">	  Dense matrices are initialized on the first step.</span>
+<span class="sd">	* ``N`` stores the last normal vector. ``draw_count`` counts scalar</span>
+<span class="sd">	  Gaussian draws, including those from discarded attempts.</span>
+<span class="sd">	* ``end_simulation`` and, when triggered, ``which_reaction_happened``</span>
+<span class="sd">	  let a reaction-driven simulation identify a stopping event.</span>
+
+<span class="sd">	A saved box includes its random stream and matrix state. When an older</span>
+<span class="sd">	restart couples a saved diffusion matrix to an inconsistent noise factor,</span>
+<span class="sd">	loading emits a warning and rebuilds the factor before propagation.</span>
+<span class="sd">	"""</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">beads</span><span class="p">,</span> <span class="n">input_data</span><span class="p">):</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">beads</span> <span class="o">=</span> <span class="n">beads</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">inp</span> <span class="o">=</span> <span class="n">normalize_simulation_options</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">box_length</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"box_length"</span><span class="p">]</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_initialize_pseudorandom_number_generation</span><span class="p">()</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_handle_bead_mobility</span><span class="p">()</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">_handle_bead_labels</span><span class="p">()</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_set_physical_constants</span><span class="p">()</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"hydrodynamics"</span><span class="p">]</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">==</span> <span class="s2">"nohi"</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_compute_Dff_matrix</span><span class="p">()</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_decompose_D_matrix</span><span class="p">()</span>
+
+		<span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="ow">in</span> <span class="n">_SMITH</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="ow">in</span> <span class="n">BEENAKKER_MODES</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_set_ewald_summation_parameters</span><span class="p">()</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="ow">in</span> <span class="n">BEENAKKER_MODES</span><span class="p">:</span>
+				<span class="n">validate_beenakker_parameters</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_max</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_max</span><span class="p">)</span>
+		<span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"rpy"</span><span class="p">,</span> <span class="s2">"rpy_lub"</span><span class="p">):</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown hydrodynamics mode: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="ow">in</span> <span class="n">_LUBRICATED</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">lubrication_cutoff</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"lubrication_cutoff"</span><span class="p">]</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">cichocki_correction</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"cichocki_correction"</span><span class="p">]</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">propagation_scheme</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"propagation_scheme"</span><span class="p">]</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">propagation_scheme</span> <span class="o">==</span> <span class="s2">"midpoint"</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">m_midpoint</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"m_midpoint"</span><span class="p">]</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">overlaps</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"check_overlaps"</span><span class="p">]</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">overlaps</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">connection_matrix</span> <span class="o">=</span> <span class="n">build_connection_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">beads</span><span class="p">)</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_overlaps</span><span class="p">():</span>
+				<span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'starting configuration contains overlaps'</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">is_energy</span> <span class="o">=</span> <span class="kc">False</span>
+		<span class="k">if</span> <span class="s2">"enr_write_freq"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">is_energy</span> <span class="o">=</span> <span class="kc">True</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_initialize_force</span><span class="p">()</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_initialize_interactions</span><span class="p">()</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_initialize_reactions</span><span class="p">()</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"hydrodynamics"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"nohi"</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">interactions</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">reactions</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">rij_is_needed</span> <span class="o">=</span> <span class="kc">True</span>
+			<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">immobile_beads</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">rik_is_needed</span> <span class="o">=</span> <span class="kc">True</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">rik_is_needed</span> <span class="o">=</span> <span class="kc">False</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">rik</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">))</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">rij_is_needed</span> <span class="o">=</span> <span class="kc">False</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">rik_is_needed</span> <span class="o">=</span> <span class="kc">False</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">is_wall</span> <span class="o">=</span> <span class="kc">False</span>
+		<span class="k">if</span> <span class="s2">"walls"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">is_wall</span> <span class="o">=</span> <span class="kc">True</span>
+			<span class="n">walls</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"walls"</span><span class="p">]</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">planes</span> <span class="o">=</span> <span class="p">[]</span>
+			<span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">walls</span><span class="p">[</span><span class="s2">"normal"</span><span class="p">])):</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">planes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="n">Plane</span><span class="p">(</span><span class="n">plane_point</span> <span class="o">=</span> <span class="n">walls</span><span class="p">[</span><span class="s2">"plane_point"</span><span class="p">][</span><span class="n">index</span><span class="p">],</span> <span class="n">normal_vector</span> <span class="o">=</span> <span class="n">walls</span><span class="p">[</span><span class="s2">"normal"</span><span class="p">][</span><span class="n">index</span><span class="p">])</span> <span class="p">)</span>
+			<span class="nb">print</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">planes</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Box.__setstate__">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box.__setstate__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">__setstate__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Restore a saved trajectory and check the noise covariance once on load.</span>
+
+<span class="sd">		Preserve a valid factor exactly so a restart uses the same mapping from</span>
+<span class="sd">		Gaussian draws to Cartesian displacements. Reject incompatible historical</span>
+<span class="sd">		output formats before the driver truncates trajectory files.</span>
+<span class="sd">		"""</span>
+
+		<span class="c1"># Pickle bypasses __init__. Check old restarts before any output is truncated.</span>
+		<span class="k">if</span> <span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"is_flux"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="ow">or</span> <span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"is_concentration"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Online flux/concentration measurements were removed. "</span>
+			                 <span class="s2">"Use the previous pyBrown version to resume this restart."</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">inp</span> <span class="o">=</span> <span class="n">normalize_simulation_options</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">)</span>
+		<span class="c1"># Old inactive measurement flags did not add records to the restart stream.</span>
+		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"is_flux"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"is_concentration"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+		<span class="c1"># Older restarts could store a noise factor from a different step.</span>
+		<span class="c1"># Check once at load time and keep valid factors bit-for-bit.</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">!=</span> <span class="s2">"nohi"</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+			<span class="n">B</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+			<span class="n">atol</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="p">))</span>
+			<span class="k">if</span> <span class="n">B</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">B</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="o">.</span><span class="n">shape</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span>
+					<span class="n">B</span> <span class="o">@</span> <span class="n">B</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">atol</span><span class="p">):</span>
+				<span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">"Rebuilding inconsistent noise factor from the saved diffusion matrix."</span><span class="p">,</span>
+				              <span class="ne">RuntimeWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">_decompose_D_matrix</span><span class="p">()</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Box._refresh_box">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box._refresh_box">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_refresh_box</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Rebuild bead groups, exclusions, forces and geometry after a reaction.</span>
+
+<span class="sd">		The reaction objects retain their counters and random streams. A changed</span>
+<span class="sd">		mobile index list forces a full HI update in :meth:`propagate`, even when</span>
+<span class="sd">		the number of mobile beads stays the same.</span>
+<span class="sd">		"""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_handle_bead_mobility</span><span class="p">()</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">_handle_bead_labels</span><span class="p">()</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"hydrodynamics"</span><span class="p">]</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">==</span> <span class="s2">"nohi"</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_compute_Dff_matrix</span><span class="p">()</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_decompose_D_matrix</span><span class="p">()</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">overlaps</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">connection_matrix</span> <span class="o">=</span> <span class="n">build_connection_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">beads</span><span class="p">)</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_overlaps</span><span class="p">():</span>
+				<span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'starting configuration contains overlaps'</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_initialize_force</span><span class="p">()</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_initialize_interactions</span><span class="p">()</span>
+
+		<span class="c1"># Keep the existing reaction counters and random streams.</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"hydrodynamics"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"nohi"</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">interactions</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">reactions</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">rij_is_needed</span> <span class="o">=</span> <span class="kc">True</span>
+			<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">immobile_beads</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">rik_is_needed</span> <span class="o">=</span> <span class="kc">True</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">rik_is_needed</span> <span class="o">=</span> <span class="kc">False</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">rik</span> <span class="o">=</span> <span class="p">[]</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">rij_is_needed</span> <span class="o">=</span> <span class="kc">False</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">rik_is_needed</span> <span class="o">=</span> <span class="kc">False</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij_is_needed</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_rij_matrix</span><span class="p">()</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rik_is_needed</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_rik_matrix</span><span class="p">()</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="c1"># @timing</span>
+<div class="viewcode-block" id="Box.propagate">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box.propagate">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">propagate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">build_Dff</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">build_Dnf</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">cholesky</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Advance the system by one timestep and wrap mobile coordinates into the cell.</span>
+
+<span class="sd">		:param float dt: Positive timestep in ps.</span>
+<span class="sd">		:param bool build_Dff: Recompute the far-field RPY mobility. Without</span>
+<span class="sd">		    lubrication this also replaces the diffusion matrix used for the step.</span>
+<span class="sd">		:param bool build_Dnf: Recompute the lubrication correction and the total</span>
+<span class="sd">		    diffusion matrix using the available far field. Only ``_lub`` modes</span>
+<span class="sd">		    consume this flag.</span>
+<span class="sd">		:param bool cholesky: Request a noise-factor update even on a step with</span>
+<span class="sd">		    frozen diffusion. A new total diffusion matrix always gets a new factor.</span>
+<span class="sd">		:returns: ``None``. Positions, counters and the matrix cache change in place.</span>
+<span class="sd">		:raises AssertionError: Resampling exhausts ``max_move_attempts``.</span>
+<span class="sd">		:raises RuntimeError: Reflection cannot resolve a contact within the event limit.</span>
+
+<span class="sd">		Reactions use the starting geometry. If the mobile set changes, the step</span>
+<span class="sd">		rebuilds the required matrices before evaluating forces. The chosen</span>
+<span class="sd">		propagator then uses either resampling or :ref:`sphere-reflections`.</span>
+<span class="sd">		A cached matrix describes its last evaluation point, which may differ</span>
+<span class="sd">		from the positions at the end of the step.</span>
+
+<span class="sd">		The drivers translate ``diff_freq``, ``lub_freq`` and ``chol_freq`` into</span>
+<span class="sd">		these three flags. For example, a lubricated calculation can update the</span>
+<span class="sd">		far field every 100 steps and the near field every step. The total</span>
+<span class="sd">		diffusion and noise factor then both change on every step.</span>
+
+<span class="sd">		&gt;&gt;&gt; import numpy as np</span>
+<span class="sd">		&gt;&gt;&gt; from pyBrown.bead import Bead</span>
+<span class="sd">		&gt;&gt;&gt; from pyBrown.box import Box</span>
+<span class="sd">		&gt;&gt;&gt; beads = [Bead([0., 0., 0.], 1.), Bead([3., 0., 0.], 1.)]</span>
+<span class="sd">		&gt;&gt;&gt; settings = dict(box_length=35., T=298., viscosity=0.01, seed=7,</span>
+<span class="sd">		...     hydrodynamics="rpy_lub", lubrication_cutoff=2., cichocki_correction=True,</span>
+<span class="sd">		...     propagation_scheme="midpoint", m_midpoint=100, immobile_labels=[],</span>
+<span class="sd">		...     check_overlaps=True, overlap_treshold=0., max_move_attempts=1000,</span>
+<span class="sd">		...     external_force=[0., 0., 0.], energy_unit="joule", custom_interactions=False,</span>
+<span class="sd">		...     lennard_jones_6=False, lennard_jones_12=False, debug=False, verbose=False)</span>
+<span class="sd">		&gt;&gt;&gt; box = Box(beads, settings)</span>
+<span class="sd">		&gt;&gt;&gt; for step in range(3):</span>
+<span class="sd">		...     box.propagate(1e-4, build_Dff=step % 100 == 0, build_Dnf=True,</span>
+<span class="sd">		...                   cholesky=step % 100 == 0)</span>
+<span class="sd">		...     np.testing.assert_allclose(box.B @ box.B.T, box.D, atol=1e-14)</span>
+<span class="sd">		&gt;&gt;&gt; box.D.shape, box.draw_count</span>
+<span class="sd">		((6, 6), 18)</span>
+<span class="sd">		"""</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_wall</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">crossed_wall</span> <span class="o">=</span> <span class="kc">False</span>
+
+		<span class="c1"># There is no previous diffusion matrix to reuse on the first HI step.</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">):</span>
+			<span class="n">build_Dff</span> <span class="o">=</span> <span class="n">build_Dnf</span> <span class="o">=</span> <span class="kc">True</span>
+
+		<span class="c1"># Forces and reactions need current geometry even when hydrodynamics is frozen.</span>
+		<span class="n">geometry_for_interactions</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">interactions</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">reactions</span><span class="p">)</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij_is_needed</span> <span class="ow">and</span> <span class="p">(</span><span class="n">geometry_for_interactions</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_hydrodynamic_geometry_needed</span><span class="p">(</span><span class="n">build_Dff</span><span class="p">,</span> <span class="n">build_Dnf</span><span class="p">)):</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_compute_rij_matrix</span><span class="p">()</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rik_is_needed</span> <span class="ow">and</span> <span class="n">geometry_for_interactions</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_compute_rik_matrix</span><span class="p">()</span>
+
+		<span class="n">previous_mobile</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile_bead_indices</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">_check_for_reactions</span><span class="p">()</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij_is_needed</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">:</span> <span class="k">return</span>
+
+		<span class="c1"># A reaction can change which beads the stored HI matrices describe.</span>
+		<span class="k">if</span> <span class="n">previous_mobile</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile_bead_indices</span><span class="p">:</span>
+			<span class="n">build_Dff</span> <span class="o">=</span> <span class="n">build_Dnf</span> <span class="o">=</span> <span class="kc">True</span>
+
+		<span class="c1"># Both collision methods require B B.T = D at the start of the step.</span>
+		<span class="c1"># With lubrication, refreshing only the far field leaves total D frozen.</span>
+		<span class="n">update_diffusion</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">!=</span> <span class="s2">"nohi"</span> <span class="ow">and</span> <span class="p">(</span>
+			<span class="n">build_Dnf</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="ow">in</span> <span class="n">_LUBRICATED</span> <span class="k">else</span> <span class="n">build_Dff</span><span class="p">)</span>
+		<span class="n">cholesky</span> <span class="o">=</span> <span class="n">cholesky</span> <span class="ow">or</span> <span class="n">update_diffusion</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">!=</span> <span class="s2">"nohi"</span><span class="p">:</span>
+
+			<span class="k">if</span> <span class="n">build_Dff</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">_compute_Dff_matrix</span><span class="p">()</span>
+
+			<span class="k">if</span> <span class="n">build_Dnf</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="ow">in</span> <span class="n">_LUBRICATED</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">_compute_Dtot_matrix</span><span class="p">(</span><span class="n">cholesky</span><span class="o">=</span><span class="n">cholesky</span><span class="p">)</span>
+			<span class="k">elif</span> <span class="n">cholesky</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">_decompose_D_matrix</span><span class="p">()</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_compute_forces</span><span class="p">()</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"collision_method"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"reflect"</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_reflected_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">build_Dff</span><span class="p">,</span> <span class="n">build_Dnf</span><span class="p">,</span> <span class="n">update_diffusion</span><span class="p">)</span>
+		<span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">propagation_scheme</span> <span class="o">==</span> <span class="s2">"ermak"</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_ermak_step</span><span class="p">(</span><span class="n">dt</span><span class="p">)</span>
+		<span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">propagation_scheme</span> <span class="o">==</span> <span class="s2">"midpoint"</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_midpoint_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">build_Dff</span><span class="p">,</span> <span class="n">build_Dnf</span><span class="p">,</span> <span class="n">cholesky</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_keep_beads_in_box</span><span class="p">()</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Box._ermak_step">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box._ermak_step">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_ermak_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dt</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Apply the force displacement once and sample the thermal displacement.</span>
+
+<span class="sd">		An unsuccessful trial undoes its noise increment and draws a new one.</span>
+<span class="sd">		The initial force and diffusion stay fixed across attempts. This branch</span>
+<span class="sd">		does not add the configuration-dependent midpoint correction.</span>
+<span class="sd">		"""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_deterministic_step</span><span class="p">(</span><span class="n">dt</span><span class="p">)</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_wall</span><span class="p">:</span>
+			<span class="n">deterministic_lead_to_crossing</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">crossed_wall</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">crossed_wall</span> <span class="o">=</span> <span class="kc">False</span>
+
+		<span class="n">count_move_attempts</span> <span class="o">=</span> <span class="mi">0</span>
+
+		<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+
+			<span class="n">count_move_attempts</span> <span class="o">+=</span> <span class="mi">1</span>
+			<span class="k">if</span> <span class="n">count_move_attempts</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"max_move_attempts"</span><span class="p">]:</span>
+				<span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'maximal number of move attempts exceeded'</span><span class="p">)</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">_generate_random_vector</span><span class="p">()</span>
+			<span class="n">noise_product</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stochastic_product</span><span class="p">()</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">_stochastic_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">product</span> <span class="o">=</span> <span class="n">noise_product</span><span class="p">)</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_wall</span><span class="p">:</span>
+				<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">crossed_wall</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">deterministic_lead_to_crossing</span><span class="p">:</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">_stochastic_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">mult</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">product</span> <span class="o">=</span> <span class="n">noise_product</span><span class="p">)</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">crossed_wall</span> <span class="o">=</span> <span class="kc">False</span>
+					<span class="k">continue</span>
+				<span class="k">elif</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">crossed_wall</span> <span class="ow">and</span> <span class="n">deterministic_lead_to_crossing</span><span class="p">:</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">_stochastic_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">mult</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">product</span> <span class="o">=</span> <span class="n">noise_product</span><span class="p">)</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">crossed_wall</span> <span class="o">=</span> <span class="kc">False</span>
+					<span class="k">continue</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">overlaps</span><span class="p">:</span>
+
+				<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_overlaps</span><span class="p">():</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">_stochastic_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">mult</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">product</span> <span class="o">=</span> <span class="n">noise_product</span><span class="p">)</span>
+				<span class="k">else</span><span class="p">:</span>
+					<span class="k">break</span>
+
+			<span class="k">else</span><span class="p">:</span>
+
+				<span class="k">break</span>
+
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"verbose"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'move attempts: </span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">count_move_attempts</span><span class="p">))</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Box._midpoint_step">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box._midpoint_step">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_midpoint_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">build_Dff</span><span class="p">,</span> <span class="n">build_Dnf</span><span class="p">,</span> <span class="n">cholesky</span><span class="p">):</span>
+<span class="w">		</span><span class="sa">r</span><span class="sd">"""Estimate the drift from a predictor using the same random vector as the full step.</span>
+
+<span class="sd">		The trial position advances by :math:`\Delta q_0/m`, where</span>
+<span class="sd">		:math:`m` is ``m_midpoint``. Only the requested hydrodynamic terms are</span>
+<span class="sd">		reevaluated there. The initial matrix references are restored before</span>
+<span class="sd">		the corrected move is completed. A rejected final configuration returns</span>
+<span class="sd">		to the deterministic part of the predictor for the next draw.</span>
+
+<span class="sd">		The argument ``cholesky`` is retained for compatibility. The predictor</span>
+<span class="sd">		uses the initial noise factor and needs no second Cholesky factor of</span>
+<span class="sd">		the diffusion matrix.</span>
+<span class="sd">		"""</span>
+
+		<span class="c1"># Matrix builders allocate new arrays; retain the old arrays by reference.</span>
+		<span class="c1"># Do not update these matrices in place while a predictor is active.</span>
+		<span class="n">D0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span>
+
+		<span class="n">B0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">B</span>
+
+		<span class="n">lubricated</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="ow">in</span> <span class="n">_LUBRICATED</span>
+		<span class="k">if</span> <span class="n">lubricated</span><span class="p">:</span>
+
+			<span class="n">Mff0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Mff</span>
+
+			<span class="n">Rff0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Rff</span>
+
+		<span class="c1"># The initial diffusion matrix and force stay fixed during all trials.</span>
+		<span class="n">deterministic_displacement</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_deterministic_displacement</span><span class="p">(</span><span class="n">dt</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">_deterministic_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">mult</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_midpoint</span><span class="p">,</span> <span class="n">displacement</span> <span class="o">=</span> <span class="n">deterministic_displacement</span><span class="p">)</span>
+
+		<span class="n">count_move_attempts</span> <span class="o">=</span> <span class="mi">0</span>
+
+		<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+
+			<span class="n">count_move_attempts</span> <span class="o">+=</span> <span class="mi">1</span>
+			<span class="k">if</span> <span class="n">count_move_attempts</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"max_move_attempts"</span><span class="p">]:</span>
+				<span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'maximal number of move attempts exceeded'</span><span class="p">)</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">_generate_random_vector</span><span class="p">()</span>
+			<span class="n">noise_product</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stochastic_product</span><span class="p">()</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">_stochastic_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">mult</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_midpoint</span><span class="p">,</span> <span class="n">product</span> <span class="o">=</span> <span class="n">noise_product</span><span class="p">)</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_wall</span><span class="p">:</span>
+				<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">crossed_wall</span><span class="p">:</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">_stochastic_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">mult</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_midpoint</span><span class="p">,</span> <span class="n">product</span> <span class="o">=</span> <span class="n">noise_product</span><span class="p">)</span>
+					<span class="k">continue</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">overlaps</span><span class="p">:</span>
+
+				<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_overlaps</span><span class="p">():</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">_stochastic_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">mult</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_midpoint</span><span class="p">,</span> <span class="n">product</span> <span class="o">=</span> <span class="n">noise_product</span><span class="p">)</span>
+					<span class="k">continue</span>
+
+			<span class="c1"># The predictor geometry is only consumed by hydrodynamic matrix builders.</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_hydrodynamic_geometry_needed</span><span class="p">(</span><span class="n">build_Dff</span><span class="p">,</span> <span class="n">build_Dnf</span><span class="p">):</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">_compute_rij_matrix</span><span class="p">()</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">!=</span> <span class="s2">"nohi"</span> <span class="ow">and</span> <span class="n">build_Dff</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">_compute_Dff_matrix</span><span class="p">()</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">==</span> <span class="s2">"nohi"</span><span class="p">:</span>
+				<span class="c1"># Constant diagonal diffusion: both midpoint corrections vanish.</span>
+				<span class="n">deterministic_drift</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">F</span><span class="p">)</span>
+				<span class="n">stochastic_drift</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">F</span><span class="p">)</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="n">deterministic_drift</span><span class="p">,</span> <span class="n">stochastic_drift</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_midpoint_corrections</span><span class="p">(</span>
+					<span class="n">dt</span><span class="p">,</span> <span class="n">D0</span><span class="p">,</span> <span class="n">B0</span><span class="p">,</span> <span class="n">deterministic_displacement</span><span class="p">,</span> <span class="n">noise_product</span><span class="p">,</span> <span class="n">lubricated</span> <span class="ow">and</span> <span class="n">build_Dnf</span><span class="p">)</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'stochastic drift: </span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">stochastic_drift</span><span class="p">))</span>
+
+			<span class="n">drift</span> <span class="o">=</span> <span class="n">stochastic_drift</span> <span class="o">+</span> <span class="n">deterministic_drift</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">=</span> <span class="n">D0</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">B</span> <span class="o">=</span> <span class="n">B0</span>
+
+			<span class="k">if</span> <span class="n">lubricated</span><span class="p">:</span>
+
+				<span class="bp">self</span><span class="o">.</span><span class="n">Mff</span> <span class="o">=</span> <span class="n">Mff0</span>
+
+				<span class="bp">self</span><span class="o">.</span><span class="n">Rff</span> <span class="o">=</span> <span class="n">Rff0</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">_deterministic_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">mult</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_midpoint</span><span class="p">,</span> <span class="n">displacement</span> <span class="o">=</span> <span class="n">deterministic_displacement</span><span class="p">)</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">_stochastic_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">mult</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_midpoint</span><span class="p">,</span> <span class="n">product</span> <span class="o">=</span> <span class="n">noise_product</span><span class="p">)</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'DRIFT STEP</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">_translate_beads</span><span class="p">(</span><span class="n">drift</span><span class="p">)</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">overlaps</span><span class="p">:</span>
+
+				<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_overlaps</span><span class="p">():</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">_deterministic_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">mult</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_midpoint</span><span class="p">),</span> <span class="n">displacement</span> <span class="o">=</span> <span class="n">deterministic_displacement</span><span class="p">)</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">_stochastic_step</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">mult</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">product</span> <span class="o">=</span> <span class="n">noise_product</span><span class="p">)</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">_translate_beads</span><span class="p">(</span><span class="o">-</span><span class="n">drift</span><span class="p">)</span>
+				<span class="k">else</span><span class="p">:</span>
+					<span class="k">break</span>
+
+			<span class="k">else</span><span class="p">:</span>
+
+				<span class="k">break</span>
+
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"verbose"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'move attempts: </span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">count_move_attempts</span><span class="p">))</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Box._reflected_step">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box._reflected_step">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_reflected_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">build_Dff</span><span class="p">,</span> <span class="n">build_Dnf</span><span class="p">,</span> <span class="n">update_diffusion</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Reflect a proposed displacement with the starting diffusion matrix.</span>
+
+<span class="sd">		For midpoint with evolving diffusion, trace the predictor separately</span>
+<span class="sd">		on copies of the coordinates. Evaluate its correction, restore the</span>
+<span class="sd">		starting state and reflect the corrected full step from that state.</span>
+<span class="sd">		When diffusion is frozen the correction vanishes and one path suffices.</span>
+
+<span class="sd">		See :func:`pyBrown.bead.reflect_sphere_step` for the contact rule.</span>
+<span class="sd">		"""</span>
+		<span class="n">deterministic</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_deterministic_displacement</span><span class="p">(</span><span class="n">dt</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">_generate_random_vector</span><span class="p">()</span>
+		<span class="n">noise</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stochastic_product</span><span class="p">()</span>
+		<span class="n">proposal</span> <span class="o">=</span> <span class="n">deterministic</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">dt</span><span class="p">)</span> <span class="o">*</span> <span class="n">noise</span>
+
+		<span class="k">def</span><span class="w"> </span><span class="nf">reflect</span><span class="p">(</span><span class="n">displacement</span><span class="p">):</span>
+			<span class="k">return</span> <span class="n">reflect_sphere_step</span><span class="p">(</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">beads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile_bead_indices</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">connection_matrix</span><span class="p">,</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"overlap_treshold"</span><span class="p">],</span> <span class="n">displacement</span><span class="p">,</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"max_move_attempts"</span><span class="p">])</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">propagation_scheme</span> <span class="o">==</span> <span class="s2">"midpoint"</span> <span class="ow">and</span> <span class="n">update_diffusion</span><span class="p">:</span>
+			<span class="c1"># Never evaluate lubrication inside a hard core. The predictor</span>
+			<span class="c1"># is temporary: the corrected path starts at the original q.</span>
+			<span class="n">predictor</span> <span class="o">=</span> <span class="n">reflect</span><span class="p">(</span><span class="n">proposal</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_midpoint</span><span class="p">)</span>
+			<span class="n">positions</span> <span class="o">=</span> <span class="p">[</span><span class="n">bead</span><span class="o">.</span><span class="n">r</span> <span class="k">for</span> <span class="n">bead</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">]</span>
+			<span class="n">D0</span><span class="p">,</span> <span class="n">rij0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij</span>
+			<span class="n">lubricated</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="ow">in</span> <span class="n">_LUBRICATED</span>
+			<span class="k">if</span> <span class="n">lubricated</span><span class="p">:</span>
+				<span class="n">Mff0</span><span class="p">,</span> <span class="n">Rff0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Mff</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Rff</span>
+			<span class="k">try</span><span class="p">:</span>
+				<span class="k">for</span> <span class="n">bead</span><span class="p">,</span> <span class="n">xyz</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">predictor</span><span class="p">):</span>
+					<span class="n">bead</span><span class="o">.</span><span class="n">r</span> <span class="o">=</span> <span class="n">xyz</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">_compute_rij_matrix</span><span class="p">()</span>
+				<span class="k">if</span> <span class="n">build_Dff</span><span class="p">:</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">_compute_Dff_matrix</span><span class="p">()</span>
+				<span class="n">force_drift</span><span class="p">,</span> <span class="n">noise_drift</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_midpoint_corrections</span><span class="p">(</span>
+					<span class="n">dt</span><span class="p">,</span> <span class="n">D0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">B</span><span class="p">,</span> <span class="n">deterministic</span><span class="p">,</span> <span class="n">noise</span><span class="p">,</span> <span class="n">lubricated</span> <span class="ow">and</span> <span class="n">build_Dnf</span><span class="p">)</span>
+				<span class="n">proposal</span> <span class="o">+=</span> <span class="n">force_drift</span> <span class="o">+</span> <span class="n">noise_drift</span>
+			<span class="k">finally</span><span class="p">:</span>
+				<span class="k">for</span> <span class="n">bead</span><span class="p">,</span> <span class="n">xyz</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">positions</span><span class="p">):</span>
+					<span class="n">bead</span><span class="o">.</span><span class="n">r</span> <span class="o">=</span> <span class="n">xyz</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij</span> <span class="o">=</span> <span class="n">D0</span><span class="p">,</span> <span class="n">rij0</span>
+				<span class="k">if</span> <span class="n">lubricated</span><span class="p">:</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">Mff</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Rff</span> <span class="o">=</span> <span class="n">Mff0</span><span class="p">,</span> <span class="n">Rff0</span>
+
+		<span class="k">for</span> <span class="n">bead</span><span class="p">,</span> <span class="n">xyz</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">reflect</span><span class="p">(</span><span class="n">proposal</span><span class="p">)):</span>
+			<span class="k">if</span> <span class="n">bead</span><span class="o">.</span><span class="n">r</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">:</span>
+				<span class="n">bead</span><span class="o">.</span><span class="n">r</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">xyz</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="n">bead</span><span class="o">.</span><span class="n">r</span> <span class="o">=</span> <span class="n">xyz</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Box._midpoint_corrections">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box._midpoint_corrections">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_midpoint_corrections</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">D0</span><span class="p">,</span> <span class="n">B0</span><span class="p">,</span> <span class="n">deterministic_displacement</span><span class="p">,</span> <span class="n">noise_product</span><span class="p">,</span> <span class="n">use_resistance</span><span class="p">):</span>
+<span class="w">		</span><span class="sa">r</span><span class="sd">"""Return the force and thermal corrections to the original proposal.</span>
+
+<span class="sd">		Let :math:`D_0=B_0 B_0^\mathsf{T}` be the starting diffusion matrix,</span>
+<span class="sd">		:math:`D_*` the predictor value and :math:`z=B_0^{-\mathsf{T}}\xi`.</span>
+<span class="sd">		Since :math:`D_0 z=B_0\xi`, a triangular solve with the original factor</span>
+<span class="sd">		gives both products needed in the stochastic difference.</span>
+
+<span class="sd">		.. math::</span>
+
+<span class="sd">		   \delta q_F &amp;= \frac{m\Delta t}{2k_\mathrm{B}T}(D_*-D_0) F,\\</span>
+<span class="sd">		   \delta q_B &amp;= \frac{m\sqrt{2\Delta t}}{2}(D_* z-B_0\xi).</span>
+
+<span class="sd">		The force and Gaussian vector are held fixed. With fresh lubrication,</span>
+<span class="sd">		:meth:`_solve_midpoint_resistance` computes the predictor products</span>
+<span class="sd">		directly from :math:`R_*`. The returned pair contains displacements in Å.</span>
+<span class="sd">		"""</span>
+		<span class="n">z</span> <span class="o">=</span> <span class="n">solve_triangular</span><span class="p">(</span><span class="n">B0</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">N</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">use_resistance</span><span class="p">:</span>
+			<span class="c1"># D* = kBT M*. Reuse the initial dt M0 F displacement.</span>
+			<span class="n">Mz</span><span class="p">,</span> <span class="n">MF</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solve_midpoint_resistance</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+			<span class="n">predictor_noise</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">kBT</span> <span class="o">*</span> <span class="n">Mz</span>
+			<span class="n">deterministic_drift</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_midpoint</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">dt</span> <span class="o">*</span> <span class="n">MF</span> <span class="o">-</span> <span class="n">deterministic_displacement</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="c1"># Plain RPY or a frozen total diffusion matrix.</span>
+			<span class="n">predictor_noise</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">@</span> <span class="n">z</span>
+			<span class="n">deterministic_drift</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_midpoint</span> <span class="o">*</span> <span class="n">dt</span> <span class="o">/</span> <span class="p">(</span> <span class="mi">2</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">kBT</span> <span class="p">)</span> <span class="o">*</span> <span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">-</span> <span class="n">D0</span> <span class="p">)</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">F</span>
+		<span class="n">stochastic_drift</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_midpoint</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">dt</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">predictor_noise</span> <span class="o">-</span> <span class="n">noise_product</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">deterministic_drift</span><span class="p">,</span> <span class="n">stochastic_drift</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Box._solve_midpoint_resistance">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box._solve_midpoint_resistance">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_solve_midpoint_resistance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">z</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Solve the predictor resistance system for the noise vector and force.</span>
+
+<span class="sd">		Use one positive-definite solve with two right-hand sides when a force</span>
+<span class="sd">		is present. Check each residual against its own scale using the full</span>
+<span class="sd">		matrix. Fall back to the general solver if the factorization or residual</span>
+<span class="sd">		check fails. The starting resistance stays available for the full step.</span>
+
+<span class="sd">		:returns: :math:`R_*^{-1}z` and :math:`R_*^{-1}F`. A zero force gives</span>
+<span class="sd">		    a scalar zero for the second result and saves one solve.</span>
+<span class="sd">		"""</span>
+
+		<span class="n">R</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_total_resistance_matrix</span><span class="p">()</span>
+		<span class="n">forced</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">F</span><span class="p">)</span>
+		<span class="n">rhs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">((</span><span class="n">z</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">F</span><span class="p">))</span> <span class="k">if</span> <span class="n">forced</span> <span class="k">else</span> <span class="n">z</span>
+		<span class="c1"># Resistance is symmetric positive definite in the physical regime.</span>
+		<span class="c1"># Factor once for both right-hand sides; keep R and rhs intact for fallback.</span>
+		<span class="n">_</span><span class="p">,</span> <span class="n">solution</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">dposv</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">rhs</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">info</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid argument to dposv: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">-</span><span class="n">info</span><span class="p">))</span>
+		<span class="c1"># Check the actual full matrix, not just the triangle used by LAPACK.</span>
+		<span class="c1"># Separate RHS scales also protect a small force beside a large noise vector.</span>
+		<span class="k">if</span> <span class="n">info</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">R</span> <span class="o">@</span> <span class="n">solution</span> <span class="o">-</span> <span class="n">rhs</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+		                         <span class="o">&lt;=</span> <span class="mf">1e-10</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">rhs</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)):</span>
+			<span class="n">solution</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">rhs</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">forced</span><span class="p">:</span>
+			<span class="k">return</span> <span class="n">solution</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">solution</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+		<span class="k">return</span> <span class="n">solution</span><span class="p">,</span> <span class="mf">0.0</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_deterministic_displacement</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dt</span><span class="p">):</span>
+<span class="w">		</span><span class="sa">r</span><span class="sd">"""Return :math:`\Delta t D F/(k_\mathrm{B}T)` in Å without changing the coordinates."""</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">!=</span> <span class="s2">"nohi"</span><span class="p">:</span>
+			<span class="k">return</span> <span class="n">dt</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">kBT</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">F</span>
+		<span class="k">return</span> <span class="n">dt</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">kBT</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">F</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_deterministic_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">mult</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">displacement</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Translate by a signed fraction of the full force increment, reusing it when supplied."""</span>
+
+		<span class="k">if</span> <span class="n">displacement</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="n">displacement</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_deterministic_displacement</span><span class="p">(</span><span class="n">dt</span><span class="p">)</span>
+		<span class="n">FX</span> <span class="o">=</span> <span class="n">displacement</span> <span class="o">*</span> <span class="n">mult</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'DETERMINISTIC STEP</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_translate_beads</span><span class="p">(</span><span class="n">FX</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_stochastic_product</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Apply the current factor to the stored normal vector before time scaling."""</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">==</span> <span class="s2">"nohi"</span><span class="p">:</span>
+			<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">B</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">N</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">B</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">N</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_stochastic_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">mult</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">product</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">		</span><span class="sa">r</span><span class="sd">"""Translate by a signed multiple of :math:`\sqrt{2\Delta t}\,B\xi` using the current draw."""</span>
+
+		<span class="k">if</span> <span class="n">product</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="n">product</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stochastic_product</span><span class="p">()</span>
+		<span class="n">BX</span> <span class="o">=</span> <span class="n">product</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">dt</span><span class="p">)</span> <span class="o">*</span> <span class="n">mult</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'STOCHASTIC STEP</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_translate_beads</span><span class="p">(</span><span class="n">BX</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_translate_beads</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">vector</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Apply successive Cartesian triples to mobile beads and record wall crossings."""</span>
+
+		<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">bead</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span> <span class="p">):</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_wall</span><span class="p">:</span>
+				<span class="n">crossed_wall_now</span> <span class="o">=</span> <span class="n">bead</span><span class="o">.</span><span class="n">translate_and_check_for_plane_crossing</span><span class="p">(</span> <span class="n">vector</span><span class="p">[</span><span class="mi">3</span> <span class="o">*</span> <span class="n">i</span><span class="p">:</span> <span class="mi">3</span> <span class="o">*</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)],</span> <span class="bp">self</span><span class="o">.</span><span class="n">planes</span> <span class="p">)</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">crossed_wall</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">crossed_wall</span> <span class="ow">or</span> <span class="n">crossed_wall_now</span>
+			<span class="k">else</span><span class="p">:</span> <span class="n">bead</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span> <span class="n">vector</span><span class="p">[</span><span class="mi">3</span> <span class="o">*</span> <span class="n">i</span><span class="p">:</span> <span class="mi">3</span> <span class="o">*</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span> <span class="p">)</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'translation vector: </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">vector</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_generate_random_vector</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Draw three standard normal variates per mobile bead and count every scalar."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">N</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pseudorandom_number_generator</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">3</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">))</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">draw_count</span> <span class="o">+=</span> <span class="mi">3</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">)</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'random vector: </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">N</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="c1"># @timing</span>
+<div class="viewcode-block" id="Box._compute_forces">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box._compute_forces">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_forces</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Start with the external field, accumulate interactions and convert forces to J/Å.</span>
+
+<span class="sd">		Interaction callbacks add to ``F``. Their summed potential energy ``E``</span>
+<span class="sd">		stays in the requested energy unit and excludes the external field.</span>
+<span class="sd">		"""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">E</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_prepare_external_force</span><span class="p">()</span>
+
+		<span class="k">for</span> <span class="n">interaction</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">interactions</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">E</span> <span class="o">+=</span> <span class="n">interaction</span><span class="o">.</span><span class="n">compute_forces_and_energy</span><span class="p">(</span><span class="n">mobile_beads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij</span><span class="p">,</span> <span class="n">F</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">F</span><span class="p">,</span> <span class="n">immobile_beads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rik</span><span class="p">)</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"energy_unit"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"joule"</span><span class="p">:</span>
+
+			<span class="k">pass</span>
+
+		<span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"energy_unit"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"kcal/mol"</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">F</span> <span class="o">=</span> <span class="n">kcal_per_mole_to_joule</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">F</span><span class="p">)</span>
+
+		<span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"energy_unit"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"eV"</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">F</span> <span class="o">=</span> <span class="n">eV_to_joule</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">F</span><span class="p">)</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_check_for_reactions</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Evaluate reaction rules in order and refresh affected bead data when requested."""</span>
+
+		<span class="k">for</span> <span class="n">reaction</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">reactions</span><span class="p">:</span>
+
+			<span class="n">reaction</span><span class="o">.</span><span class="n">check_for_reactions</span><span class="p">(</span><span class="n">mobile_beads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rik</span><span class="p">)</span>
+
+			<span class="k">if</span> <span class="n">reaction</span><span class="o">.</span><span class="n">end_simulation</span><span class="p">:</span>
+
+				<span class="bp">self</span><span class="o">.</span><span class="n">end_simulation</span> <span class="o">=</span> <span class="kc">True</span>
+
+				<span class="bp">self</span><span class="o">.</span><span class="n">which_reaction_happened</span> <span class="o">=</span> <span class="n">reaction</span><span class="o">.</span><span class="n">reaction_name</span>
+
+				<span class="k">break</span>
+
+			<span class="k">if</span> <span class="n">reaction</span><span class="o">.</span><span class="n">refresh_box</span><span class="p">:</span>
+
+				<span class="bp">self</span><span class="o">.</span><span class="n">_refresh_box</span><span class="p">()</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_external_force</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Initialize the force vector with the uniform or spatially restricted field."""</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_external_force_region</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">_prepare_region_dependent_external_force</span><span class="p">()</span>
+
+		<span class="k">else</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">F</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Fex</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">)))</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="c1"># @timing</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_check_overlaps</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Test all non-excluded pairs using the configured surface gap in Å."""</span>
+
+		<span class="k">return</span> <span class="n">check_overlaps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">beads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"overlap_treshold"</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">connection_matrix</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Box._hydrodynamic_geometry_needed">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box._hydrodynamic_geometry_needed">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_hydrodynamic_geometry_needed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">build_Dff</span><span class="p">,</span> <span class="n">build_Dnf</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Return whether a requested matrix update needs fresh pair displacements."""</span>
+
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">!=</span> <span class="s2">"nohi"</span> <span class="ow">and</span> <span class="p">(</span>
+			<span class="n">build_Dff</span> <span class="ow">or</span> <span class="p">(</span><span class="n">build_Dnf</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="ow">in</span> <span class="n">_LUBRICATED</span><span class="p">))</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="c1"># @timing</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_rij_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Cache mobile-to-mobile periodic displacements in mobile bead order."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">rij</span> <span class="o">=</span> <span class="n">compute_pointer_pbc_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="c1"># @timing</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_rik_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Cache displacements from each mobile bead to each fixed bead."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">rik</span> <span class="o">=</span> <span class="n">compute_pointer_immobile_pbc_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">immobile_beads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="c1"># @timing</span>
+<div class="viewcode-block" id="Box._compute_Dff_matrix">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box._compute_Dff_matrix">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_Dff_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sa">r</span><span class="sd">"""Build the diagonal diffusion, the full RPY diffusion or the far-field resistance.</span>
+
+<span class="sd">		For ``nohi`` each bead contributes the Stokes–Einstein coefficient</span>
+<span class="sd">		:math:`k_\mathrm{B}T/(6\pi\eta a)` three times. The RPY kernels return</span>
+<span class="sd">		mobility at unit viscosity. The scale :math:`10^{19}/\eta` accounts for</span>
+<span class="sd">		Å, ps and poise when :math:`k_\mathrm{B}T` is expressed in joules.</span>
+
+<span class="sd">		Without lubrication the result goes straight into ``D``. With lubrication</span>
+<span class="sd">		this updates ``Mff`` and its inverse ``Rff`` only. The existing total</span>
+<span class="sd">		diffusion remains valid until :meth:`_compute_Dtot_matrix` runs.</span>
+<span class="sd">		"""</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">==</span> <span class="s2">"nohi"</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">kBT</span> <span class="o">*</span> <span class="mi">10</span><span class="o">**</span><span class="mi">19</span> <span class="o">/</span> <span class="mi">6</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span> <span class="p">[</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">[</span><span class="n">i</span><span class="o">//</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">a</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">))</span> <span class="p">]</span> <span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">viscosity</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'far field diffusion matrix: </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+
+			<span class="k">return</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="ow">in</span> <span class="n">_SMITH</span><span class="p">:</span>
+			<span class="n">mobility</span> <span class="o">=</span> <span class="n">RPY_Smith_M_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_max</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_max</span><span class="p">)</span>
+		<span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="ow">in</span> <span class="n">BEENAKKER_MODES</span><span class="p">:</span>
+			<span class="n">mobility</span> <span class="o">=</span> <span class="n">RPY_Beenakker_M_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_max</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_max</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">mobility</span> <span class="o">=</span> <span class="n">RPY_M_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij</span><span class="p">)</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="ow">in</span> <span class="n">_LUBRICATED</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">Mff</span> <span class="o">=</span> <span class="n">mobility</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">Mff</span> <span class="o">*=</span> <span class="mi">10</span><span class="o">**</span><span class="mi">19</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">Mff</span> <span class="o">/=</span> <span class="bp">self</span><span class="o">.</span><span class="n">viscosity</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">Rff</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">Mff</span> <span class="p">)</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'far field mobility matrix: </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Mff</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'far field resistance matrix: </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Rff</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">=</span> <span class="n">mobility</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">*=</span> <span class="bp">self</span><span class="o">.</span><span class="n">kBT</span> <span class="o">*</span> <span class="mi">10</span><span class="o">**</span><span class="mi">19</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">viscosity</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'far field diffusion matrix: </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_total_resistance_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Add the scaled two-body lubrication correction to the stored far-field resistance."""</span>
+
+		<span class="n">R</span> <span class="o">=</span> <span class="n">JO_R_lubrication_correction_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lubrication_cutoff</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">cichocki_correction</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">viscosity</span> <span class="o">/</span> <span class="mi">10</span><span class="o">**</span><span class="mi">19</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">Rff</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'total resistance matrix: </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+		<span class="k">return</span> <span class="n">R</span>
+
+<div class="viewcode-block" id="Box._cholesky_from_resistance">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box._cholesky_from_resistance">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_cholesky_from_resistance</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sa">r</span><span class="sd">"""Construct the lower factor of :math:`D=k_\mathrm{B}T R^{-1}` in bead order.</span>
+
+<span class="sd">		Let :math:`J` reverse the component order. Factor</span>
+<span class="sd">		:math:`J R J=U^\mathsf{T}U` with upper triangular :math:`U`. Then</span>
+<span class="sd">		:math:`B=\sqrt{k_\mathrm{B}T}\,J U^{-1}J` is lower triangular and</span>
+<span class="sd">		maps each random component to the usual Cholesky displacement.</span>
+
+<span class="sd">		:returns: The factor or ``None`` if the positive-definite factorization</span>
+<span class="sd">		    fails and the caller should try a general inverse.</span>
+<span class="sd">		"""</span>
+
+		<span class="c1"># J reverses both axes. If J R J = U.T @ U, then</span>
+		<span class="c1"># B = sqrt(kBT) J U^-1 J is lower triangular with positive diagonal.</span>
+		<span class="c1"># This preserves the mapping of each random vector to a displacement.</span>
+		<span class="n">upper</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">dpotrf</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">R</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">lower</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">clean</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">info</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+			<span class="c1"># Let the original inverse + Cholesky handle borderline matrices.</span>
+			<span class="k">return</span> <span class="kc">None</span>
+		<span class="k">if</span> <span class="n">info</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid argument to dpotrf: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">-</span><span class="n">info</span><span class="p">))</span>
+		<span class="c1"># Only the private factor may be overwritten. R is needed after the step.</span>
+		<span class="n">inverse</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">dtrtri</span><span class="p">(</span><span class="n">upper</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">overwrite_c</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">info</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+			<span class="k">raise</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">LinAlgError</span><span class="p">(</span><span class="s2">"Triangular inversion failed (info=</span><span class="si">{}</span><span class="s2">)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">info</span><span class="p">))</span>
+		<span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">kBT</span><span class="p">)</span> <span class="o">*</span> <span class="n">inverse</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span></div>
+
+
+	<span class="c1"># @timing</span>
+<div class="viewcode-block" id="Box._compute_Dtot_matrix">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box._compute_Dtot_matrix">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_Dtot_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cholesky</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">		</span><span class="sa">r</span><span class="sd">"""Combine far-field and pair resistance to obtain the total diffusion.</span>
+
+<span class="sd">		.. math::</span>
+
+<span class="sd">		   R = R_\mathrm{ff} + \Delta R_\mathrm{lub},\qquad</span>
+<span class="sd">		   D = k_\mathrm{B}T R^{-1}.</span>
+
+<span class="sd">		During propagation, ``cholesky=True`` constructs ``B`` directly from</span>
+<span class="sd">		the resistance and forms ``D`` from that factor. On factorization failure</span>
+<span class="sd">		the code tries a dense inverse and ordinary Cholesky decomposition.</span>
+<span class="sd">		A standalone matrix calculation with ``cholesky=False`` leaves ``B``</span>
+<span class="sd">		untouched and must not be used to draw a new step with an old factor.</span>
+<span class="sd">		"""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_total_resistance_matrix</span><span class="p">()</span>
+		<span class="c1"># Propagation needs both matrices. Standalone callers may request D alone.</span>
+		<span class="n">factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cholesky_from_resistance</span><span class="p">()</span> <span class="k">if</span> <span class="n">cholesky</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">kBT</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
+
+		<span class="k">if</span> <span class="n">factor</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">kBT</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">R</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">B</span> <span class="o">=</span> <span class="n">factor</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">=</span> <span class="n">factor</span> <span class="o">@</span> <span class="n">factor</span><span class="o">.</span><span class="n">T</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'total diffusion matrix: </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+		<span class="k">if</span> <span class="n">factor</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'decomposed diffusion matrix: </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">B</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+		<span class="k">elif</span> <span class="n">cholesky</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_decompose_D_matrix</span><span class="p">()</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="c1"># @timing</span>
+<div class="viewcode-block" id="Box._decompose_D_matrix">
+<a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box._decompose_D_matrix">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_decompose_D_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Compute the componentwise square root for diagonal diffusion or the dense lower factor."""</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">==</span> <span class="s2">"nohi"</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">B</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="p">)</span>
+
+		<span class="k">else</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">B</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cholesky</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="p">)</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'decomposed diffusion matrix: </span><span class="si">{}</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">B</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_keep_beads_in_box</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Wrap each mobile position after the complete proposal has been accepted."""</span>
+
+		<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">bead</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span> <span class="p">):</span>
+			<span class="n">bead</span><span class="o">.</span><span class="n">keep_in_box</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_initialize_pseudorandom_number_generation</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Create the per-box random stream, recording the actual seed for reproducibility."""</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"seed"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">32</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"seed"</span><span class="p">]</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">pseudorandom_number_generator</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">RandomState</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">draw_count</span> <span class="o">=</span> <span class="mi">0</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_set_physical_constants</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Read temperature in K and viscosity in poise and compute thermal energy in J."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">T</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"T"</span><span class="p">]</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">kBT</span> <span class="o">=</span> <span class="n">Boltzmann</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">T</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">viscosity</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"viscosity"</span><span class="p">]</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_set_ewald_summation_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Store the dimensionless splitting parameter and real and reciprocal cutoffs."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"ewald_alpha"</span><span class="p">]</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">m_max</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"ewald_real"</span><span class="p">]</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">n_max</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"ewald_imag"</span><span class="p">]</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_handle_bead_mobility</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Apply fixed-label constraints and rebuild both index maps in input order."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">immobile_labels</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"immobile_labels"</span><span class="p">]</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span> <span class="o">=</span> <span class="p">[]</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">immobile_beads</span> <span class="o">=</span> <span class="p">[]</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">mobile_bead_indices</span> <span class="o">=</span> <span class="p">[]</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">immobile_bead_indices</span> <span class="o">=</span> <span class="p">[]</span>
+
+		<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">bead</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">beads</span> <span class="p">):</span>
+			<span class="k">if</span> <span class="n">bead</span><span class="o">.</span><span class="n">label</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">immobile_labels</span><span class="p">:</span>
+				<span class="n">bead</span><span class="o">.</span><span class="n">mobile</span> <span class="o">=</span> <span class="kc">False</span>
+
+		<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">bead</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">beads</span> <span class="p">):</span>
+			<span class="k">if</span> <span class="n">bead</span><span class="o">.</span><span class="n">mobile</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">bead</span><span class="p">)</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">mobile_bead_indices</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">immobile_beads</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">bead</span><span class="p">)</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">immobile_bead_indices</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_handle_bead_labels</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Collect distinct labels in order of first appearance for each relevant population."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="p">[]</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">mobile_labels</span> <span class="o">=</span> <span class="p">[]</span>
+
+		<span class="k">for</span> <span class="n">bead</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">beads</span><span class="p">:</span>
+			<span class="k">if</span> <span class="n">bead</span><span class="o">.</span><span class="n">label</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">bead</span><span class="o">.</span><span class="n">label</span><span class="p">)</span>
+			<span class="k">if</span> <span class="n">bead</span><span class="o">.</span><span class="n">mobile</span> <span class="ow">and</span> <span class="n">bead</span><span class="o">.</span><span class="n">label</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile_labels</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">mobile_labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">bead</span><span class="o">.</span><span class="n">label</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_handle_external_force_restricted_to_region</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Record which Cartesian axes restrict the applied force and their bounds."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">is_external_force_region</span> <span class="o">=</span> <span class="kc">False</span>
+		<span class="k">if</span> <span class="s2">"external_force_region"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">is_external_force_region</span> <span class="o">=</span> <span class="kc">True</span>
+			<span class="k">if</span> <span class="s2">"x"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"external_force_region"</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">is_external_force_region_x</span> <span class="o">=</span> <span class="kc">True</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">Fex_region_x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"external_force_region"</span><span class="p">][</span><span class="s2">"x"</span><span class="p">]</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">is_external_force_region_x</span> <span class="o">=</span> <span class="kc">False</span>
+			<span class="k">if</span> <span class="s2">"y"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"external_force_region"</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">is_external_force_region_y</span> <span class="o">=</span> <span class="kc">True</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">Fex_region_y</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"external_force_region"</span><span class="p">][</span><span class="s2">"y"</span><span class="p">]</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">is_external_force_region_y</span> <span class="o">=</span> <span class="kc">False</span>
+			<span class="k">if</span> <span class="s2">"z"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"external_force_region"</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">is_external_force_region_z</span> <span class="o">=</span> <span class="kc">True</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">Fex_region_z</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"external_force_region"</span><span class="p">][</span><span class="s2">"z"</span><span class="p">]</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">is_external_force_region_z</span> <span class="o">=</span> <span class="kc">False</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_region_dependent_external_force</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Set the external force on beads inside all specified closed intervals and zero it elsewhere."""</span>
+
+		<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">bead</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">):</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_external_force_region_x</span><span class="p">:</span>
+				<span class="k">if</span> <span class="n">bead</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">Fex_region_x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">or</span> <span class="n">bead</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">Fex_region_x</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="o">+</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+					<span class="k">continue</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_external_force_region_y</span><span class="p">:</span>
+				<span class="k">if</span> <span class="n">bead</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">Fex_region_y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">or</span> <span class="n">bead</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">Fex_region_y</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="o">+</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+					<span class="k">continue</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_external_force_region_z</span><span class="p">:</span>
+				<span class="k">if</span> <span class="n">bead</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">Fex_region_z</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">or</span> <span class="n">bead</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">Fex_region_z</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+					<span class="bp">self</span><span class="o">.</span><span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="o">+</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+					<span class="k">continue</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">F</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="o">+</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Fex</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_initialize_force</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Allocate one force triple per mobile bead and reset the interaction energy."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">Fex</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"external_force"</span><span class="p">]</span> <span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">F</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span> <span class="mi">3</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mobile_beads</span><span class="p">)</span> <span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">E</span> <span class="o">=</span> <span class="mf">0.0</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">_handle_external_force_restricted_to_region</span><span class="p">()</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_initialize_interactions</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Collect force and energy callbacks for the configured model and current topology."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">interactions</span> <span class="o">=</span> <span class="n">set_interactions</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">beads</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_initialize_reactions</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Create reaction rules and reset the simulation stop flag."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">reactions</span> <span class="o">=</span> <span class="n">set_reactions</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">end_simulation</span> <span class="o">=</span> <span class="kc">False</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+
+		<span class="k">return</span> <span class="s1">'simulation box'</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

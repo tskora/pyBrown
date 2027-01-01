@@ -33,11 +33,10 @@ Only the ``sub`` string has to be identical in every bead-defining line. All the
 - ``a`` -- the hydrodynamic radius of the bead (``float``, *Å*)
 - ``q`` -- the electric charge of the bead (``float``, *e*)
 - ``2r`` -- double the hard-core (Lennard-Jones) radius (``float``, *Å*)
-- ``ε`` -- Lennard-Jones well depth (``float``, *?*)
-- ``m`` -- the mass of the bead (``float``, *?*)
+- ``ε`` -- Lennard-Jones energy parameter in the selected energy unit
+- ``m`` -- mass field, parsed as a number and unused by the integrator
 
-.. todo::
-    Masses and charges are not yet consumed by ``pyBrown`` -- change it.
+See :func:`pyBrown.input.read_str_file` for the fields retained by the integrator.
 
 Bond
 ^^^^^
@@ -49,7 +48,7 @@ Only the ``bond`` string has to be identical in every bond-defining line. All th
 - ``index1 index2`` -- indices of the beads connected with the bond (see above) (``int``)
 - ``r0`` -- equilibrium distance between the beads (``float``, *Å*)
 - ``rmax`` -- maximal possible distance between the beads (``float``, *Å*) **NOT IMPLEMENTED YET, just write any number**
-- ``k`` -- force constant of the bond (``float``, *? Å*:sup:`-2`)
+- ``k`` -- bond force constant in the selected energy unit per Å²
 
 For each bonded pair the energy is incremented by a harmonic term:
 
@@ -67,8 +66,8 @@ Angle
 Only the ``angle angle`` string has to be identical in every angle-defining line. All the other entries should be replaced with values specific to a given triple of beads. Below their meanings are explained:
 
 - ``index1 index2 index3`` -- indices of the beads defining the angle (see above) (``int``)
-- ``φ0`` -- equilibrium distance between the beads (``float``, :math:`^\circ`)
-- ``k`` -- force constant of the angle potential (``float``, *? rad*:sup:`-2`)
+- ``φ0`` -- equilibrium angle at the second bead (``float``, :math:`^\circ`)
+- ``k`` -- angle force constant in the selected energy unit per radian squared
 
 For each angle the energy is incremented by a harmonic term:
 
@@ -94,7 +93,7 @@ Input/Output
 - ``"input_str_filename": string`` -- the name of the input ``.str`` file (*see above*), **required**
 - ``"output_xyz_filename": string`` -- the name of the output ``.xyz`` file to which ``pyBrown`` writes the trajectory, **required**
 - ``"output_enr_filename": string`` -- the name of the output ``.enr`` file to which ``pyBrown`` writes the energy
-- ``"output_rst_filename": string`` -- the name of the binary ``.rst`` file from which``pyBrown`` can restart simulation
+- ``"output_rst_filename": string`` -- the name of the binary ``.rst`` file from which ``pyBrown`` can restart simulation
 - ``"filename_range": [int, int]`` -- provided that all your input and output files have names of a following form: ``"name_{}.str``, ``name_{}.xyz`` etc., ``pyBrown`` will iteratively substitute numbers from filename range instead of ``{}``, resulting with sequence of runs for consecutive jobs,
 
 .. note::
@@ -133,9 +132,16 @@ Simulation box
 .. todo::
     Turning on and off periodic boundary conditions would be nice.
 
-- ``"ewald_alpha": float`` -- parameter controling the convergence of Ewald summation, default: ``np.sqrt(np.pi)``
-- ``"ewald_real": int`` -- the maximal magnitude of the real lattice vectors in Ewald summation of the diffusion tensor, default: ``0``
-- ``"ewald_imag": int`` -- the maximal magnitude of the reciprocal lattice vectors in Ewald summation of the diffusion tensor, default: ``0``
+- ``"ewald_alpha": float`` -- dimensionless Ewald splitting parameter :math:`\alpha`, default :math:`\sqrt{\pi}`
+- ``"ewald_real": int`` -- real-space lattice cutoff
+- ``"ewald_imag": int`` -- reciprocal-space lattice cutoff
+
+For Beenakker, both cutoffs default to 3. A cutoff of :math:`m` includes
+indices from :math:`-m` to :math:`m` on each axis. The splitting parameter
+in inverse length units is :math:`\xi=\alpha/L`. For Smith, both cutoffs
+default to 0 and bound the sum of the three absolute index values.
+Explicit cutoffs override these defaults. Increase both cutoffs to check
+convergence, especially when changing :math:`\alpha`.
 
 Forces
 ^^^^^^^
@@ -157,29 +163,143 @@ Propagation
 - ``"propagation_scheme": option`` -- propagation algorithm for the trajectory generation, options: ``"ermak"``, ``"midpoint"``, default: ``"ermak"``
 - ``"m_midpoint": int`` -- inverse of a fraction of the time step made in a prediction part of midpoint algorithm (setting to ``2`` means that half of a time step will be made in a prediction part), default: ``100``
 - ``"check_overlaps": boolean`` -- whether to check overlaps in every simulation step, default: ``true``
-- ``"overlap_treshold": float`` -- how small distance is treated as overlap, default: ``0.0``
+- ``"collision_method": string`` -- choose ``"resample"`` (default) or
+  ``"reflect"`` for :ref:`sphere-reflections`.
+- ``"overlap_treshold": float`` -- extra separation in Å, default ``0.0``.
+  When overlap checks are enabled, a pair overlaps if its nearest-image
+  center distance is less than or equal to :math:`a_i + a_j` plus this value.
+  For example, ``0.001`` requires a surface gap greater than 0.001 Å.
+  Bonded pairs and pairs of two immobile beads are excluded.
 
 .. warning::
 
     If you turn on lubrication interactions, ``"overlap_treshold"`` should be slightly larger than ``0.0`` because small separations will lead to very small eigenvalues of diffusion matrix, and consequently to breakdown of the Choleski decomposition.
 
-- ``"max_move_attempts": int`` -- maximal number of move attempts, if exceeded ``pyBrown`` will stop, default: ``1000000``
+- ``"max_move_attempts": int`` -- maximum number of trials in ``resample``
+  or collisions per path in ``reflect`` (predictor and full step separately).
+  Default ``1000000``. Exceeding the limit stops the run.
 - ``"immobile_labels": [string, ..., string]`` -- label of beads which are to be immobile in simulation, default: ``[]``
 - ``"seed": int`` -- seed for pseudorandom number generation algorithm, default ``np.random.randint(2**32 - 1)``
+
+.. _sphere-reflections:
+
+Hard-sphere collisions
+^^^^^^^^^^^^^^^^^^^^^^
+
+Both ``BD.py`` and ``BD-NAM.py`` accept ``"collision_method": "resample"``
+(default) and ``"collision_method": "reflect"``. Rebuild and reinstall
+``libpyBrown`` together with the Python modules when upgrading. To try
+reflections with lubrication, merge the following fields into your input.
+
+.. code-block:: json
+
+   {
+       "collision_method": "reflect",
+       "check_overlaps": true,
+       "overlap_treshold": 0.001,
+       "hydrodynamics": "rpy_smith_lub",
+       "propagation_scheme": "midpoint",
+       "m_midpoint": 100
+   }
+
+``resample`` redraws the stochastic vector until the checked positions are
+admissible. This conditions the step on acceptance and can deplete the
+near-contact population. See `Szymczak and Ladd (2003), section III A
+<https://doi.org/10.1103/PhysRevE.68.036704>`_ for the distinction between
+repeated draws, staying at the initial position and specular reflection.
+
+``reflect`` uses one Gaussian vector per step. The path follows the proposed
+displacement to the first sphere contact, reflects the remaining part, then
+searches again. This catches paths crossing a sphere even when the endpoint
+is admissible. Periodic images, fixed spheres and the same bonded-pair
+exclusions as ``check_overlaps`` are included. Geometric ties are processed
+sequentially in bead order. The option requires ``"check_overlaps": true``.
+The separate ``walls`` model is unsupported. Reaction checks keep their
+original timing. A reflection does not trigger a reaction check at impact.
+
+For a remaining displacement :math:`u`, let :math:`g` be the gradient of
+the pair separation with respect to the mobile coordinates. Its only nonzero
+blocks are the opposite unit normals of the two spheres, omitting any fixed
+sphere. With the step-start diffusion matrix :math:`D`, the reflected
+displacement is
+
+.. math::
+
+   u' = u - 2 Dg \frac{g^\mathsf{T}u}{g^\mathsf{T}Dg}.
+
+For equal free diffusivities the two spheres exchange their normal
+displacements. Unequal diffusivities weight the correction. With
+hydrodynamic interactions (HI), other spheres can also move. See
+`Scala, Voigtmann and De Michele (2007)
+<https://doi.org/10.1063/1.2719190>`_ for event-driven hard spheres and
+`Singer et al. (2008) <https://doi.org/10.1137/060663258>`_ for the
+conormal direction at a flat boundary with constant anisotropic diffusion.
+
+Both ``ermak`` and ``midpoint`` reflect the complete proposed displacement,
+including any force contribution. When the midpoint predictor needs a
+new diffusion matrix, it follows a separate reflected path. The corrected
+step starts at the original configuration with the same noise. A constant
+or frozen matrix needs no predictor.
+
+.. warning::
+
+   This is a finite-step approximation for curved surfaces, drift and
+   multiple contacts. The extension to configuration-dependent HI is
+   experimental. It freezes the reflection metric during the step.
+   Lubrication can make the normal diffusivity change appreciably over
+   one step. Use a small positive ``overlap_treshold`` with lubrication.
+   Check the near-contact distribution and the observable of interest
+   at decreasing ``dt``, initially rebuilding all HI matrices every step.
+   Avoid inferring accuracy at long times from the absence of overlaps.
 
 Hydrodynamic interactions
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-- ``"hydrodynamics": option`` -- the method used to compute diffusion tensor, options: ``"nohi"``, ``"rpy"``, ``"rpy_smith"``, ``"rpy_lub"``, ``rpy_smith_lub``, default: ``"nohi"``
+Choose ``"hydrodynamics": "nohi"`` (the default) to disable hydrodynamic
+interactions. The available RPY models are
+
+- ``"rpy"`` and ``"rpy_lub"`` for the nearest image,
+- ``"rpy_smith"`` and ``"rpy_smith_lub"`` for the original BD_BOX convention,
+- ``"rpy_beenakker"`` and ``"rpy_beenakker_lub"`` for the periodic tensor of
+  `Beenakker (1986) <https://doi.org/10.1063/1.451199>`_, Eqs. (4)–(6).
+
+See :ref:`beenakker` for runnable inputs, the cutoff convention and a numerical
+convergence check. Set ``"hydrodynamics": "rpy_beenakker_lub"`` and
+``"propagation_scheme": "midpoint"`` in the input to include lubrication
+and stochastic drift. All ``_lub`` modes require separated spheres.
+Rebuild and reinstall ``libpyBrown`` to enable the Beenakker modes.
+
+Beenakker assumes zero net force per cell. The implementation always omits
+the zero wave vector, corresponding to a compensating background for a
+nonzero total force. It supports unequal radii and replaces the free-space
+part for overlapping pairs with the regularized RPY mobility.
+
 - ``"m_midpoint": int`` -- the inverse of the timestep fraction made in the first stage of the midpoint propagation scheme
 - ``"diff_freq": int`` -- the frequency of computing far field diffusion tensor (every ... timesteps), default: ``1``
 - ``"lub_freq": int`` -- the frequency of computing near field resistance tensor and total diffusion matrix (every ... timesteps), default: ``1``
-- ``"chol_freq": int`` -- the frequency of performing Cholesky decomposition of diffusion tensor (every ... timesteps), default: ``1``
+- ``"chol_freq": int`` -- interval in timesteps between scheduled updates of the noise factor, default: ``1``. Rebuilding the total diffusion matrix always updates the factor.
 - ``"lubrication_cutoff": float`` -- cutoff for lubrication interactions expressed as a ratio of distance between bead surfaces and a sum of their hydrodynamic radii (:math:`s_\mathrm{cutoff} = \frac{r_{ij} - a_i - a_j}{a_i + a_j}`), default: ``1``
 
 .. note::
 
-    Setting ``"lubrication_cutoff"`` to ``2`` means that lubrication correction won't be calculated for beads with surfaces separated by a distance equal to double of the sum of their hydrodynamic radii.
+    Both ``resample`` and ``reflect`` use a noise factor :math:`B` satisfying
+    :math:`B B^\mathsf{T} = D` for the diffusion matrix at the start of each
+    step. Without lubrication, ``diff_freq`` controls updates of :math:`D`.
+    With lubrication, ``lub_freq`` controls these updates. Refreshing only
+    the far field leaves the total diffusion matrix unchanged.
+
+    For example, with ``rpy_smith_lub``, ``diff_freq=100`` and ``lub_freq=1``,
+    pyBrown updates both :math:`D` and :math:`B` every step, even with
+    ``chol_freq=100``. An independent ``chol_freq`` can request extra updates
+    while :math:`D` is held fixed. When loading an older restart, pyBrown
+    warns and rebuilds an inconsistent noise factor from the saved :math:`D`.
+
+.. note::
+
+    The cutoff is inclusive. At ``lubrication_cutoff=2`` a pair is
+    included when the surface gap is at most twice the sum of its
+    hydrodynamic radii. See :func:`pyBrown.diffusion.JO_R_lubrication_correction_matrix`
+    for the resistance correction.
 
 - ``"cichocki_correction": bool`` -- switching on/off the operation of removing collective movements of bead pairs from the lubrication correction, default: ''true''
 
@@ -200,16 +320,12 @@ Some more specific options are activated by keywords which are of ``JSON`` struc
    - ``"y": [float, float]`` -- ``y`` range defining the region
    - ``"z": [float, float]`` -- ``z`` range defining the region
 
-- ``"measure_flux": {...}`` -- measure the flux through a defined plane
-   - ``"flux_normal": [float, float, float]`` -- normal to the plane (defines the direction of positive flux)
-   - ``"flux_plane_point": [float, float, float]`` -- any point on the plane,
-   - ``"output_flux_filename": string`` -- the name of the output ``.flx`` file to which ``pyBrown`` writes the net flux
-
-- ``"measure_concentration": {...}`` -- measure the concentration in a selected region
-   - ``"x": [float, float]`` -- ``x`` range defining the region
-   - ``"y": [float, float]`` -- ``y`` range defining the region
-   - ``"z": [float, float]`` -- ``z`` range defining the region
-   - ``"output_concentration_filename"`` -- the name of the output ``.con`` file to which ``pyBrown`` writes the concentration in selected region
+Online flux and regional concentration measurements have been removed.
+Remove ``measure_flux`` and ``measure_concentration`` from new inputs and
+compute these observables in postprocessing. Restarts with either measurement
+active require the previous version. Physical walls are unaffected. For exact
+flux under periodic boundaries, unwrapped coordinates or image counters may be
+necessary; wrapped XYZ snapshots alone do not generally suffice.
 
 ``.json`` file for ``BD-NAM.py``
 *********************************

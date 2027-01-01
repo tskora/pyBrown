@@ -1,0 +1,865 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyBrown.reactions &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyBrown.reactions</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyBrown.reactions</h1><div class="highlight"><pre>
+<span></span><span class="c1"># pyBrown is a Brownian and Stokesian dynamics simulation tool</span>
+<span class="c1"># Copyright (C) 2021  Tomasz Skora (tskora@ichf.edu.pl)</span>
+<span class="c1">#</span>
+<span class="c1"># This program is free software: you can redistribute it and/or modify</span>
+<span class="c1"># it under the terms of the GNU General Public License as published by</span>
+<span class="c1"># the Free Software Foundation, either version 3 of the License, or</span>
+<span class="c1"># (at your option) any later version.</span>
+<span class="c1">#</span>
+<span class="c1"># This program is distributed in the hope that it will be useful,</span>
+<span class="c1"># but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="c1"># MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="c1"># GNU General Public License for more details.</span>
+<span class="c1">#</span>
+<span class="c1"># You should have received a copy of the GNU General Public License</span>
+<span class="c1"># along with this program.  If not, see https://www.gnu.org/licenses.</span>
+
+<span class="sd">"""Evaluate reaction rules on the geometry at the start of a simulation step.</span>
+
+<span class="sd">A rule has four fields separated by vertical bars. For example, stop a</span>
+<span class="sd">trajectory when a bead labeled A comes within 4 Å of a bead labeled B.</span>
+
+<span class="sd">&gt;&gt;&gt; from pyBrown.bead import Bead, compute_pointer_pbc_matrix</span>
+<span class="sd">&gt;&gt;&gt; from pyBrown.reactions import set_reactions</span>
+<span class="sd">&gt;&gt;&gt; config = {"reaction_configuration_strings": ["capture | A+B-&gt;C | dist A B &lt; 4 | end_simulation"]}</span>
+<span class="sd">&gt;&gt;&gt; rule, = set_reactions(config)</span>
+<span class="sd">&gt;&gt;&gt; beads = [Bead([0., 0., 0.], 1., "A", bead_id=1), Bead([3., 0., 0.], 1., "B", bead_id=2)]</span>
+<span class="sd">&gt;&gt;&gt; rule.check_for_reactions(beads, compute_pointer_pbc_matrix(beads, 30.))</span>
+<span class="sd">&gt;&gt;&gt; rule.reaction_count, rule.end_simulation</span>
+<span class="sd">(1, True)</span>
+
+<span class="sd">The substrate labels select candidate groups. The effect specifies what</span>
+<span class="sd">changes. Product labels are stored as metadata. This example leaves both</span>
+<span class="sd">beads present and signals the driver to stop.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">product</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Reactions">
+<a class="viewcode-back" href="../../modules/reactions.html#pyBrown.reactions.Reactions">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Reactions</span><span class="p">():</span>
+<span class="w">	</span><span class="sd">"""Parse one irreversible reaction and retain its counts, flags and optional random stream.</span>
+
+<span class="sd">	:param str reaction_name: Identifier used in pathway counts.</span>
+<span class="sd">	:param str reaction_string: Label expression such as ``A+B-&gt;C``. Use</span>
+<span class="sd">	    ``+`` to separate labels and omit spaces around the arrow and plus</span>
+<span class="sd">	    signs. Repeated labels specify multiplicity.</span>
+<span class="sd">	:param str condition_string: Comma-separated tests evaluated in order.</span>
+<span class="sd">	    Use single spaces between the tokens within each condition.</span>
+<span class="sd">	:param str effect_string: Action such as ``end_simulation``, ``freeze``</span>
+<span class="sd">	    or ``unfreeze``. See the limitation on ``bond`` below.</span>
+
+<span class="sd">	.. rubric:: Conditions</span>
+
+<span class="sd">	* ``dist A B &lt; 4`` compares the center distance in Å. The label order</span>
+<span class="sd">	  is interchangeable. For two fixed beads, a stored bond takes the</span>
+<span class="sd">	  place of a distance check.</span>
+<span class="sd">	* ``pole_dist A B C &lt;= 2`` compares the distance to C from the pole on</span>
+<span class="sd">	  B facing away from A. Both consecutive displacements must be available.</span>
+<span class="sd">	* ``random 0.1`` passes with probability 0.1 on each evaluation reached.</span>
+<span class="sd">	  Place the random test last to draw only for geometrically eligible groups.</span>
+
+<span class="sd">	Distance comparisons support ``&lt;``, ``&lt;=``, ``&gt;`` and ``&gt;=``. All conditions</span>
+<span class="sd">	must hold for a group to trigger. A probability is per evaluation and</span>
+<span class="sd">	depends on how often the rule is checked.</span>
+
+<span class="sd">	.. warning::</span>
+
+<span class="sd">	   The current ``bond`` effect uses positions within the candidate tuple</span>
+<span class="sd">	   as indices into the combined bead list. It can select the wrong beads</span>
+<span class="sd">	   when a reactive group is a subset of a larger system. Verify bond</span>
+<span class="sd">	   identities before relying on that effect.</span>
+<span class="sd">	"""</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">reaction_name</span><span class="p">,</span> <span class="n">reaction_string</span><span class="p">,</span> <span class="n">condition_string</span><span class="p">,</span> <span class="n">effect_string</span><span class="p">):</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">reaction_name</span> <span class="o">=</span> <span class="n">reaction_name</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_parse_reaction_string</span><span class="p">(</span><span class="n">reaction_string</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_parse_condition_string</span><span class="p">(</span><span class="n">condition_string</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_parse_effect_string</span><span class="p">(</span><span class="n">effect_string</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">reaction_count</span> <span class="o">=</span> <span class="mi">0</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">end_simulation</span> <span class="o">=</span> <span class="kc">False</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">refresh_box</span> <span class="o">=</span> <span class="kc">False</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Reactions.check_for_reactions">
+<a class="viewcode-back" href="../../modules/reactions.html#pyBrown.reactions.Reactions.check_for_reactions">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">check_for_reactions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">immobile_beads</span> <span class="o">=</span> <span class="p">[],</span> <span class="n">pointers_mobile_immobile</span> <span class="o">=</span> <span class="p">[]):</span>
+<span class="w">		</span><span class="sd">"""Test all distinct candidate groups and apply the effect to each match.</span>
+
+<span class="sd">		:param mobile_beads: Ordered list of the ``M`` mobile beads.</span>
+<span class="sd">		:param pointers_mobile: Mobile-pair displacement array of shape ``(M, M, 3)``.</span>
+<span class="sd">		:param immobile_beads: Ordered list of the ``K`` fixed beads.</span>
+<span class="sd">		:param pointers_mobile_immobile: Mobile-to-fixed displacements of shape</span>
+<span class="sd">		    ``(M, K, 3)`` when fixed beads participate.</span>
+<span class="sd">		:returns: ``None``. Read ``reaction_count``, ``end_simulation`` and</span>
+<span class="sd">		    ``refresh_box`` on the rule after evaluation.</span>
+
+<span class="sd">		Indices refer to the mobile list followed by the fixed list. Conditions</span>
+<span class="sd">		use the supplied geometry. A successful effect may change bead mobility</span>
+<span class="sd">		or connectivity in place. The integrator uses ``refresh_box`` to decide</span>
+<span class="sd">		when to rebuild the corresponding state.</span>
+<span class="sd">		"""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">refresh_box</span> <span class="o">=</span> <span class="kc">False</span>
+
+		<span class="n">beads</span> <span class="o">=</span> <span class="n">mobile_beads</span> <span class="o">+</span> <span class="n">immobile_beads</span>
+
+		<span class="n">bead_indices</span> <span class="o">=</span> <span class="p">[</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">beads</span><span class="p">))</span> <span class="p">]</span>
+
+		<span class="n">unique_ntuples</span> <span class="o">=</span> <span class="p">[</span> <span class="n">ntuple</span> <span class="k">for</span> <span class="n">ntuple</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_unique_ntuples</span><span class="p">(</span><span class="n">bead_indices</span><span class="p">)</span>
+						   <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ntuple_is_reactive</span><span class="p">(</span><span class="n">ntuple</span><span class="p">,</span> <span class="n">beads</span><span class="p">)</span> <span class="p">]</span>
+
+		<span class="k">for</span> <span class="n">ntuple</span> <span class="ow">in</span> <span class="n">unique_ntuples</span><span class="p">:</span>
+
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reaction_criterion</span><span class="p">(</span><span class="n">ntuple</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">):</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reaction_effect</span><span class="p">(</span><span class="n">ntuple</span><span class="p">,</span> <span class="n">beads</span><span class="p">)</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_initialize_pseudorandom_number_generation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Create a separate stream for probabilistic conditions and reset its draw counter."""</span>
+
+		<span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">32</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="n">seed</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">pseudorandom_number_generator</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">RandomState</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">draw_count</span> <span class="o">=</span> <span class="mi">0</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_parse_reaction_string</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">reaction_string</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Split a forward reaction and count the required occurrences of each substrate label."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">reaction_string</span> <span class="o">=</span> <span class="n">reaction_string</span>
+
+		<span class="k">assert</span> <span class="s1">'-&gt;'</span> <span class="ow">in</span> <span class="n">reaction_string</span><span class="p">,</span> <span class="s1">'Invalid reaction string: no "-&gt;" symbol in reaction string'</span>
+
+		<span class="k">if</span> <span class="s1">'&lt;-&gt;'</span> <span class="ow">in</span> <span class="n">reaction_string</span><span class="p">:</span>
+
+			<span class="c1"># not used yet</span>
+
+			<span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span> <span class="o">=</span> <span class="n">reaction_string</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'&lt;-&gt;'</span><span class="p">)</span>
+
+			<span class="nb">print</span><span class="p">(</span><span class="s1">'not implemented yet'</span><span class="p">)</span>
+
+			<span class="mi">1</span><span class="o">/</span><span class="mi">0</span>
+
+		<span class="k">elif</span> <span class="s1">'-&gt;'</span> <span class="ow">in</span> <span class="n">reaction_string</span><span class="p">:</span>
+
+			<span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span> <span class="o">=</span> <span class="n">reaction_string</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'-&gt;'</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">substrates</span> <span class="o">=</span> <span class="n">lhs</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'+'</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">products</span> <span class="o">=</span> <span class="n">rhs</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'+'</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">number_of_substrates</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">substrates</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">substrates_count</span> <span class="o">=</span> <span class="p">{</span> <span class="n">name</span><span class="p">:</span><span class="mi">0</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">substrates</span> <span class="p">}</span>
+
+		<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">substrates</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">substrates_count</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_parse_condition_string</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">condition_string</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Parse the comma-separated distance, pole-distance and probability tests in input order."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">conditions</span> <span class="o">=</span> <span class="p">[]</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">condition_types</span> <span class="o">=</span> <span class="p">[]</span>
+
+		<span class="k">for</span> <span class="n">single_condition</span> <span class="ow">in</span> <span class="n">condition_string</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">','</span><span class="p">):</span>
+
+			<span class="k">if</span> <span class="n">single_condition</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'dist'</span><span class="p">:</span>
+
+				<span class="bp">self</span><span class="o">.</span><span class="n">_parse_dist_condition</span><span class="p">(</span><span class="n">single_condition</span><span class="p">)</span>
+
+			<span class="k">elif</span> <span class="n">single_condition</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'pole_dist'</span><span class="p">:</span>
+
+				<span class="bp">self</span><span class="o">.</span><span class="n">_parse_pole_dist_condition</span><span class="p">(</span><span class="n">single_condition</span><span class="p">)</span>
+
+			<span class="k">elif</span> <span class="n">single_condition</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'random'</span><span class="p">:</span>
+
+				<span class="bp">self</span><span class="o">.</span><span class="n">_parse_random_condition</span><span class="p">(</span><span class="n">single_condition</span><span class="p">)</span>
+
+			<span class="k">else</span><span class="p">:</span>
+
+				<span class="nb">print</span><span class="p">(</span><span class="s1">'unknown reaction condition'</span><span class="p">)</span>
+
+				<span class="mi">1</span><span class="o">/</span><span class="mi">0</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_parse_dist_condition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">single_condition</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Store the distance operator and threshold under both orders of the two labels."""</span>
+
+		<span class="n">dist_condition_dictionary</span> <span class="o">=</span> <span class="p">{}</span>
+
+		<span class="n">_</span><span class="p">,</span> <span class="n">label1</span><span class="p">,</span> <span class="n">label2</span><span class="p">,</span> <span class="n">sign</span><span class="p">,</span> <span class="n">string_dist</span> <span class="o">=</span> <span class="n">single_condition</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)</span>
+
+		<span class="n">dist</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">string_dist</span><span class="p">)</span>
+
+		<span class="n">dist_condition_dictionary</span><span class="p">[</span><span class="n">label1</span><span class="o">+</span><span class="s2">" "</span><span class="o">+</span><span class="n">label2</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">sign</span><span class="p">,</span> <span class="n">dist</span><span class="p">)</span>
+
+		<span class="n">dist_condition_dictionary</span><span class="p">[</span><span class="n">label2</span><span class="o">+</span><span class="s2">" "</span><span class="o">+</span><span class="n">label1</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">sign</span><span class="p">,</span> <span class="n">dist</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">conditions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dist_condition_dictionary</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">condition_types</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"dist"</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_parse_pole_dist_condition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">single_condition</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Keep the order of the three labels because the first pair defines the pole direction."""</span>
+
+		<span class="n">pole_dist_condition_dictionary</span> <span class="o">=</span> <span class="p">{}</span>
+
+		<span class="n">_</span><span class="p">,</span> <span class="n">label1</span><span class="p">,</span> <span class="n">label2</span><span class="p">,</span> <span class="n">label3</span><span class="p">,</span> <span class="n">sign</span><span class="p">,</span> <span class="n">string_dist</span> <span class="o">=</span> <span class="n">single_condition</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)</span>
+
+		<span class="n">dist</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">string_dist</span><span class="p">)</span>
+
+		<span class="n">pole_dist_condition_dictionary</span><span class="p">[</span><span class="n">label1</span><span class="o">+</span><span class="s2">" "</span><span class="o">+</span><span class="n">label2</span><span class="o">+</span><span class="s2">" "</span><span class="o">+</span><span class="n">label3</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">sign</span><span class="p">,</span> <span class="n">dist</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">conditions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pole_dist_condition_dictionary</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">condition_types</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"pole_dist"</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_parse_angle_condition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">single_condition</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Store an angle condition. The main condition parser currently leaves this helper unused."""</span>
+
+		<span class="n">angle_condition_dictionary</span> <span class="o">=</span> <span class="p">{}</span>
+
+		<span class="n">_</span><span class="p">,</span> <span class="n">label1</span><span class="p">,</span> <span class="n">label2</span><span class="p">,</span> <span class="n">label3</span><span class="p">,</span> <span class="n">sign</span><span class="p">,</span> <span class="n">string_angle</span> <span class="o">=</span> <span class="n">single_condition</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)</span>
+
+		<span class="n">angle</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">string_angle</span><span class="p">)</span>
+
+		<span class="n">angle_condition_dictionary</span><span class="p">[</span><span class="n">label1</span><span class="o">+</span><span class="s2">" "</span><span class="o">+</span><span class="n">label2</span><span class="o">+</span><span class="s2">" "</span><span class="o">+</span><span class="n">label3</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">sign</span><span class="p">,</span> <span class="n">angle</span><span class="p">)</span>
+
+		<span class="c1"># permutations???</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">conditions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">angle_condition_dictionary</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">condition_types</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"angle"</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_parse_random_condition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">single_condition</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Parse a probability and prepare the reaction-specific random stream."""</span>
+
+		<span class="k">if</span> <span class="nb">len</span><span class="p">(</span> <span class="n">single_condition</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)</span> <span class="p">)</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+
+			<span class="n">_</span><span class="p">,</span> <span class="n">probability</span><span class="p">,</span> <span class="n">seed</span> <span class="o">=</span> <span class="n">single_condition</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)</span>
+
+		<span class="k">elif</span> <span class="nb">len</span><span class="p">(</span> <span class="n">single_condition</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)</span> <span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+
+			<span class="n">_</span><span class="p">,</span> <span class="n">probability</span> <span class="o">=</span> <span class="n">single_condition</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)</span>
+
+			<span class="n">probability</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">probability</span><span class="p">)</span>
+
+			<span class="n">seed</span> <span class="o">=</span> <span class="kc">None</span>
+
+		<span class="k">else</span><span class="p">:</span>
+
+			<span class="nb">print</span><span class="p">(</span><span class="s1">'error in parsing condition string'</span><span class="p">)</span>
+
+			<span class="mi">1</span><span class="o">/</span><span class="mi">0</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_initialize_pseudorandom_number_generation</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">conditions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">probability</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">condition_types</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"random"</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_parse_effect_string</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">effect_string</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Store the action text for dispatch after a successful condition check."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">effect_string</span> <span class="o">=</span> <span class="n">effect_string</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_reaction_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ntuple</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Evaluate the conjunction in order, skipping later draws after a failed condition."""</span>
+
+		<span class="n">answer</span> <span class="o">=</span> <span class="kc">True</span>
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">conditions</span><span class="p">)):</span>
+
+			<span class="n">condition</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">conditions</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+			<span class="n">condition_type</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">condition_types</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+			<span class="k">if</span> <span class="n">condition_type</span> <span class="o">==</span> <span class="s2">"dist"</span><span class="p">:</span> <span class="n">answer</span> <span class="o">=</span> <span class="n">answer</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reaction_criterion_dist</span><span class="p">(</span><span class="n">ntuple</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">condition</span><span class="p">)</span>
+
+			<span class="k">elif</span> <span class="n">condition_type</span> <span class="o">==</span> <span class="s2">"pole_dist"</span><span class="p">:</span> <span class="n">answer</span> <span class="o">=</span> <span class="n">answer</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reaction_criterion_pole_dist</span><span class="p">(</span><span class="n">ntuple</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">condition</span><span class="p">)</span>
+
+			<span class="k">elif</span> <span class="n">condition_type</span> <span class="o">==</span> <span class="s2">"angle"</span><span class="p">:</span> <span class="n">answer</span> <span class="o">=</span> <span class="n">answer</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reaction_criterion_angle</span><span class="p">(</span><span class="n">ntuple</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">condition</span><span class="p">)</span>
+
+			<span class="k">elif</span> <span class="n">condition_type</span> <span class="o">==</span> <span class="s2">"random"</span><span class="p">:</span> <span class="n">answer</span> <span class="o">=</span> <span class="n">answer</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reaction_criterion_random</span><span class="p">(</span><span class="n">condition</span><span class="p">)</span>
+
+			<span class="k">else</span><span class="p">:</span> <span class="mi">1</span><span class="o">/</span><span class="mi">0</span>
+
+		<span class="k">return</span> <span class="n">answer</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_reaction_criterion_dist</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ntuple</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">condition</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Check every matching label pair in a group against its distance threshold."""</span>
+
+		<span class="n">beads</span> <span class="o">=</span> <span class="n">mobile_beads</span> <span class="o">+</span> <span class="n">immobile_beads</span>
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">ntuple</span><span class="p">)):</span>
+
+			<span class="n">index_i</span> <span class="o">=</span> <span class="n">ntuple</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+			<span class="n">bead_i</span> <span class="o">=</span> <span class="n">beads</span><span class="p">[</span><span class="n">ntuple</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span>
+
+			<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+
+				<span class="n">index_j</span> <span class="o">=</span> <span class="n">ntuple</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+				<span class="n">bead_j</span> <span class="o">=</span> <span class="n">beads</span><span class="p">[</span><span class="n">ntuple</span><span class="p">[</span><span class="n">j</span><span class="p">]]</span>
+
+				<span class="k">if</span> <span class="n">bead_i</span><span class="o">.</span><span class="n">label</span><span class="o">+</span><span class="s2">" "</span><span class="o">+</span><span class="n">bead_j</span><span class="o">.</span><span class="n">label</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">condition</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+
+					<span class="k">continue</span>
+
+				<span class="n">pointer</span> <span class="o">=</span> <span class="n">_return_proper_pointer</span><span class="p">(</span><span class="n">index_i</span><span class="p">,</span> <span class="n">index_j</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">)</span>
+
+				<span class="k">if</span> <span class="n">pointer</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+
+					<span class="n">dist2</span> <span class="o">=</span> <span class="n">pointer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">pointer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">pointer</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">pointer</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">pointer</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">pointer</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+
+					<span class="n">dist</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2</span><span class="p">)</span>
+
+					<span class="c1"># print('dist={}\n'.format(dist))</span>
+
+					<span class="n">sign</span><span class="p">,</span> <span class="n">dist_value</span> <span class="o">=</span> <span class="n">condition</span><span class="p">[</span><span class="n">bead_i</span><span class="o">.</span><span class="n">label</span><span class="o">+</span><span class="s2">" "</span><span class="o">+</span><span class="n">bead_j</span><span class="o">.</span><span class="n">label</span><span class="p">]</span>
+
+					<span class="k">if</span> <span class="n">sign</span> <span class="o">==</span> <span class="s2">"&gt;"</span><span class="p">:</span>
+
+						<span class="k">if</span> <span class="n">dist</span> <span class="o">&lt;=</span> <span class="n">dist_value</span><span class="p">:</span>
+
+							<span class="k">return</span> <span class="kc">False</span>
+
+					<span class="k">if</span> <span class="n">sign</span> <span class="o">==</span> <span class="s2">"&gt;="</span><span class="p">:</span>
+
+						<span class="k">if</span> <span class="n">dist</span> <span class="o">&lt;</span> <span class="n">dist_value</span><span class="p">:</span>
+
+							<span class="k">return</span> <span class="kc">False</span>
+
+					<span class="k">if</span> <span class="n">sign</span> <span class="o">==</span> <span class="s2">"&lt;="</span><span class="p">:</span>
+
+						<span class="k">if</span> <span class="n">dist</span> <span class="o">&gt;</span> <span class="n">dist_value</span><span class="p">:</span>
+
+							<span class="k">return</span> <span class="kc">False</span>
+
+					<span class="k">if</span> <span class="n">sign</span> <span class="o">==</span> <span class="s2">"&lt;"</span><span class="p">:</span>
+
+						<span class="k">if</span> <span class="n">dist</span> <span class="o">&gt;=</span> <span class="n">dist_value</span><span class="p">:</span>
+
+							<span class="k">return</span> <span class="kc">False</span>
+
+				<span class="k">else</span><span class="p">:</span>
+
+					<span class="k">if</span> <span class="n">bead_j</span><span class="o">.</span><span class="n">bead_id</span> <span class="ow">in</span> <span class="n">bead_i</span><span class="o">.</span><span class="n">bonded_with</span> <span class="ow">or</span> <span class="n">bead_i</span><span class="o">.</span><span class="n">bead_id</span> <span class="ow">in</span> <span class="n">bead_j</span><span class="o">.</span><span class="n">bonded_with</span><span class="p">:</span>
+
+						<span class="k">continue</span>
+
+					<span class="k">else</span><span class="p">:</span>
+
+						<span class="k">return</span> <span class="kc">False</span>
+
+		<span class="k">return</span> <span class="kc">True</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_reaction_criterion_pole_dist</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ntuple</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">condition</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Check ordered triples using the two supplied periodic displacements and the middle radius."""</span>
+
+		<span class="n">beads</span> <span class="o">=</span> <span class="n">mobile_beads</span> <span class="o">+</span> <span class="n">immobile_beads</span>
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ntuple</span><span class="p">)):</span>
+
+			<span class="n">index_i</span> <span class="o">=</span> <span class="n">ntuple</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+			<span class="n">bead_i</span> <span class="o">=</span> <span class="n">beads</span><span class="p">[</span><span class="n">ntuple</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span>
+
+			<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ntuple</span><span class="p">)):</span>
+
+				<span class="k">if</span> <span class="n">j</span> <span class="o">==</span> <span class="n">i</span><span class="p">:</span> <span class="k">continue</span>
+
+				<span class="n">index_j</span> <span class="o">=</span> <span class="n">ntuple</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+				<span class="n">bead_j</span> <span class="o">=</span> <span class="n">beads</span><span class="p">[</span><span class="n">ntuple</span><span class="p">[</span><span class="n">j</span><span class="p">]]</span>
+
+				<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ntuple</span><span class="p">)):</span>
+
+					<span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="n">i</span> <span class="ow">or</span> <span class="n">k</span> <span class="o">==</span> <span class="n">j</span><span class="p">:</span> <span class="k">continue</span>
+
+					<span class="n">index_k</span> <span class="o">=</span> <span class="n">ntuple</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+
+					<span class="n">bead_k</span> <span class="o">=</span> <span class="n">beads</span><span class="p">[</span><span class="n">ntuple</span><span class="p">[</span><span class="n">k</span><span class="p">]]</span>
+
+					<span class="k">if</span> <span class="n">bead_i</span><span class="o">.</span><span class="n">label</span><span class="o">+</span><span class="s2">" "</span><span class="o">+</span><span class="n">bead_j</span><span class="o">.</span><span class="n">label</span><span class="o">+</span><span class="s2">" "</span><span class="o">+</span><span class="n">bead_k</span><span class="o">.</span><span class="n">label</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">condition</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+
+						<span class="k">continue</span>
+
+					<span class="n">pointer1</span> <span class="o">=</span> <span class="n">_return_proper_pointer</span><span class="p">(</span><span class="n">index_i</span><span class="p">,</span> <span class="n">index_j</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">)</span>
+
+					<span class="n">pointer2</span> <span class="o">=</span> <span class="n">_return_proper_pointer</span><span class="p">(</span><span class="n">index_j</span><span class="p">,</span> <span class="n">index_k</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">)</span>
+
+					<span class="k">if</span> <span class="n">pointer1</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">pointer2</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+
+						<span class="n">p_pointer</span> <span class="o">=</span> <span class="n">pointer2</span> <span class="o">-</span> <span class="n">pointer1</span> <span class="o">*</span> <span class="n">bead_j</span><span class="o">.</span><span class="n">a</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">pointer1</span><span class="p">)</span>
+
+						<span class="n">p_dist</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="n">p_pointer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">p_pointer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">p_pointer</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">p_pointer</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">p_pointer</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">p_pointer</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="p">)</span>
+
+						<span class="n">sign</span><span class="p">,</span> <span class="n">dist_value</span> <span class="o">=</span> <span class="n">condition</span><span class="p">[</span><span class="n">bead_i</span><span class="o">.</span><span class="n">label</span><span class="o">+</span><span class="s2">" "</span><span class="o">+</span><span class="n">bead_j</span><span class="o">.</span><span class="n">label</span><span class="o">+</span><span class="s2">" "</span><span class="o">+</span><span class="n">bead_k</span><span class="o">.</span><span class="n">label</span><span class="p">]</span>
+
+						<span class="k">if</span> <span class="n">sign</span> <span class="o">==</span> <span class="s2">"&gt;"</span><span class="p">:</span>
+
+							<span class="k">if</span> <span class="n">p_dist</span> <span class="o">&lt;=</span> <span class="n">dist_value</span><span class="p">:</span>
+
+								<span class="k">return</span> <span class="kc">False</span>
+
+						<span class="k">if</span> <span class="n">sign</span> <span class="o">==</span> <span class="s2">"&gt;="</span><span class="p">:</span>
+
+							<span class="k">if</span> <span class="n">p_dist</span> <span class="o">&lt;</span> <span class="n">dist_value</span><span class="p">:</span>
+
+								<span class="k">return</span> <span class="kc">False</span>
+
+						<span class="k">if</span> <span class="n">sign</span> <span class="o">==</span> <span class="s2">"&lt;="</span><span class="p">:</span>
+
+							<span class="k">if</span> <span class="n">p_dist</span> <span class="o">&gt;</span> <span class="n">dist_value</span><span class="p">:</span>
+
+								<span class="k">return</span> <span class="kc">False</span>
+
+						<span class="k">if</span> <span class="n">sign</span> <span class="o">==</span> <span class="s2">"&lt;"</span><span class="p">:</span>
+
+							<span class="k">if</span> <span class="n">p_dist</span> <span class="o">&gt;=</span> <span class="n">dist_value</span><span class="p">:</span>
+
+								<span class="k">return</span> <span class="kc">False</span>
+
+					<span class="k">else</span><span class="p">:</span>
+
+						<span class="mi">1</span><span class="o">/</span><span class="mi">0</span>
+
+		<span class="k">return</span> <span class="kc">True</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_reaction_criterion_random</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">probability</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Count one uniform draw and compare it with the probability for this evaluation."""</span>
+
+		<span class="n">a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pseudorandom_number_generator</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">draw_count</span> <span class="o">+=</span> <span class="mi">1</span>
+
+		<span class="k">return</span> <span class="p">(</span> <span class="n">a</span> <span class="o">&lt;</span> <span class="n">probability</span> <span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_reaction_effect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ntuple</span><span class="p">,</span> <span class="n">beads</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Count a matched group and dispatch its stopping, mobility or bonding action."""</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">reaction_count</span> <span class="o">+=</span> <span class="mi">1</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">effect_string</span> <span class="o">==</span> <span class="s2">"end_simulation"</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">end_simulation</span> <span class="o">=</span> <span class="kc">True</span>
+
+		<span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">effect_string</span> <span class="o">==</span> <span class="s2">"freeze"</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">_reaction_effect_freeze</span><span class="p">(</span><span class="n">ntuple</span><span class="p">,</span> <span class="n">beads</span><span class="p">)</span>
+
+		<span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">effect_string</span> <span class="o">==</span> <span class="s2">"unfreeze"</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">_reaction_effect_unfreeze</span><span class="p">(</span><span class="n">ntuple</span><span class="p">,</span> <span class="n">beads</span><span class="p">)</span>
+
+		<span class="k">elif</span> <span class="s2">"bond"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">effect_string</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">_reaction_effect_bond</span><span class="p">(</span><span class="n">ntuple</span><span class="p">,</span> <span class="n">beads</span><span class="p">)</span>
+
+		<span class="k">else</span><span class="p">:</span>
+
+			<span class="nb">print</span><span class="p">(</span><span class="s1">'unknown reaction effect'</span><span class="p">)</span>
+
+			<span class="mi">1</span><span class="o">/</span><span class="mi">0</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_reaction_effect_freeze</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ntuple</span><span class="p">,</span> <span class="n">beads</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Immobilize the group and mark previously unconnected pairs with zero-strength bonds."""</span>
+
+		<span class="n">change_in_mobility</span> <span class="o">=</span> <span class="kc">False</span>
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ntuple</span><span class="p">:</span>
+
+			<span class="n">change_in_mobility</span> <span class="o">=</span> <span class="n">change_in_mobility</span> <span class="ow">or</span> <span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">mobile</span>
+
+			<span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">mobile</span> <span class="o">=</span> <span class="kc">False</span>
+
+		<span class="k">if</span> <span class="n">change_in_mobility</span><span class="p">:</span>
+
+			<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ntuple</span><span class="p">:</span>
+
+				<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">ntuple</span><span class="p">:</span>
+
+					<span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">j</span><span class="p">:</span> <span class="k">continue</span>
+
+					<span class="k">if</span> <span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">bead_id</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">bonded_with</span> <span class="ow">or</span> <span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">bead_id</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">bonded_with</span><span class="p">:</span>
+
+						<span class="k">continue</span>
+
+					<span class="k">else</span><span class="p">:</span>
+
+						<span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">bonded_with</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">bead_id</span><span class="p">)</span>
+
+						<span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">bonded_how</span><span class="p">[</span><span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">bead_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">refresh_box</span> <span class="o">=</span> <span class="kc">True</span>
+
+		<span class="k">else</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">refresh_box</span> <span class="o">=</span> <span class="kc">False</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_reaction_effect_unfreeze</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ntuple</span><span class="p">,</span> <span class="n">beads</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Restore mobility and remove the zero-strength marker bonds created by freezing."""</span>
+
+		<span class="n">change_in_mobility</span> <span class="o">=</span> <span class="kc">False</span>
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ntuple</span><span class="p">:</span>
+
+			<span class="n">change_in_mobility</span> <span class="o">=</span> <span class="n">change_in_mobility</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">mobile</span>
+
+			<span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">mobile</span> <span class="o">=</span> <span class="kc">True</span>
+
+		<span class="k">if</span> <span class="n">change_in_mobility</span><span class="p">:</span>
+
+			<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ntuple</span><span class="p">:</span>
+
+				<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">ntuple</span><span class="p">:</span>
+
+					<span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">j</span><span class="p">:</span> <span class="k">continue</span>
+
+					<span class="k">if</span> <span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">bead_id</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">bonded_with</span><span class="p">:</span>
+
+						<span class="k">if</span> <span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">bonded_how</span><span class="p">[</span><span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">bead_id</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">):</span>
+
+							<span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">bonded_with</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">bead_id</span><span class="p">)</span>
+
+							<span class="k">del</span> <span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">bonded_how</span><span class="p">[</span><span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">bead_id</span><span class="p">]</span>
+
+					<span class="k">elif</span> <span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">bead_id</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">bonded_with</span><span class="p">:</span>
+
+						<span class="k">if</span> <span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">bonded_how</span><span class="p">[</span><span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">bead_id</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">):</span>
+
+							<span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">bonded_with</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">bead_id</span><span class="p">)</span>
+
+							<span class="k">del</span> <span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">bonded_how</span><span class="p">[</span><span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">bead_id</span><span class="p">]</span>
+
+					<span class="k">else</span><span class="p">:</span>
+
+						<span class="nb">print</span><span class="p">(</span><span class="s1">'surprise'</span><span class="p">)</span>
+
+						<span class="mi">1</span><span class="o">/</span><span class="mi">0</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">refresh_box</span> <span class="o">=</span> <span class="kc">True</span>
+
+		<span class="k">else</span><span class="p">:</span>
+
+			<span class="bp">self</span><span class="o">.</span><span class="n">refresh_box</span> <span class="o">=</span> <span class="kc">False</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_reaction_effect_bond</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ntuple</span><span class="p">,</span> <span class="n">beads</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Read equilibrium distance and spring constant and add missing pair records.</span>
+
+<span class="sd">		The current loop indexes ``beads`` by local offsets. For a general</span>
+<span class="sd">		subset those offsets can differ from ``ntuple[i]`` and ``ntuple[j]``.</span>
+<span class="sd">		"""</span>
+
+		<span class="n">change_in_bonds</span> <span class="o">=</span> <span class="kc">False</span>
+
+		<span class="n">string_segments</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">effect_string</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+		<span class="n">dist_eq</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span> <span class="n">string_segments</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="p">)</span>
+		<span class="n">force_constant</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span> <span class="n">string_segments</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="p">)</span>
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">ntuple</span><span class="p">)):</span>
+
+			<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+
+				<span class="n">b1</span> <span class="o">=</span> <span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+				<span class="n">b2</span> <span class="o">=</span> <span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+				<span class="k">if</span> <span class="n">b2</span><span class="o">.</span><span class="n">bead_id</span> <span class="ow">in</span> <span class="n">b1</span><span class="o">.</span><span class="n">bonded_with</span> <span class="ow">or</span> <span class="n">b1</span><span class="o">.</span><span class="n">bead_id</span> <span class="ow">in</span> <span class="n">b2</span><span class="o">.</span><span class="n">bonded_with</span><span class="p">:</span>
+
+					<span class="k">continue</span>
+
+				<span class="k">else</span><span class="p">:</span>
+
+					<span class="n">change_in_bonds</span> <span class="o">=</span> <span class="n">change_in_bonds</span> <span class="ow">or</span> <span class="kc">True</span>
+
+				<span class="n">b1</span><span class="o">.</span><span class="n">bonded_with</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">b2</span><span class="o">.</span><span class="n">bead_id</span><span class="p">)</span>
+
+				<span class="n">b1</span><span class="o">.</span><span class="n">bonded_how</span><span class="p">[</span><span class="n">b2</span><span class="o">.</span><span class="n">bead_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">dist_eq</span><span class="p">,</span> <span class="n">force_constant</span><span class="p">]</span>
+
+		<span class="k">if</span> <span class="n">change_in_bonds</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">refresh_box</span> <span class="o">=</span> <span class="kc">True</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">refresh_box</span> <span class="o">=</span> <span class="kc">False</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_unique_ntuples</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indices</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Enumerate unordered groups of distinct indices with the required substrate count."""</span>
+
+		<span class="n">ntuples</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span> <span class="n">product</span><span class="p">(</span><span class="n">indices</span><span class="p">,</span> <span class="n">repeat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">number_of_substrates</span><span class="p">)</span> <span class="p">)</span>
+
+		<span class="n">unique_ntuples</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span> <span class="p">[</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">ntuple</span><span class="p">)</span> <span class="k">for</span> <span class="n">ntuple</span> <span class="ow">in</span> <span class="n">ntuples</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">frozenset</span><span class="p">(</span><span class="n">ntuple</span><span class="p">))</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">number_of_substrates</span> <span class="p">]</span> <span class="p">)</span>
+
+		<span class="k">return</span> <span class="nb">list</span><span class="p">(</span> <span class="nb">list</span><span class="p">(</span><span class="n">ntuple</span><span class="p">)</span> <span class="k">for</span> <span class="n">ntuple</span> <span class="ow">in</span> <span class="n">unique_ntuples</span> <span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_ntuple_is_reactive</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ntuple</span><span class="p">,</span> <span class="n">beads</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Match substrate labels and multiplicities independently of bead order."""</span>
+
+		<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ntuple</span><span class="p">)</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">number_of_substrates</span><span class="p">:</span> <span class="k">return</span> <span class="kc">False</span>
+
+		<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">ntuple</span><span class="p">))</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">ntuple</span><span class="p">):</span> <span class="k">return</span> <span class="kc">False</span>
+
+		<span class="n">from_ntuple</span> <span class="o">=</span> <span class="p">{</span> <span class="n">name</span><span class="p">:</span><span class="mi">0</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">substrates</span> <span class="p">}</span>
+
+		<span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">ntuple</span><span class="p">:</span>
+
+			<span class="n">label</span> <span class="o">=</span> <span class="n">beads</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">label</span>
+
+			<span class="k">if</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">from_ntuple</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span> <span class="n">from_ntuple</span><span class="p">[</span> <span class="n">label</span> <span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">substrates_count</span> <span class="o">==</span> <span class="n">from_ntuple</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+
+		<span class="n">string_template</span> <span class="o">=</span> <span class="s1">'Reaction: </span><span class="si">{}</span><span class="s1">'</span>
+
+		<span class="k">return</span> <span class="n">string_template</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">reaction_name</span> <span class="o">+</span> <span class="s1">' '</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">reaction_string</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="set_reactions">
+<a class="viewcode-back" href="../../modules/reactions.html#pyBrown.reactions.set_reactions">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">set_reactions</span><span class="p">(</span><span class="n">input_data</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Build one :class:`Reactions` object per configured rule, in input order.</span>
+
+<span class="sd">	:param dict input_data: Settings with an optional ``reaction_configuration_strings``</span>
+<span class="sd">	    list. Each entry has the form ``name | substrates-&gt;products | tests | effect``.</span>
+<span class="sd">	:returns: A list of parsed rules, empty when the setting is absent.</span>
+<span class="sd">	:raises AssertionError: A rule has the wrong number of fields or lacks a forward arrow.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">reactions_for_simulation</span> <span class="o">=</span> <span class="p">[]</span>
+
+	<span class="k">if</span> <span class="s2">"reaction_configuration_strings"</span> <span class="ow">in</span> <span class="n">input_data</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+
+		<span class="k">for</span> <span class="n">reaction_configuration_string</span> <span class="ow">in</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"reaction_configuration_strings"</span><span class="p">]:</span>
+
+			<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span> <span class="n">reaction_configuration_string</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'|'</span><span class="p">)</span> <span class="p">)</span> <span class="o">==</span> <span class="mi">4</span><span class="p">,</span> <span class="s1">'incorrect reaction configuration string'</span>
+
+			<span class="n">reaction_name</span><span class="p">,</span> <span class="n">reaction_string</span><span class="p">,</span> <span class="n">condition_string</span><span class="p">,</span> <span class="n">effect_string</span> <span class="o">=</span> <span class="n">reaction_configuration_string</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'|'</span><span class="p">)</span>
+
+			<span class="n">reactions_for_simulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="n">Reactions</span><span class="p">(</span><span class="n">reaction_name</span><span class="p">,</span> <span class="n">reaction_string</span><span class="p">,</span> <span class="n">condition_string</span><span class="p">,</span> <span class="n">effect_string</span><span class="p">)</span> <span class="p">)</span>
+
+	<span class="k">return</span> <span class="n">reactions_for_simulation</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_return_proper_pointer</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Look up the vector from row i to row j in mobile-first ordering.</span>
+
+<span class="sd">	Reverse the sign when the first bead is fixed. Two fixed beads have</span>
+<span class="sd">	no stored displacement, in which case the result is ``None``.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">limitter</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">pointers_mobile</span><span class="p">)</span>
+
+	<span class="k">if</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">limitter</span> <span class="ow">and</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="n">limitter</span><span class="p">:</span>
+
+		<span class="k">return</span> <span class="n">pointers_mobile</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+
+	<span class="k">elif</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">limitter</span> <span class="ow">and</span> <span class="n">j</span> <span class="o">&gt;=</span> <span class="n">limitter</span><span class="p">:</span>
+
+		<span class="n">j</span> <span class="o">-=</span> <span class="n">limitter</span>
+
+		<span class="k">return</span> <span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+
+	<span class="k">elif</span> <span class="n">i</span> <span class="o">&gt;=</span> <span class="n">limitter</span> <span class="ow">and</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="n">limitter</span><span class="p">:</span>
+
+		<span class="n">i</span> <span class="o">-=</span> <span class="n">limitter</span>
+
+		<span class="k">return</span> <span class="o">-</span><span class="n">pointers_mobile_immobile</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">]</span>
+
+	<span class="k">else</span><span class="p">:</span>
+
+		<span class="k">return</span> <span class="kc">None</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

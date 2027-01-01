@@ -1,0 +1,774 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyBrown.bead &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyBrown.bead</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyBrown.bead</h1><div class="highlight"><pre>
+<span></span><span class="c1"># pyBrown is a Brownian and Stokesian dynamics simulation tool</span>
+<span class="c1"># Copyright (C) 2021  Tomasz Skora (tskora@ichf.edu.pl)</span>
+<span class="c1">#</span>
+<span class="c1"># This program is free software: you can redistribute it and/or modify</span>
+<span class="c1"># it under the terms of the GNU General Public License as published by</span>
+<span class="c1"># the Free Software Foundation, either version 3 of the License, or</span>
+<span class="c1"># (at your option) any later version.</span>
+<span class="c1">#</span>
+<span class="c1"># This program is distributed in the hope that it will be useful,</span>
+<span class="c1"># but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="c1"># MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="c1"># GNU General Public License for more details.</span>
+<span class="c1">#</span>
+<span class="c1"># You should have received a copy of the GNU General Public License</span>
+<span class="c1"># along with this program.  If not, see https://www.gnu.org/licenses.</span>
+
+<span class="sd">"""Represent spherical particles and compute pair geometry in a cubic periodic cell.</span>
+
+<span class="sd">Coordinates and radii are in Å. In this module a *pointer* is a Cartesian</span>
+<span class="sd">displacement vector. The vector for the ordered pair ``(i, j)`` points</span>
+<span class="sd">from bead ``i`` towards bead ``j``. The matrix routines evaluate all such</span>
+<span class="sd">vectors in C and return NumPy arrays in the supplied bead order.</span>
+
+<span class="sd">For example, the nearest image of the second bead is 2 Å to the right</span>
+<span class="sd">of the first, although their stored coordinates differ by −8 Å.</span>
+
+<span class="sd">&gt;&gt;&gt; from pyBrown.bead import Bead, pointer, compute_pointer_pbc_matrix</span>
+<span class="sd">&gt;&gt;&gt; pair = [Bead([4., 0., 0.], 0.5), Bead([-4., 0., 0.], 0.5)]</span>
+<span class="sd">&gt;&gt;&gt; pointer(*pair).tolist()</span>
+<span class="sd">[-8.0, 0.0, 0.0]</span>
+<span class="sd">&gt;&gt;&gt; rij = compute_pointer_pbc_matrix(pair, 10.)</span>
+<span class="sd">&gt;&gt;&gt; rij.shape, rij[0, 1].tolist()</span>
+<span class="sd">((2, 2, 3), [2.0, 0.0, 0.0])</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">ctypes</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">ctypes.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_library</span>
+
+<span class="n">lib_name</span> <span class="o">=</span> <span class="s2">"pyBrown"</span>
+<span class="n">lib_path</span> <span class="o">=</span> <span class="n">find_library</span><span class="p">(</span><span class="n">lib_name</span><span class="p">)</span>
+<span class="n">lib</span> <span class="o">=</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">cdll</span><span class="o">.</span><span class="n">LoadLibrary</span><span class="p">(</span> <span class="n">lib_path</span> <span class="p">)</span>
+
+<span class="c1"># NumPy owns the buffers; ctypes validates their dtype, layout and alignment.</span>
+<span class="c1"># The C routines consume them synchronously and never retain the pointers.</span>
+<span class="n">_double_input</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ctypeslib</span><span class="o">.</span><span class="n">ndpointer</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="p">(</span><span class="s1">'C_CONTIGUOUS'</span><span class="p">,</span> <span class="s1">'ALIGNED'</span><span class="p">))</span>
+<span class="n">_double_output</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ctypeslib</span><span class="o">.</span><span class="n">ndpointer</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="p">(</span><span class="s1">'C_CONTIGUOUS'</span><span class="p">,</span> <span class="s1">'ALIGNED'</span><span class="p">,</span> <span class="s1">'WRITEABLE'</span><span class="p">))</span>
+<span class="n">_int_input</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ctypeslib</span><span class="o">.</span><span class="n">ndpointer</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">intc</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="p">(</span><span class="s1">'C_CONTIGUOUS'</span><span class="p">,</span> <span class="s1">'ALIGNED'</span><span class="p">))</span>
+
+<span class="n">lib</span><span class="o">.</span><span class="n">pointer_pbc_matrix</span><span class="o">.</span><span class="n">argtypes</span> <span class="o">=</span> <span class="p">[</span><span class="n">_double_input</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_double</span><span class="p">,</span> <span class="n">_double_output</span><span class="p">]</span>
+<span class="n">lib</span><span class="o">.</span><span class="n">pointer_pbc_matrix</span><span class="o">.</span><span class="n">restype</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">lib</span><span class="o">.</span><span class="n">pointer_immobile_pbc_matrix</span><span class="o">.</span><span class="n">argtypes</span> <span class="o">=</span> <span class="p">[</span><span class="n">_double_input</span><span class="p">,</span> <span class="n">_double_input</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_double</span><span class="p">,</span> <span class="n">_double_output</span><span class="p">]</span>
+<span class="n">lib</span><span class="o">.</span><span class="n">pointer_immobile_pbc_matrix</span><span class="o">.</span><span class="n">restype</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">lib</span><span class="o">.</span><span class="n">check_overlaps</span><span class="o">.</span><span class="n">argtypes</span> <span class="o">=</span> <span class="p">[</span><span class="n">_double_input</span><span class="p">,</span> <span class="n">_double_input</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_double</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_double</span><span class="p">,</span> <span class="n">_int_input</span><span class="p">]</span>
+<span class="n">lib</span><span class="o">.</span><span class="n">check_overlaps</span><span class="o">.</span><span class="n">restype</span> <span class="o">=</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_positions</span><span class="p">(</span><span class="n">beads</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Pack all centers into an aligned float64 array with three columns, including for an empty list."""</span>
+
+	<span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="n">b</span><span class="o">.</span><span class="n">r</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">beads</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Bead">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.Bead">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Bead</span><span class="p">():</span>
+<span class="w">	</span><span class="sd">"""Store the position, hydrodynamic size and interaction parameters of a sphere.</span>
+
+<span class="sd">	:param coords: Three Cartesian coordinates in Å. Supply floats for dynamics</span>
+<span class="sd">	    because translations update the array in place and preserve its dtype.</span>
+<span class="sd">	:param float hydrodynamic_radius: Radius in Å used for mobility, hard-sphere</span>
+<span class="sd">	    contacts and wall tests. Stored as ``a``.</span>
+<span class="sd">	:param str label: Species name used by reaction and immobilization rules.</span>
+<span class="sd">	:param hard_core_radius: Radius in Å used in the Lennard-Jones mixing rule.</span>
+<span class="sd">	    Defaults to the hydrodynamic radius.</span>
+<span class="sd">	:param float epsilon_LJ: Lennard-Jones energy parameter in the selected energy unit.</span>
+<span class="sd">	:param bool mobile: Whether the bead can move under translation.</span>
+<span class="sd">	:param bead_id: Identifier used by structure records to refer to this bead.</span>
+
+<span class="sd">	The center is stored in ``r``. The lists ``bonded_with`` and ``angled_with``</span>
+<span class="sd">	hold partner IDs. The corresponding parameters live in ``bonded_how`` and</span>
+<span class="sd">	``angled_how``. A bond can be recorded on either partner. See</span>
+<span class="sd">	:func:`pyBrown.input.read_str_file` for the structure-file conventions.</span>
+<span class="sd">	"""</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">hydrodynamic_radius</span><span class="p">,</span> <span class="n">label</span> <span class="o">=</span> <span class="s2">"XXX"</span><span class="p">,</span> <span class="n">hard_core_radius</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">epsilon_LJ</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">mobile</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">bead_id</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">a</span> <span class="o">=</span> <span class="n">hydrodynamic_radius</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">label</span> <span class="o">=</span> <span class="n">label</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">mobile</span> <span class="o">=</span> <span class="n">mobile</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">hard_core_radius</span> <span class="o">=</span> <span class="n">hard_core_radius</span> <span class="k">if</span> <span class="n">hard_core_radius</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="o">=</span> <span class="n">epsilon_LJ</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">bead_id</span> <span class="o">=</span> <span class="n">bead_id</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">bonded_with</span> <span class="o">=</span> <span class="p">[]</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">bonded_how</span> <span class="o">=</span> <span class="p">{}</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">angled_with</span> <span class="o">=</span> <span class="p">[]</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">angled_how</span> <span class="o">=</span> <span class="p">{}</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Bead.translate">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.Bead.translate">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">translate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">vector</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Add a Cartesian displacement to a mobile bead in place.</span>
+
+<span class="sd">		:param vector: Three displacement components in Å.</span>
+<span class="sd">		:returns: ``None``. Fixed beads keep their position. Call :meth:`keep_in_box`</span>
+<span class="sd">		    separately to wrap the center into the periodic cell.</span>
+<span class="sd">		"""</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">r</span> <span class="o">+=</span> <span class="n">vector</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Bead.translate_and_check_for_plane_crossing">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.Bead.translate_and_check_for_plane_crossing">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">translate_and_check_for_plane_crossing</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">planes</span><span class="p">):</span>
+<span class="w">		</span><span class="sa">r</span><span class="sd">"""Apply a translation and test whether a surface point crossed a wall.</span>
+
+<span class="sd">		For each plane, compare the sides occupied by the two points</span>
+<span class="sd">		:math:`\mathbf r \pm a\mathbf n` before and after the move. Supply unit</span>
+<span class="sd">		normals so these points lie on the surface. The test uses unwrapped</span>
+<span class="sd">		positions and the strict positive side of each plane.</span>
+
+<span class="sd">		:param vector: Cartesian displacement in Å.</span>
+<span class="sd">		:param planes: Iterable of :class:`~pyBrown.plane.Plane` objects.</span>
+<span class="sd">		:returns: ``True`` if either point changed side for any plane. The caller</span>
+<span class="sd">		    decides whether to undo the translation.</span>
+<span class="sd">		"""</span>
+
+		<span class="n">r0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">]]</span> <span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+
+		<span class="n">r1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">]]</span> <span class="p">)</span>
+
+		<span class="k">for</span> <span class="n">plane</span> <span class="ow">in</span> <span class="n">planes</span><span class="p">:</span>
+
+			<span class="n">r0f</span> <span class="o">=</span> <span class="n">r0</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="o">*</span><span class="n">plane</span><span class="o">.</span><span class="n">normal_vector</span>
+
+			<span class="n">r0b</span> <span class="o">=</span> <span class="n">r0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="o">*</span><span class="n">plane</span><span class="o">.</span><span class="n">normal_vector</span>
+
+			<span class="n">r1f</span> <span class="o">=</span> <span class="n">r1</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="o">*</span><span class="n">plane</span><span class="o">.</span><span class="n">normal_vector</span>
+
+			<span class="n">r1b</span> <span class="o">=</span> <span class="n">r1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="o">*</span><span class="n">plane</span><span class="o">.</span><span class="n">normal_vector</span>
+
+			<span class="n">f0f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span> <span class="n">plane</span><span class="o">.</span><span class="n">normal_vector</span><span class="p">,</span> <span class="p">(</span><span class="n">r0f</span> <span class="o">-</span> <span class="n">plane</span><span class="o">.</span><span class="n">plane_point</span><span class="p">)</span> <span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.0</span>
+
+			<span class="n">f0b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span> <span class="n">plane</span><span class="o">.</span><span class="n">normal_vector</span><span class="p">,</span> <span class="p">(</span><span class="n">r0b</span> <span class="o">-</span> <span class="n">plane</span><span class="o">.</span><span class="n">plane_point</span><span class="p">)</span> <span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.0</span>
+
+			<span class="n">f1f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span> <span class="n">plane</span><span class="o">.</span><span class="n">normal_vector</span><span class="p">,</span> <span class="p">(</span><span class="n">r1f</span> <span class="o">-</span> <span class="n">plane</span><span class="o">.</span><span class="n">plane_point</span><span class="p">)</span> <span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.0</span>
+
+			<span class="n">f1b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span> <span class="n">plane</span><span class="o">.</span><span class="n">normal_vector</span><span class="p">,</span> <span class="p">(</span><span class="n">r1b</span> <span class="o">-</span> <span class="n">plane</span><span class="o">.</span><span class="n">plane_point</span><span class="p">)</span> <span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.0</span>
+
+			<span class="k">if</span> <span class="n">f0f</span> <span class="o">==</span> <span class="n">f1f</span> <span class="ow">and</span> <span class="n">f0b</span> <span class="o">==</span> <span class="n">f1b</span><span class="p">:</span> <span class="k">continue</span>
+
+			<span class="k">else</span><span class="p">:</span> <span class="k">return</span> <span class="kc">True</span>
+
+		<span class="k">return</span> <span class="kc">False</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Bead.keep_in_box">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.Bead.keep_in_box">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">keep_in_box</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">box_length</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Wrap each center coordinate into :math:`[-L/2,L/2)` in place.</span>
+
+<span class="sd">		:param float box_length: Positive edge length :math:`L` in Å.</span>
+<span class="sd">		"""</span>
+
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+			<span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;</span> <span class="o">-</span><span class="n">box_length</span> <span class="o">/</span> <span class="mi">2</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">box_length</span>
+			<span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">box_length</span> <span class="o">/</span> <span class="mi">2</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-=</span> <span class="n">box_length</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Bead.is_there_bond_between">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.Bead.is_there_bond_between">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">is_there_bond_between</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bead</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Check both partners' bond lists for the other bead's identifier.</span>
+
+<span class="sd">		:param bead: Second :class:`Bead` in the pair.</span>
+<span class="sd">		:returns: A Boolean indicating whether either list contains the bond.</span>
+<span class="sd">		"""</span>
+
+		<span class="k">return</span> <span class="p">(</span> <span class="n">bead</span><span class="o">.</span><span class="n">bead_id</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">bonded_with</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">bead_id</span> <span class="ow">in</span> <span class="n">bead</span><span class="o">.</span><span class="n">bonded_with</span>  <span class="p">)</span></div>
+
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile</span><span class="p">:</span> <span class="n">mobile_string</span> <span class="o">=</span> <span class="s2">"mobile"</span>
+		<span class="k">else</span><span class="p">:</span> <span class="n">mobile_string</span> <span class="o">=</span> <span class="s2">"immobile"</span>
+
+		<span class="k">return</span> <span class="s2">"</span><span class="si">{}</span><span class="s2">: </span><span class="si">{}</span><span class="s2">, radius = </span><span class="si">{}</span><span class="s2">, </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">label</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">r</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">,</span> <span class="n">mobile_string</span><span class="p">)</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span>
+
+	<span class="c1">#-------------------------------------------------------------------------------</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+
+		<span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span> <span class="n">p</span><span class="p">,</span> <span class="n">Bead</span> <span class="p">):</span>
+			<span class="k">return</span> <span class="p">(</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">r</span> <span class="o">==</span> <span class="n">p</span><span class="o">.</span><span class="n">r</span> <span class="p">)</span> <span class="p">)</span> <span class="ow">and</span> <span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span> <span class="o">==</span> <span class="n">p</span><span class="o">.</span><span class="n">a</span> <span class="p">)</span>
+		<span class="k">return</span> <span class="kc">False</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="pointer">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.pointer">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pointer</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the unwrapped vector from ``bead1`` to ``bead2`` in Å.</span>
+
+<span class="sd">	For a pair straddling a periodic boundary use :func:`pointer_pbc`.</span>
+<span class="sd">	"""</span>
+
+	<span class="k">return</span> <span class="n">bead2</span><span class="o">.</span><span class="n">r</span> <span class="o">-</span> <span class="n">bead1</span><span class="o">.</span><span class="n">r</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="pole_pointer">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.pole_pointer">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pole_pointer</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the vector from the forward pole of ``bead2`` to ``bead3``.</span>
+
+<span class="sd">	The pole lies one hydrodynamic radius beyond the second center in</span>
+<span class="sd">	the direction from ``bead1`` to ``bead2``. The first two centers must</span>
+<span class="sd">	be distinct. All coordinates are taken as supplied.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">shift</span> <span class="o">=</span> <span class="n">bead2</span><span class="o">.</span><span class="n">r</span> <span class="o">-</span> <span class="n">bead1</span><span class="o">.</span><span class="n">r</span>
+
+	<span class="n">shift</span> <span class="o">*=</span> <span class="n">bead2</span><span class="o">.</span><span class="n">a</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">shift</span><span class="p">)</span>
+
+	<span class="k">return</span> <span class="n">bead3</span><span class="o">.</span><span class="n">r</span> <span class="o">-</span> <span class="n">bead2</span><span class="o">.</span><span class="n">r</span> <span class="o">-</span> <span class="n">shift</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="pointer_pbc">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.pointer_pbc">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pointer_pbc</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">box_size</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the minimum-image displacement from ``bead1`` to ``bead2`` in Å.</span>
+
+<span class="sd">	:param float box_size: Positive edge length of the cubic cell in Å.</span>
+<span class="sd">	:returns: A three-component vector. The scalar wrapping loops resolve</span>
+<span class="sd">	    half-box ties towards :math:`+L/2`.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">r</span> <span class="o">=</span> <span class="n">pointer</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">)</span>
+
+	<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+		<span class="k">while</span> <span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">box_size</span><span class="o">/</span><span class="mi">2</span><span class="p">:</span>
+			<span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-=</span> <span class="n">box_size</span>
+		<span class="k">while</span> <span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="n">box_size</span><span class="o">/</span><span class="mi">2</span><span class="p">:</span>
+			<span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">box_size</span>
+
+	<span class="k">return</span> <span class="n">r</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="pole_pointer_pbc">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.pole_pointer_pbc">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pole_pointer_pbc</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">,</span> <span class="n">box_size</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Wrap the vector returned by :func:`pole_pointer` into the nearest image.</span>
+
+<span class="sd">	:param float box_size: Positive cubic cell edge in Å.</span>
+
+<span class="sd">	Choose consistent images for the first two beads. The pole orientation</span>
+<span class="sd">	is constructed from their stored coordinates before wrapping the result.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">r</span> <span class="o">=</span> <span class="n">pole_pointer</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">)</span>
+
+	<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+		<span class="k">while</span> <span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">box_size</span><span class="o">/</span><span class="mi">2</span><span class="p">:</span>
+			<span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-=</span> <span class="n">box_size</span>
+		<span class="k">while</span> <span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="n">box_size</span><span class="o">/</span><span class="mi">2</span><span class="p">:</span>
+			<span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">box_size</span>
+
+	<span class="k">return</span> <span class="n">r</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="angle_pbc">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.angle_pbc">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">angle_pbc</span><span class="p">(</span><span class="n">r12</span><span class="p">,</span> <span class="n">r23</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Measure the angle at the middle bead of a three-bead chain in degrees.</span>
+
+<span class="sd">	:param r12: Nonzero displacement from bead 1 to bead 2.</span>
+<span class="sd">	:param r23: Nonzero displacement from bead 2 to bead 3.</span>
+<span class="sd">	:returns: Angle between ``-r12`` and ``r23``, in the range 0 to 180.</span>
+<span class="sd">	    Both vectors must already refer to the intended periodic images.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">dist12</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="n">r12</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">r12</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">r12</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">r12</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">r12</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">r12</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="p">)</span>
+
+	<span class="n">dist23</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="n">r23</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">r23</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">r23</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">r23</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">r23</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">r23</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="p">)</span>
+
+	<span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">rad2deg</span><span class="p">(</span> <span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span> <span class="o">-</span><span class="p">(</span> <span class="n">r12</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">r23</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">r12</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">r23</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">r12</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">r23</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="p">)</span> <span class="o">/</span> <span class="n">dist12</span> <span class="o">/</span> <span class="n">dist23</span> <span class="p">)</span> <span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="compute_pointer_pbc_matrix">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.compute_pointer_pbc_matrix">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">compute_pointer_pbc_matrix</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">box_length</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Compute minimum-image vectors for every pair in a single bead list.</span>
+
+<span class="sd">	:param beads: Sequence of :class:`Bead` objects in the required matrix order.</span>
+<span class="sd">	:param float box_length: Positive cubic cell edge in Å.</span>
+<span class="sd">	:returns: A float64 array of shape ``(N, N, 3)``. Entry ``[i, j]`` points</span>
+<span class="sd">	    from bead ``i`` to the nearest image of bead ``j``. The diagonal is</span>
+<span class="sd">	    zero and opposite entries are negatives, including at a half-box tie.</span>
+
+<span class="sd">	Recompute this snapshot after a translation before using it for forces</span>
+<span class="sd">	or a new mobility evaluation. See :mod:`pyBrown.diffusion`.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>
+	<span class="n">r</span> <span class="o">=</span> <span class="n">_positions</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>
+	<span class="c1"># The C routine does not write the diagonal.</span>
+	<span class="n">rij</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">N</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+	<span class="n">lib</span><span class="o">.</span><span class="n">pointer_pbc_matrix</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">box_length</span><span class="p">,</span> <span class="n">rij</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">rij</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="compute_pointer_immobile_pbc_matrix">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.compute_pointer_immobile_pbc_matrix">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">compute_pointer_immobile_pbc_matrix</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">box_length</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Compute rectangular geometry for mobile–fixed pairs.</span>
+
+<span class="sd">	:param mobile_beads: Ordered list of the ``M`` moving particles.</span>
+<span class="sd">	:param immobile_beads: Ordered list of the ``K`` fixed particles.</span>
+<span class="sd">	:param float box_length: Positive cubic cell edge in Å.</span>
+<span class="sd">	:returns: A float64 array of shape ``(M, K, 3)`` in Å. Entry ``[i, j]``</span>
+<span class="sd">	    points from mobile row ``i`` to fixed column ``j``. Negate the entry</span>
+<span class="sd">	    for the reverse direction.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">N_mob</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">)</span>
+	<span class="n">N_immob</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">)</span>
+	<span class="n">r_mob</span> <span class="o">=</span> <span class="n">_positions</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">)</span>
+	<span class="n">r_immob</span> <span class="o">=</span> <span class="n">_positions</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">)</span>
+	<span class="n">rik</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="n">N_mob</span><span class="p">,</span> <span class="n">N_immob</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+	<span class="n">lib</span><span class="o">.</span><span class="n">pointer_immobile_pbc_matrix</span><span class="p">(</span><span class="n">r_mob</span><span class="p">,</span> <span class="n">r_immob</span><span class="p">,</span> <span class="n">N_mob</span><span class="p">,</span> <span class="n">N_immob</span><span class="p">,</span> <span class="n">box_length</span><span class="p">,</span> <span class="n">rik</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">rik</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="distance">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.distance">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">distance</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the Euclidean center distance in Å using the two stored positions."""</span>
+
+	<span class="n">r</span> <span class="o">=</span> <span class="n">pointer</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">)</span>
+
+	<span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="distance_pbc">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.distance_pbc">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">distance_pbc</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">box_size</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the norm of :func:`pointer_pbc` in a cubic cell of edge ``box_size``."""</span>
+
+	<span class="n">r</span> <span class="o">=</span> <span class="n">pointer_pbc</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">box_size</span><span class="p">)</span>
+
+	<span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="pole_distance_pbc">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.pole_distance_pbc">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pole_distance_pbc</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">,</span> <span class="n">box_size</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the pole-to-center distance in Å using :func:`pole_pointer_pbc`."""</span>
+
+	<span class="n">r</span> <span class="o">=</span> <span class="n">pole_pointer_pbc</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">bead3</span><span class="p">,</span> <span class="n">box_size</span><span class="p">)</span>
+
+	<span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="overlap">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.overlap">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">overlap</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Test whether two spheres touch or overlap using their stored centers and hydrodynamic radii."""</span>
+
+	<span class="k">return</span> <span class="n">distance</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">bead1</span><span class="o">.</span><span class="n">a</span> <span class="o">+</span> <span class="n">bead2</span><span class="o">.</span><span class="n">a</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="overlap_pbc">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.overlap_pbc">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">overlap_pbc</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">box_size</span><span class="p">,</span> <span class="n">epsilon</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">):</span>
+<span class="w">	</span><span class="sa">r</span><span class="sd">"""Test the minimum-image center distance against the contact cutoff.</span>
+
+<span class="sd">	:param float box_size: Positive cubic cell edge in Å.</span>
+<span class="sd">	:param float epsilon: Extra surface gap in Å. Positive values keep the</span>
+<span class="sd">	    spheres farther apart. Negative values allow some penetration.</span>
+<span class="sd">	:returns: Whether :math:`r_{12}\leq a_1+a_2+\epsilon`. Equality counts</span>
+<span class="sd">	    as overlap. This pair test does not consult the bond lists.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">dist</span> <span class="o">=</span> <span class="n">distance_pbc</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">box_size</span><span class="p">)</span>
+
+	<span class="k">return</span> <span class="n">dist</span> <span class="o">&lt;=</span> <span class="n">bead1</span><span class="o">.</span><span class="n">a</span> <span class="o">+</span> <span class="n">bead2</span><span class="o">.</span><span class="n">a</span> <span class="o">+</span> <span class="n">epsilon</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="build_connection_matrix">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.build_connection_matrix">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_connection_matrix</span><span class="p">(</span><span class="n">beads</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Mark the pairs excluded from hard-sphere checks and reflections.</span>
+
+<span class="sd">	:param beads: Full bead list, including fixed particles.</span>
+<span class="sd">	:returns: Symmetric integer array of shape ``(N, N)`` with ones for</span>
+<span class="sd">	    bonded pairs and pairs of two fixed beads. Rebuild the mask when</span>
+<span class="sd">	    mobility or connectivity changes.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">connection_matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">beads</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">beads</span><span class="p">)),</span> <span class="n">dtype</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
+
+	<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">beads</span><span class="p">)):</span>
+
+		<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">beads</span><span class="p">)):</span>
+
+			<span class="k">if</span> <span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">is_there_bond_between</span><span class="p">(</span><span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]):</span> <span class="n">connection_matrix</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">connection_matrix</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+
+			<span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">mobile</span> <span class="ow">or</span> <span class="n">beads</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">mobile</span><span class="p">):</span> <span class="n">connection_matrix</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">connection_matrix</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+
+	<span class="k">return</span> <span class="n">connection_matrix</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="check_overlaps">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.check_overlaps">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">check_overlaps</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">box_length</span><span class="p">,</span> <span class="n">overlap_treshold</span><span class="p">,</span> <span class="n">connection_matrix</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Stop at the first non-excluded pair at or inside the contact cutoff.</span>
+
+<span class="sd">	:param beads: All beads in the same order used to build the mask.</span>
+<span class="sd">	:param float box_length: Positive cubic cell edge in Å.</span>
+<span class="sd">	:param float overlap_treshold: Signed surface gap in Å. This spelling</span>
+<span class="sd">	    matches the input keyword. The cutoff is inclusive.</span>
+<span class="sd">	:param connection_matrix: C-int mask from :func:`build_connection_matrix`.</span>
+<span class="sd">	:returns: Whether any eligible pair satisfies the :func:`overlap_pbc` test.</span>
+<span class="sd">	:raises ValueError: The mask does not contain ``N*N`` values.</span>
+<span class="sd">	:raises TypeError: Its dtype differs from ``numpy.intc``.</span>
+<span class="sd">	"""</span>
+
+	<span class="n">N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>
+	<span class="n">r</span> <span class="o">=</span> <span class="n">_positions</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>
+	<span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fromiter</span><span class="p">((</span><span class="n">b</span><span class="o">.</span><span class="n">a</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="n">N</span><span class="p">)</span>
+	<span class="n">connections</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">connection_matrix</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">connections</span><span class="o">.</span><span class="n">size</span> <span class="o">!=</span> <span class="n">N</span><span class="o">*</span><span class="n">N</span><span class="p">:</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"connection_matrix must contain N*N entries"</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">connections</span><span class="o">.</span><span class="n">dtype</span> <span class="o">!=</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">intc</span><span class="p">):</span>
+		<span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"connection_matrix must have the dtype of C int (np.intc)"</span><span class="p">)</span>
+	<span class="c1"># Usually the existing matrix already satisfies these requirements (no copy).</span>
+	<span class="n">connections</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">require</span><span class="p">(</span><span class="n">connections</span><span class="p">,</span> <span class="n">requirements</span><span class="o">=</span><span class="p">[</span><span class="s1">'C'</span><span class="p">,</span> <span class="s1">'A'</span><span class="p">])</span>
+	<span class="k">return</span> <span class="n">lib</span><span class="o">.</span><span class="n">check_overlaps</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">box_length</span><span class="p">,</span> <span class="n">overlap_treshold</span><span class="p">,</span> <span class="n">connections</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="get_bead_with_id">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.get_bead_with_id">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_bead_with_id</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">bead_id</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the first list index whose ``bead_id`` matches, or ``None`` if absent.</span>
+
+<span class="sd">	Use the result to index the same list. IDs from a structure file need</span>
+<span class="sd">	not be consecutive or coincide with indices in a mobile subset.</span>
+<span class="sd">	"""</span>
+
+	<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">beads</span><span class="p">)):</span>
+
+		<span class="k">if</span> <span class="n">beads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">bead_id</span> <span class="o">==</span> <span class="n">bead_id</span><span class="p">:</span> <span class="k">return</span> <span class="n">i</span>
+
+	<span class="k">return</span> <span class="kc">None</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<span class="n">_first_contact</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">lib</span><span class="p">,</span> <span class="s2">"first_sphere_contact"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">_first_contact</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+	<span class="n">_first_contact</span><span class="o">.</span><span class="n">argtypes</span> <span class="o">=</span> <span class="p">[</span><span class="n">_double_input</span><span class="p">,</span> <span class="n">_double_input</span><span class="p">,</span> <span class="n">_double_input</span><span class="p">,</span> <span class="n">_int_input</span><span class="p">,</span>
+	                           <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_double</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_double</span><span class="p">,</span> <span class="n">_double_output</span><span class="p">]</span>
+	<span class="n">_first_contact</span><span class="o">.</span><span class="n">restype</span> <span class="o">=</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int</span>
+
+
+<div class="viewcode-block" id="require_reflection_library">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.require_reflection_library">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">require_reflection_library</span><span class="p">():</span>
+<span class="w">	</span><span class="sd">"""Check that the loaded native library exports the contact search.</span>
+
+<span class="sd">	:raises RuntimeError: Rebuild and reinstall ``libpyBrown`` before using</span>
+<span class="sd">	    ``collision_method="reflect"`` if the required symbol is absent.</span>
+<span class="sd">	"""</span>
+	<span class="k">if</span> <span class="n">_first_contact</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+		<span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Rebuild and reinstall libpyBrown for collision_method='reflect'"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_reflect_remaining">
+<a class="viewcode-back" href="../../modules/native.html#pyBrown.bead._reflect_remaining">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_reflect_remaining</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="n">diffusion</span><span class="p">,</span> <span class="n">mobile</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">normal</span><span class="p">):</span>
+<span class="w">	</span><span class="sa">r</span><span class="sd">"""Reflect the unused displacement in place along the diffusion-weighted normal.</span>
+
+<span class="sd">	For the contact normal :math:`g` in mobile coordinates and the remaining</span>
+<span class="sd">	step :math:`u`, apply</span>
+
+<span class="sd">	.. math::</span>
+
+<span class="sd">	   u' = u - 2Dg\,\frac{g^\mathsf{T}u}{g^\mathsf{T}Dg}.</span>
+
+<span class="sd">	Only the contacting mobile particles contribute blocks to :math:`g`.</span>
+<span class="sd">	A dense :math:`D` can transmit the impulse to every mobile particle.</span>
+<span class="sd">	The index map assigns fixed particles the sentinel ``-1``.</span>
+<span class="sd">	"""</span>
+	<span class="c1"># g has +normal at i, -normal at j and no entries for fixed spheres.</span>
+	<span class="c1"># Compute Dg from at most six columns. Dense HI can move other beads too.</span>
+	<span class="n">dg</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+	<span class="n">speed</span> <span class="o">=</span> <span class="mf">0.</span>
+	<span class="k">for</span> <span class="n">bead</span><span class="p">,</span> <span class="n">sign</span> <span class="ow">in</span> <span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="mf">1.</span><span class="p">),</span> <span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.</span><span class="p">)):</span>
+		<span class="n">k</span> <span class="o">=</span> <span class="n">mobile</span><span class="p">[</span><span class="n">bead</span><span class="p">]</span>
+		<span class="k">if</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+			<span class="k">continue</span>
+		<span class="n">index</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="mi">3</span><span class="o">*</span><span class="n">k</span><span class="p">,</span> <span class="mi">3</span><span class="o">*</span><span class="n">k</span><span class="o">+</span><span class="mi">3</span><span class="p">)</span>
+		<span class="n">speed</span> <span class="o">+=</span> <span class="n">sign</span> <span class="o">*</span> <span class="p">(</span><span class="n">normal</span> <span class="o">@</span> <span class="n">step</span><span class="p">[</span><span class="n">index</span><span class="p">])</span>
+		<span class="k">if</span> <span class="n">diffusion</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+			<span class="n">dg</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">=</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">diffusion</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">*</span> <span class="n">normal</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">dg</span> <span class="o">+=</span> <span class="n">sign</span> <span class="o">*</span> <span class="p">(</span><span class="n">diffusion</span><span class="p">[:,</span> <span class="n">index</span><span class="p">]</span> <span class="o">@</span> <span class="n">normal</span><span class="p">)</span>
+
+	<span class="n">rate</span> <span class="o">=</span> <span class="mf">0.</span>
+	<span class="k">for</span> <span class="n">bead</span><span class="p">,</span> <span class="n">sign</span> <span class="ow">in</span> <span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="mf">1.</span><span class="p">),</span> <span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.</span><span class="p">)):</span>
+		<span class="n">k</span> <span class="o">=</span> <span class="n">mobile</span><span class="p">[</span><span class="n">bead</span><span class="p">]</span>
+		<span class="k">if</span> <span class="n">k</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+			<span class="n">rate</span> <span class="o">+=</span> <span class="n">sign</span> <span class="o">*</span> <span class="p">(</span><span class="n">normal</span> <span class="o">@</span> <span class="n">dg</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">k</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="n">k</span><span class="o">+</span><span class="mi">3</span><span class="p">])</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">rate</span><span class="p">)</span> <span class="ow">or</span> <span class="n">rate</span> <span class="o">&lt;=</span> <span class="mf">0.</span><span class="p">:</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Nonpositive diffusion along the contact normal"</span><span class="p">)</span>
+	<span class="n">step</span> <span class="o">-=</span> <span class="p">(</span><span class="mf">2.</span><span class="o">*</span><span class="n">speed</span><span class="o">/</span><span class="n">rate</span><span class="p">)</span><span class="o">*</span><span class="n">dg</span></div>
+
+
+
+<div class="viewcode-block" id="reflect_sphere_step">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.reflect_sphere_step">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">reflect_sphere_step</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">mobile_indices</span><span class="p">,</span> <span class="n">connections</span><span class="p">,</span> <span class="n">box_length</span><span class="p">,</span> <span class="n">gap</span><span class="p">,</span>
+                        <span class="n">displacement</span><span class="p">,</span> <span class="n">diffusion</span><span class="p">,</span> <span class="n">max_events</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Trace a proposed step through sequential hard-sphere contacts under PBC.</span>
+
+<span class="sd">	:param beads: Full list of beads at the start of the proposal.</span>
+<span class="sd">	:param mobile_indices: Indices of the ``M`` mobile beads in displacement order.</span>
+<span class="sd">	:param connections: Full exclusion mask from :func:`build_connection_matrix`.</span>
+<span class="sd">	:param float box_length: Positive cubic cell edge in Å.</span>
+<span class="sd">	:param float gap: Extra distance added to the sum of radii in Å.</span>
+<span class="sd">	:param displacement: Proposed displacement in Å with ``3M`` components.</span>
+<span class="sd">	:param diffusion: Length-``3M`` diagonal or dense ``(3M, 3M)`` diffusion</span>
+<span class="sd">	    matrix frozen at the start of the move.</span>
+<span class="sd">	:param int max_events: Maximum number of contacts to resolve in this call.</span>
+<span class="sd">	:returns: New unwrapped mobile coordinates of shape ``(M, 3)`` in Å.</span>
+<span class="sd">	    The input coordinates and proposed displacement stay unchanged.</span>
+<span class="sd">	:raises ValueError: Dimensions or numerical inputs are invalid, a segment</span>
+<span class="sd">	    is excessive or diffusion along the contact normal is nonpositive.</span>
+<span class="sd">	:raises RuntimeError: The library lacks contact support, the event limit</span>
+<span class="sd">	    is exceeded or a reflected path ends in an unresolved overlap.</span>
+
+<span class="sd">	The C kernel finds the earliest approaching contact along each segment.</span>
+<span class="sd">	Python advances to that event and reflects the unused proposal along</span>
+<span class="sd">	:math:`Dg`, with :math:`g` the contact normal in mobile coordinates.</span>
+<span class="sd">	No new random numbers are drawn. See :ref:`sphere-reflections` for the</span>
+<span class="sd">	finite-step limitations.</span>
+<span class="sd">	"""</span>
+	<span class="n">require_reflection_library</span><span class="p">()</span>
+	<span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>
+	<span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">b</span><span class="o">.</span><span class="n">r</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+	<span class="n">radii</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fromiter</span><span class="p">((</span><span class="n">b</span><span class="o">.</span><span class="n">a</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
+	<span class="n">indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">mobile_indices</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">intp</span><span class="p">)</span>
+	<span class="n">connections</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">require</span><span class="p">(</span><span class="n">connections</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">intc</span><span class="p">,</span> <span class="n">requirements</span><span class="o">=</span><span class="p">[</span><span class="s1">'C'</span><span class="p">,</span> <span class="s1">'A'</span><span class="p">])</span>
+	<span class="n">remaining</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">displacement</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">connections</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="ow">or</span> <span class="n">remaining</span><span class="o">.</span><span class="n">size</span> <span class="o">!=</span> <span class="mi">3</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">indices</span><span class="p">):</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Inconsistent particle or displacement dimensions"</span><span class="p">)</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">box_length</span><span class="p">)</span> <span class="ow">or</span> <span class="n">box_length</span> <span class="o">&lt;=</span> <span class="mf">0.</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">gap</span><span class="p">):</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Reflections require a positive finite box length and a finite gap"</span><span class="p">)</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">q</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">radii</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="p">(</span><span class="n">radii</span> <span class="o">&lt;=</span> <span class="mf">0.</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Reflections require finite positions and positive radii"</span><span class="p">)</span>
+	<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+		<span class="k">return</span> <span class="n">q</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span>
+	<span class="n">mobile</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">intp</span><span class="p">)</span>
+	<span class="n">mobile</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">indices</span><span class="p">))</span>
+	<span class="n">step</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+	<span class="n">hit</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+	<span class="n">events</span> <span class="o">=</span> <span class="mi">0</span>
+	<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+		<span class="c1"># Split unusually long paths without splitting the stochastic time step.</span>
+		<span class="n">speed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">remaining</span><span class="p">))</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">speed</span><span class="p">):</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Non-finite displacement during reflection"</span><span class="p">)</span>
+		<span class="n">fraction</span> <span class="o">=</span> <span class="mf">1.</span> <span class="k">if</span> <span class="n">speed</span> <span class="o">&lt;=</span> <span class="n">box_length</span><span class="o">/</span><span class="mi">2</span> <span class="k">else</span> <span class="p">(</span><span class="n">box_length</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span><span class="o">/</span><span class="n">speed</span>
+		<span class="k">if</span> <span class="n">fraction</span> <span class="o">&lt;</span> <span class="mf">1.e-6</span><span class="p">:</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Excessive displacement during reflection, reduce the time step"</span><span class="p">)</span>
+		<span class="n">step</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">remaining</span><span class="o">*</span><span class="n">fraction</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">_first_contact</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">radii</span><span class="p">,</span> <span class="n">connections</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">box_length</span><span class="p">,</span> <span class="n">gap</span><span class="p">,</span> <span class="n">hit</span><span class="p">):</span>
+			<span class="k">if</span> <span class="n">events</span> <span class="o">&gt;=</span> <span class="n">max_events</span><span class="p">:</span>
+				<span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Maximum number of sphere reflections exceeded"</span><span class="p">)</span>
+			<span class="n">q</span> <span class="o">+=</span> <span class="n">hit</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">step</span>
+			<span class="n">remaining</span> <span class="o">*=</span> <span class="mf">1.</span> <span class="o">-</span> <span class="n">fraction</span><span class="o">*</span><span class="n">hit</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+			<span class="n">_reflect_remaining</span><span class="p">(</span><span class="n">remaining</span><span class="p">,</span> <span class="n">diffusion</span><span class="p">,</span> <span class="n">mobile</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">hit</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">hit</span><span class="p">[</span><span class="mi">2</span><span class="p">]),</span> <span class="n">hit</span><span class="p">[</span><span class="mi">3</span><span class="p">:])</span>
+			<span class="n">events</span> <span class="o">+=</span> <span class="mi">1</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">q</span> <span class="o">+=</span> <span class="n">step</span>
+			<span class="k">if</span> <span class="n">fraction</span> <span class="o">==</span> <span class="mf">1.</span><span class="p">:</span>
+				<span class="k">break</span>
+			<span class="n">remaining</span> <span class="o">*=</span> <span class="mf">1.</span> <span class="o">-</span> <span class="n">fraction</span>
+	<span class="k">if</span> <span class="n">events</span> <span class="ow">and</span> <span class="n">lib</span><span class="o">.</span><span class="n">check_overlaps</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">radii</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">box_length</span><span class="p">,</span> <span class="n">gap</span><span class="p">,</span> <span class="n">connections</span><span class="p">):</span>
+		<span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Unresolved overlap after sphere reflection"</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">q</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

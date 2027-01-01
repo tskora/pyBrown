@@ -1,25 +1,24 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Output &mdash; pyBrown 0.1 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/copybutton.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="../_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
   
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/underscore.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
-        <script src="../_static/clipboard.min.js"></script>
-        <script src="../_static/copybutton.js"></script>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -32,11 +31,15 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
-            <a href="../index.html" class="icon icon-home"> pyBrown
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
@@ -46,13 +49,15 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/custom_potentials.html">Custom potentials</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="bead.html">Bead</a></li>
 <li class="toctree-l1"><a class="reference internal" href="box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plane.html">Plane</a></li>
 <li class="toctree-l1"><a class="reference internal" href="diffusion.html">Diffusion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="input.html">Input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="interactions.html">Interactions</a></li>
@@ -60,14 +65,13 @@
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.output.timestamp"><code class="docutils literal notranslate"><span class="pre">timestamp()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.output.timing"><code class="docutils literal notranslate"><span class="pre">timing()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.output.truncate_output_file_during_restart"><code class="docutils literal notranslate"><span class="pre">truncate_output_file_during_restart()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.output.write_to_con_file"><code class="docutils literal notranslate"><span class="pre">write_to_con_file()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.output.write_to_enr_file"><code class="docutils literal notranslate"><span class="pre">write_to_enr_file()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.output.write_to_flux_file"><code class="docutils literal notranslate"><span class="pre">write_to_flux_file()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pyBrown.output.write_to_restart_file"><code class="docutils literal notranslate"><span class="pre">write_to_restart_file()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.output.write_to_xyz_file"><code class="docutils literal notranslate"><span class="pre">write_to_xyz_file()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.output.write_to_restart_file"><code class="docutils literal notranslate"><span class="pre">write_to_restart_file()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.output.write_to_enr_file"><code class="docutils literal notranslate"><span class="pre">write_to_enr_file()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="native.html">Python–C interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -88,7 +92,7 @@
         <div class="rst-content">
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home"></a></li>
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">Output</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/modules/output.rst.txt" rel="nofollow"> View page source</a>
@@ -100,46 +104,131 @@
            <div itemprop="articleBody">
              
   <section id="module-pyBrown.output">
-<span id="output"></span><h1>Output<a class="headerlink" href="#module-pyBrown.output" title="Permalink to this heading"></a></h1>
+<span id="output"></span><h1>Output<a class="headerlink" href="#module-pyBrown.output" title="Link to this heading"></a></h1>
+<p>Write trajectory frames, interaction energies and restart checkpoints.</p>
+<p>The drivers write coordinates <strong>before</strong> propagating step <code class="docutils literal notranslate"><span class="pre">j</span></code>. They
+evaluate interaction energy at the beginning of that step and save the
+box <strong>after</strong> propagation. Thus a checkpoint tagged <code class="docutils literal notranslate"><span class="pre">j</span></code> resumes at
+<code class="docutils literal notranslate"><span class="pre">j</span> <span class="pre">+</span> <span class="pre">1</span></code>. Its stored line counts let the restart driver discard output
+written beyond that checkpoint.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.output.timestamp">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">timestamp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">variables</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.output.timestamp" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">timestamp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">variables</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/output.html#timestamp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.output.timestamp" title="Link to this definition"></a></dt>
+<dd><p>Print a local timestamp followed by a formatted message.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>message</strong> (<em>str</em>) – Format string passed to <code class="docutils literal notranslate"><span class="pre">str.format</span></code>.</p></li>
+<li><p><strong>variables</strong> – Positional values for placeholders in the message.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.output.timing">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">timing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">f</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.output.timing" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">timing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">f</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/output.html#timing"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.output.timing" title="Link to this definition"></a></dt>
+<dd><p>Wrap a callable to print the elapsed wall time of each successful call.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>f</strong> – Callable to measure.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A wrapper forwarding arguments and returning the original result.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.output.truncate_output_file_during_restart">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">truncate_output_file_during_restart</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">line</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.output.truncate_output_file_during_restart" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.output.write_to_con_file">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">write_to_con_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">con_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">concentration</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.output.write_to_con_file" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.output.write_to_enr_file">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">write_to_enr_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">enr_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">E</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.output.write_to_enr_file" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.output.write_to_flux_file">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">write_to_flux_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flux_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">net_flux</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.output.write_to_flux_file" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pyBrown.output.write_to_restart_file">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">write_to_restart_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">restart_filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xyz_filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_output_filenames</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.output.write_to_restart_file" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">truncate_output_file_during_restart</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">line</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/output.html#truncate_output_file_during_restart"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.output.truncate_output_file_during_restart" title="Link to this definition"></a></dt>
+<dd><p>Keep the first <code class="docutils literal notranslate"><span class="pre">line</span></code> lines of a text output file in place.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>filename</strong> (<em>str</em>) – Existing trajectory or energy filename.</p></li>
+<li><p><strong>line</strong> (<em>int</em>) – Number of lines recorded in the matching checkpoint.</p></li>
+</ul>
+</dd>
+</dl>
+<p>The function copies the prefix through <code class="docutils literal notranslate"><span class="pre">filename</span> <span class="pre">+</span> <span class="pre">&quot;.tmp&quot;</span></code> and
+rewrites the original file. Validate the restart before this operation
+because the discarded suffix cannot be recovered from the checkpoint.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.output.write_to_xyz_file">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">write_to_xyz_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xyz_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xyz_filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beads</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pyBrown.output.write_to_xyz_file" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">write_to_xyz_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xyz_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xyz_filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beads</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/output.html#write_to_xyz_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.output.write_to_xyz_file" title="Link to this definition"></a></dt>
+<dd><p>Append one XYZ frame to an open trajectory stream.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xyz_file</strong> – Writable text stream positioned at the next frame.</p></li>
+<li><p><strong>xyz_filename</strong> (<em>str</em>) – Name printed on the frame’s comment line.</p></li>
+<li><p><strong>j</strong> (<em>int</em>) – Zero-based timestep index.</p></li>
+<li><p><strong>dt</strong> (<em>float</em>) – Timestep in ps.</p></li>
+<li><p><strong>beads</strong> – Beads in output order, including fixed particles.</p></li>
+</ul>
+</dd>
+</dl>
+<p>The first line gives the bead count. The second contains the trajectory
+name and time <code class="docutils literal notranslate"><span class="pre">j</span> <span class="pre">*</span> <span class="pre">dt</span></code> in ps. Each remaining line contains a label
+and the three stored coordinates in Å.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">io</span><span class="w"> </span><span class="kn">import</span> <span class="n">StringIO</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.output</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_to_xyz_file</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stream</span> <span class="o">=</span> <span class="n">StringIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">write_to_xyz_file</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="s2">"run.xyz"</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="p">[</span><span class="n">Bead</span><span class="p">([</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">,</span> <span class="mf">3.</span><span class="p">],</span> <span class="mf">1.</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"A"</span><span class="p">)])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stream</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+<span class="go">['1', 'run.xyz time [ps] 0.5', 'A 1.0 2.0 3.0']</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.output.write_to_restart_file">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">write_to_restart_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">restart_filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xyz_filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_output_filenames</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/output.html#write_to_restart_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.output.write_to_restart_file" title="Link to this definition"></a></dt>
+<dd><p>Serialize the post-step box and record matching output lengths.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>restart_filename</strong> (<em>str</em>) – Checkpoint to overwrite. A second copy is
+written to the same name with <code class="docutils literal notranslate"><span class="pre">2</span></code> appended.</p></li>
+<li><p><strong>index</strong> (<em>int</em>) – Index of the active structure within a batch.</p></li>
+<li><p><strong>j</strong> (<em>int</em>) – Last completed step.</p></li>
+<li><p><strong>box</strong> – <a class="reference internal" href="box.html#pyBrown.box.Box" title="pyBrown.box.Box"><code class="xref py py-class docutils literal notranslate"><span class="pre">Box</span></code></a> with random state and cached matrices.</p></li>
+<li><p><strong>xyz_filename</strong> (<em>str</em>) – Trajectory whose current line count is saved.</p></li>
+<li><p><strong>extra_output_filenames</strong> – Additional text outputs in reader order.</p></li>
+<li><p><strong>extra_data</strong> – Optional final record, such as reaction pathway counts.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Each parameter after the filename contributes a separate pickle record,
+with output files represented by line counts. Make pending writes visible
+before calling. Restart readers must consume records in the same order.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Load checkpoints only from trusted sources. Unpickling can execute code.</p>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.output.write_to_enr_file">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.output.</span></span><span class="sig-name descname"><span class="pre">write_to_enr_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">enr_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">E</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy_unit_string</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/output.html#write_to_enr_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.output.write_to_enr_file" title="Link to this definition"></a></dt>
+<dd><p>Write the simulation time and total interaction energy for one step.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>enr_file</strong> – Writable text stream. Step zero also writes a header.</p></li>
+<li><p><strong>j</strong> (<em>int</em>) – Zero-based timestep index.</p></li>
+<li><p><strong>dt</strong> (<em>float</em>) – Timestep in ps.</p></li>
+<li><p><strong>E</strong> (<em>float</em>) – Interaction energy in the chosen output unit.</p></li>
+<li><p><strong>energy_unit_string</strong> (<em>str</em>) – Unit label for the header. The value
+supplied as <code class="docutils literal notranslate"><span class="pre">E</span></code> is written without conversion.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 </section>
 
@@ -154,7 +243,9 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2021, Tomasz Skóra.</p>
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-01.
+      </span></p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
