@@ -50,6 +50,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
@@ -72,6 +73,8 @@
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_bond_energy"><code class="docutils literal notranslate"><span class="pre">harmonic_bond_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_angle_force"><code class="docutils literal notranslate"><span class="pre">harmonic_angle_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.harmonic_angle_energy"><code class="docutils literal notranslate"><span class="pre">harmonic_angle_energy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.cosine_angle_force"><code class="docutils literal notranslate"><span class="pre">cosine_angle_force()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.cosine_angle_energy"><code class="docutils literal notranslate"><span class="pre">cosine_angle_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.dihedral_force"><code class="docutils literal notranslate"><span class="pre">dihedral_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.dihedral_energy"><code class="docutils literal notranslate"><span class="pre">dihedral_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_force"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_force()</span></code></a></li>
@@ -168,7 +171,7 @@ Nonbonded pairs are visited regardless of the hard-sphere exclusion mask.</p></l
 <li><p><strong>how_many_body</strong> (<em>int</em>) – Number of participants. Supported cases are one
 nonbonded bead, a bonded or nonbonded pair, and bonded triplets or quartets.</p></li>
 <li><p><strong>box_length</strong> – Cubic box length in Å for consecutive fixed beads in
-a torsion. The pair matrices have no fixed-to-fixed entries.</p></li>
+an angle or torsion. Pair matrices have no fixed-to-fixed entries.</p></li>
 </ul>
 </dd>
 </dl>
@@ -198,8 +201,8 @@ involving only fixed beads are omitted.</p>
 <dd class="field-odd"><p><strong>AssertionError</strong> – The force vector length differs from <code class="docutils literal notranslate"><span class="pre">3M</span></code>.</p>
 </dd>
 </dl>
-<p>A nonbonded pair is evaluated once. A dihedral callback visits each
-ordered quartet once and can sum multiple terms on that quartet.</p>
+<p>A nonbonded pair is evaluated once. Cosine angles and dihedrals
+sum all terms on each ordered triplet or quartet in one visit.</p>
 </dd></dl>
 
 </dd></dl>
@@ -280,6 +283,34 @@ contains the reciprocal sine of the bond angle.</p>
 <p>Both consecutive vectors and the bead order follow <a class="reference internal" href="#pyBrown.interactions.harmonic_angle_force" title="pyBrown.interactions.harmonic_angle_force"><code class="xref py py-func docutils literal notranslate"><span class="pre">harmonic_angle_force()</span></code></a>.
 The equilibrium angle is stored in degrees. The difference is evaluated
 in radians with a force constant in energy per radian squared.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.cosine_angle_force">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">cosine_angle_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer23</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#cosine_angle_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.cosine_angle_force" title="Link to this definition"></a></dt>
+<dd><p>Return the nine Cartesian forces of a cosine angle in bead order.</p>
+<p>The input vectors point from bead 1 to 2 and from bead 2 to 3. They
+already include periodic images, so the optional <code class="docutils literal notranslate"><span class="pre">box_length</span></code> is unused.
+For unit vectors <span class="math notranslate nohighlight">\(u,v\)</span> pointing out from the vertex, the derivative
+of <span class="math notranslate nohighlight">\(c=u\cdot v\)</span> with respect to the first position is
+<span class="math notranslate nohighlight">\((v-cu)/r_{12}\)</span>. This expression stays finite for collinear beads.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Flat vector in the selected energy unit per Å.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – A bond has zero length.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.cosine_angle_energy">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">cosine_angle_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer23</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#cosine_angle_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.cosine_angle_energy" title="Link to this definition"></a></dt>
+<dd><p>Sum <span class="math notranslate nohighlight">\(K(\cos\theta-\cos\theta_0)^2/2\)</span> for one ordered triplet.</p>
+<p>Use <a class="reference internal" href="bead.html#pyBrown.bead.Bead.add_cosine_angle" title="pyBrown.bead.Bead.add_cosine_angle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pyBrown.bead.Bead.add_cosine_angle()</span></code></a> on the first bead. The
+second bead is the vertex. The coefficient has units of energy.
+See <a class="reference internal" href="#pyBrown.interactions.cosine_angle_force" title="pyBrown.interactions.cosine_angle_force"><code class="xref py py-func docutils literal notranslate"><span class="pre">cosine_angle_force()</span></code></a> for the vector convention.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -410,7 +441,7 @@ when attraction dominates and opposite to it when repulsion dominates.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 5b2247cb).
       </span></p>
   </div>
 

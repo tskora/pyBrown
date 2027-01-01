@@ -50,6 +50,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
@@ -60,6 +61,7 @@
 <li class="toctree-l1"><a class="reference internal" href="box.html">Box</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Bead</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.bead.Bead"><code class="docutils literal notranslate"><span class="pre">Bead</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.add_cosine_angle"><code class="docutils literal notranslate"><span class="pre">Bead.add_cosine_angle()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.add_dihedral"><code class="docutils literal notranslate"><span class="pre">Bead.add_dihedral()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.translate"><code class="docutils literal notranslate"><span class="pre">Bead.translate()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead.Bead.translate_and_check_for_plane_crossing"><code class="docutils literal notranslate"><span class="pre">Bead.translate_and_check_for_plane_crossing()</span></code></a></li>
@@ -166,9 +168,28 @@ Defaults to the hydrodynamic radius.</p></li>
 </dl>
 <p>The center is stored in <code class="docutils literal notranslate"><span class="pre">r</span></code>. The lists <code class="docutils literal notranslate"><span class="pre">bonded_with</span></code> and <code class="docutils literal notranslate"><span class="pre">angled_with</span></code>
 hold partner IDs. The corresponding parameters live in <code class="docutils literal notranslate"><span class="pre">bonded_how</span></code> and
-<code class="docutils literal notranslate"><span class="pre">angled_how</span></code>. A bond can be recorded on either partner. The first
+<code class="docutils literal notranslate"><span class="pre">angled_how</span></code>. A bond can be recorded on either partner. Cosine angles
+have separate coefficients (see <a class="reference internal" href="#pyBrown.bead.Bead.add_cosine_angle" title="pyBrown.bead.Bead.add_cosine_angle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_cosine_angle()</span></code></a>). The first
 bead of an ordered quartet owns its <code class="docutils literal notranslate"><span class="pre">dihedrals</span></code> (see <a class="reference internal" href="#pyBrown.bead.Bead.add_dihedral" title="pyBrown.bead.Bead.add_dihedral"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_dihedral()</span></code></a>).
 See <a class="reference internal" href="input.html#pyBrown.input.read_str_file" title="pyBrown.input.read_str_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.input.read_str_file()</span></code></a> for the structure-file conventions.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="pyBrown.bead.Bead.add_cosine_angle">
+<span class="sig-name descname"><span class="pre">add_cosine_angle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angle</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force_constant</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#Bead.add_cosine_angle"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.Bead.add_cosine_angle" title="Link to this definition"></a></dt>
+<dd><p>Add a restraint on the cosine of the angle at bead 2.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id2</strong> – ID of the vertex. This bead object is the first endpoint.</p></li>
+<li><p><strong>id3</strong> – ID of the other endpoint.</p></li>
+<li><p><strong>angle</strong> – Equilibrium angle in degrees, from 0 to 180.</p></li>
+<li><p><strong>force_constant</strong> – Coefficient in the selected energy unit.</p></li>
+</ul>
+</dd>
+</dl>
+<p>The equilibrium cosine is computed once. Repeated terms add, including
+when the same triplet also has a harmonic angle. See <a class="reference internal" href="../getting_started/cosine_angle.html#cosine-angle"><span class="std std-ref">Cosine angles</span></a>.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="pyBrown.bead.Bead.add_dihedral">
 <span class="sig-name descname"><span class="pre">add_dihedral</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force_constant</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angle</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">multiplicity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#Bead.add_dihedral"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.Bead.add_dihedral" title="Link to this definition"></a></dt>
@@ -536,7 +557,7 @@ finite-step limitations.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 5b2247cb).
       </span></p>
   </div>
 

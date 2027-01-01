@@ -49,6 +49,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/running_simulation.html">Running simulations</a></li>
@@ -185,18 +186,17 @@ Lennard-Jones radius is <code class="docutils literal notranslate"><span class="
 are unused by this integrator.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">bond</span> <span class="pre">id1</span> <span class="pre">id2</span> <span class="pre">r0</span> <span class="pre">rmax</span> <span class="pre">k</span></code> associates <code class="docutils literal notranslate"><span class="pre">[r0,</span> <span class="pre">k]</span></code> with the second ID
 on the first bead. The harmonic interaction ignores <code class="docutils literal notranslate"><span class="pre">rmax</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">angle</span> <span class="pre">type</span> <span class="pre">id1</span> <span class="pre">id2</span> <span class="pre">id3</span> <span class="pre">theta0</span> <span class="pre">k</span></code> stores the equilibrium angle in
-degrees and the force constant on the first bead. The second bead
-is the vertex.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angle</span> <span class="pre">angle</span> <span class="pre">i</span> <span class="pre">j</span> <span class="pre">k</span> <span class="pre">theta0</span> <span class="pre">K</span></code> restrains the angle at bead j.
+<code class="docutils literal notranslate"><span class="pre">angle</span> <span class="pre">cos</span> <span class="pre">i</span> <span class="pre">j</span> <span class="pre">k</span> <span class="pre">theta0</span> <span class="pre">K</span></code> restrains its cosine. Both read
+<code class="docutils literal notranslate"><span class="pre">theta0</span></code> in degrees. See <a class="reference internal" href="../getting_started/cosine_angle.html#cosine-angle"><span class="std std-ref">Cosine angles</span></a> for coefficient units.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dihe</span> <span class="pre">angle</span></code>, <code class="docutils literal notranslate"><span class="pre">dihe</span> <span class="pre">cos</span></code> and <code class="docutils literal notranslate"><span class="pre">dihe</span> <span class="pre">periodic</span></code> attach harmonic and
 periodic terms to one ordered quartet. See <a class="reference internal" href="../getting_started/dihedrals.html#dihedrals"><span class="std std-ref">Harmonic and periodic dihedrals</span></a> for the
 parameter order and the two different phase conventions.</p></li>
 </ul>
-<p>Repeated dihedral records add contributions. Lengths are in Å.
-Angular stiffnesses use radians, even when inputs specify degrees.</p>
+<p>Repeated cosine angle and dihedral records add contributions. Lengths are in Å.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ValueError</strong> – A dihedral record is invalid or references ambiguous IDs.</p>
+<dd class="field-odd"><p><strong>ValueError</strong> – An angle or dihedral record is invalid or references ambiguous IDs.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -215,7 +215,7 @@ Angular stiffnesses use radians, even when inputs specify degrees.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 5b2247cb).
       </span></p>
   </div>
 

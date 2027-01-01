@@ -49,6 +49,7 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="running_simulation.html">Running simulations</a></li>
@@ -152,6 +153,10 @@ the opposite force to bead 2 when it is mobile. Angle vectors point
 from bead 1 to bead 2 and from bead 2 to bead 3. See
 <a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.Interactions.compute_forces_and_energy" title="pyBrown.interactions.Interactions.compute_forces_and_energy"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pyBrown.interactions.Interactions.compute_forces_and_energy()</span></code></a>
 for the accumulation rules.</p>
+<p>A bonded three-body callback runs on triplets defined by <code class="docutils literal notranslate"><span class="pre">angle</span> <span class="pre">angle</span></code>
+or <code class="docutils literal notranslate"><span class="pre">angle</span> <span class="pre">cos</span></code>. A triplet shared by the two forms gets one custom
+contribution in addition to the built-in terms. Harmonic parameters
+live in <code class="docutils literal notranslate"><span class="pre">bead1.angled_how</span></code> and cosine terms in <code class="docutils literal notranslate"><span class="pre">bead1.cosine_angles</span></code>.</p>
 <p>A bonded four-body callback receives three consecutive minimum-image
 vectors. It runs once per ordered quartet listed in the <a class="reference internal" href="dihedrals.html#dihedrals"><span class="std std-ref">Harmonic and periodic dihedrals</span></a>
 records, even when several terms share that quartet. The callback adds to
@@ -209,7 +214,7 @@ change of force.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 5b2247cb).
       </span></p>
   </div>
 

@@ -46,6 +46,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/running_simulation.html">Running simulations</a></li>
@@ -275,6 +276,23 @@
 
 <span class="c1">#-------------------------------------------------------------------------------</span>
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_read_angle</span><span class="p">(</span><span class="n">fields</span><span class="p">,</span> <span class="n">by_id</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Keep harmonic angles and restraints on their cosine independent."""</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">fields</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">7</span> <span class="ow">or</span> <span class="n">fields</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"angle"</span><span class="p">,</span> <span class="s2">"cos"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"expected angle angle or angle cos followed by i j k theta0 K"</span><span class="p">)</span>
+    <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">fields</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="mi">5</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">bead_id</span> <span class="ow">in</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">bead_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">by_id</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown bead ID </span><span class="si">{</span><span class="n">bead_id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">theta0</span><span class="p">,</span> <span class="n">coefficient</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">fields</span><span class="p">[</span><span class="mi">5</span><span class="p">:</span><span class="mi">7</span><span class="p">])</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="n">by_id</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">fields</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"cos"</span><span class="p">:</span>
+        <span class="n">first</span><span class="o">.</span><span class="n">add_cosine_angle</span><span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">theta0</span><span class="p">,</span> <span class="n">coefficient</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">first</span><span class="o">.</span><span class="n">angled_with</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">j</span><span class="p">,</span> <span class="n">k</span><span class="p">])</span>
+        <span class="n">first</span><span class="o">.</span><span class="n">angled_how</span><span class="p">[(</span><span class="n">j</span><span class="p">,</span> <span class="n">k</span><span class="p">)]</span> <span class="o">=</span> <span class="p">[</span><span class="n">theta0</span><span class="p">,</span> <span class="n">coefficient</span><span class="p">]</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_read_dihedral</span><span class="p">(</span><span class="n">fields</span><span class="p">,</span> <span class="n">by_id</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Translate a structure-file torsion to a harmonic or periodic term."""</span>
     <span class="n">counts</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"angle"</span><span class="p">:</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"cos"</span><span class="p">:</span> <span class="mi">9</span><span class="p">,</span> <span class="s2">"periodic"</span><span class="p">:</span> <span class="mi">9</span><span class="p">}</span>
@@ -319,23 +337,22 @@
 <span class="sd">      are unused by this integrator.</span>
 <span class="sd">    * ``bond id1 id2 r0 rmax k`` associates ``[r0, k]`` with the second ID</span>
 <span class="sd">      on the first bead. The harmonic interaction ignores ``rmax``.</span>
-<span class="sd">    * ``angle type id1 id2 id3 theta0 k`` stores the equilibrium angle in</span>
-<span class="sd">      degrees and the force constant on the first bead. The second bead</span>
-<span class="sd">      is the vertex.</span>
+<span class="sd">    * ``angle angle i j k theta0 K`` restrains the angle at bead j.</span>
+<span class="sd">      ``angle cos i j k theta0 K`` restrains its cosine. Both read</span>
+<span class="sd">      ``theta0`` in degrees. See :ref:`cosine-angle` for coefficient units.</span>
 <span class="sd">    * ``dihe angle``, ``dihe cos`` and ``dihe periodic`` attach harmonic and</span>
 <span class="sd">      periodic terms to one ordered quartet. See :ref:`dihedrals` for the</span>
 <span class="sd">      parameter order and the two different phase conventions.</span>
 
-<span class="sd">    Repeated dihedral records add contributions. Lengths are in Å.</span>
-<span class="sd">    Angular stiffnesses use radians, even when inputs specify degrees.</span>
+<span class="sd">    Repeated cosine angle and dihedral records add contributions. Lengths are in Å.</span>
 
-<span class="sd">    :raises ValueError: A dihedral record is invalid or references ambiguous IDs.</span>
+<span class="sd">    :raises ValueError: An angle or dihedral record is invalid or references ambiguous IDs.</span>
 <span class="sd">    """</span>
 
     <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">input_str_filename</span><span class="p">)</span> <span class="k">as</span> <span class="n">str_file</span><span class="p">:</span>
         
         <span class="n">beads</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="n">dihedrals</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">angular_records</span> <span class="o">=</span> <span class="p">[]</span>
 
         <span class="k">for</span> <span class="n">line_number</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">str_file</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
 
@@ -343,8 +360,8 @@
             <span class="k">if</span> <span class="ow">not</span> <span class="n">line_segments</span><span class="p">:</span>
                 <span class="k">continue</span>
 
-            <span class="k">if</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'dihe'</span><span class="p">:</span>
-                <span class="n">dihedrals</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">line_number</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s1">'#'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
+            <span class="k">if</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'angle'</span><span class="p">,</span> <span class="s1">'dihe'</span><span class="p">):</span>
+                <span class="n">angular_records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">line_number</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s1">'#'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
                 <span class="k">continue</span>
 
             <span class="k">if</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'sub'</span><span class="p">:</span>
@@ -373,30 +390,20 @@
 
                 <span class="n">b1</span><span class="o">.</span><span class="n">bonded_how</span><span class="p">[</span><span class="n">id2</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">dist_eq</span><span class="p">,</span> <span class="n">force_constant</span><span class="p">]</span>
 
-            <span class="k">if</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'angle'</span><span class="p">:</span>
-                <span class="n">id1</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="p">)</span>
-                <span class="n">id2</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="p">)</span>
-                <span class="n">id3</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="p">)</span>
-                <span class="n">angle_eq</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="p">)</span>
-                <span class="n">force_constant</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="p">)</span>
-
-                <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="n">b</span><span class="o">.</span><span class="n">bead_id</span> <span class="o">==</span> <span class="n">id1</span><span class="p">:</span>
-                        <span class="n">b1</span> <span class="o">=</span> <span class="n">b</span>
-
-                <span class="n">b1</span><span class="o">.</span><span class="n">angled_with</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">id2</span><span class="p">,</span> <span class="n">id3</span><span class="p">])</span>
-
-                <span class="n">b1</span><span class="o">.</span><span class="n">angled_how</span><span class="p">[(</span><span class="n">id2</span><span class="p">,</span> <span class="n">id3</span><span class="p">)]</span> <span class="o">=</span> <span class="p">[</span><span class="n">angle_eq</span><span class="p">,</span> <span class="n">force_constant</span><span class="p">]</span>
-
-    <span class="k">if</span> <span class="n">dihedrals</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">angular_records</span><span class="p">:</span>
         <span class="n">by_id</span> <span class="o">=</span> <span class="p">{</span><span class="n">bead</span><span class="o">.</span><span class="n">bead_id</span><span class="p">:</span> <span class="n">bead</span> <span class="k">for</span> <span class="n">bead</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">}</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">by_id</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">beads</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">input_str_filename</span><span class="si">}</span><span class="s2">: dihedrals require unique bead IDs"</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">line_number</span><span class="p">,</span> <span class="n">fields</span> <span class="ow">in</span> <span class="n">dihedrals</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">input_str_filename</span><span class="si">}</span><span class="s2">: angles and dihedrals require unique bead IDs"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">line_number</span><span class="p">,</span> <span class="n">fields</span> <span class="ow">in</span> <span class="n">angular_records</span><span class="p">:</span>
+            <span class="n">is_angle</span> <span class="o">=</span> <span class="n">fields</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"angle"</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">_read_dihedral</span><span class="p">(</span><span class="n">fields</span><span class="p">,</span> <span class="n">by_id</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">is_angle</span><span class="p">:</span>
+                    <span class="n">_read_angle</span><span class="p">(</span><span class="n">fields</span><span class="p">,</span> <span class="n">by_id</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">_read_dihedral</span><span class="p">(</span><span class="n">fields</span><span class="p">,</span> <span class="n">by_id</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">input_str_filename</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">line_number</span><span class="si">}</span><span class="s2">: invalid dihedral: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+                <span class="n">kind</span> <span class="o">=</span> <span class="s2">"angle"</span> <span class="k">if</span> <span class="n">is_angle</span> <span class="k">else</span> <span class="s2">"dihedral"</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">input_str_filename</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">line_number</span><span class="si">}</span><span class="s2">: invalid </span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
 
     <span class="k">return</span> <span class="n">beads</span></div>
 
@@ -412,7 +419,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 5b2247cb).
       </span></p>
   </div>
 

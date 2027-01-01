@@ -46,6 +46,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/running_simulation.html">Running simulations</a></li>
@@ -178,7 +179,8 @@
 
 <span class="sd">	The center is stored in ``r``. The lists ``bonded_with`` and ``angled_with``</span>
 <span class="sd">	hold partner IDs. The corresponding parameters live in ``bonded_how`` and</span>
-<span class="sd">	``angled_how``. A bond can be recorded on either partner. The first</span>
+<span class="sd">	``angled_how``. A bond can be recorded on either partner. Cosine angles</span>
+<span class="sd">	have separate coefficients (see :meth:`add_cosine_angle`). The first</span>
 <span class="sd">	bead of an ordered quartet owns its ``dihedrals`` (see :meth:`add_dihedral`).</span>
 <span class="sd">	See :func:`pyBrown.input.read_str_file` for the structure-file conventions.</span>
 <span class="sd">	"""</span>
@@ -198,13 +200,39 @@
 
 		<span class="bp">self</span><span class="o">.</span><span class="n">angled_with</span> <span class="o">=</span> <span class="p">[]</span>
 		<span class="bp">self</span><span class="o">.</span><span class="n">angled_how</span> <span class="o">=</span> <span class="p">{}</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">cosine_angles</span> <span class="o">=</span> <span class="p">{}</span>
 
 		<span class="bp">self</span><span class="o">.</span><span class="n">dihedrals</span> <span class="o">=</span> <span class="p">{}</span>
 
 	<span class="k">def</span><span class="w"> </span><span class="nf">__setstate__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
-<span class="w">		</span><span class="sd">"""Restore a bead, including checkpoints saved before torsions were supported."""</span>
+<span class="w">		</span><span class="sd">"""Restore a bead, preserving the original interaction types of older checkpoints."""</span>
 		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"cosine_angles"</span><span class="p">,</span> <span class="p">{})</span>
 		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"dihedrals"</span><span class="p">,</span> <span class="p">{})</span>
+
+<div class="viewcode-block" id="Bead.add_cosine_angle">
+<a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.Bead.add_cosine_angle">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">add_cosine_angle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">id2</span><span class="p">,</span> <span class="n">id3</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">force_constant</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Add a restraint on the cosine of the angle at bead 2.</span>
+
+<span class="sd">		:param id2: ID of the vertex. This bead object is the first endpoint.</span>
+<span class="sd">		:param id3: ID of the other endpoint.</span>
+<span class="sd">		:param angle: Equilibrium angle in degrees, from 0 to 180.</span>
+<span class="sd">		:param force_constant: Coefficient in the selected energy unit.</span>
+
+<span class="sd">		The equilibrium cosine is computed once. Repeated terms add, including</span>
+<span class="sd">		when the same triplet also has a harmonic angle. See :ref:`cosine-angle`.</span>
+<span class="sd">		"""</span>
+		<span class="n">ids</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bead_id</span><span class="p">,</span> <span class="n">id2</span><span class="p">,</span> <span class="n">id3</span><span class="p">)</span>
+		<span class="k">if</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">ids</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">ids</span><span class="p">))</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A cosine angle requires three distinct bead IDs"</span><span class="p">)</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">angle</span> <span class="o">&lt;=</span> <span class="mi">180</span><span class="p">:</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The equilibrium angle must be between 0 and 180 degrees"</span><span class="p">)</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">force_constant</span><span class="p">):</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The cosine angle coefficient must be finite"</span><span class="p">)</span>
+		<span class="n">cos0</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">angle</span> <span class="o">==</span> <span class="mf">90.0</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">angle</span><span class="p">))</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">cosine_angles</span><span class="o">.</span><span class="n">setdefault</span><span class="p">((</span><span class="n">id2</span><span class="p">,</span> <span class="n">id3</span><span class="p">),</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">cos0</span><span class="p">,</span> <span class="n">force_constant</span><span class="p">))</span></div>
+
 
 <div class="viewcode-block" id="Bead.add_dihedral">
 <a class="viewcode-back" href="../../modules/bead.html#pyBrown.bead.Bead.add_dihedral">[docs]</a>
@@ -825,7 +853,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2fa9afb3).
+      <span class="lastupdated">Last updated on 2027-01-01 (commit 5b2247cb).
       </span></p>
   </div>
 
