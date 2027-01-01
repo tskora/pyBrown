@@ -23,6 +23,17 @@ static double distance_pbc(double rx, double ry, double rz, double box_length);
 
 // -------------------------------------------------------------------------------
 
+/* sphinx:pair-geometry
+The geometry kernels receive centers as contiguous rows ``[x, y, z]`` in Å.
+For ``pointer_pbc_matrix`` the caller supplies a zero-filled array of
+shape ``(N, N, 3)``. A single pass computes the upper triangle and writes
+the opposite vector to the transposed entry. This preserves antisymmetry
+even when two periodic images are equally close. The diagonal stays zero.
+
+``pointer_immobile_pbc_matrix`` instead fills the entire rectangular array
+of shape ``(M, K, 3)``. Its first index selects a mobile center and its
+second a fixed center. No reverse entries are stored.
+*/
 void pointer_pbc_matrix(double* positions, int number_of_beads, double box_length, double* pointers)
 {
 	register int i = 0;
@@ -159,6 +170,15 @@ static int is_there_bond_between(int* connection_matrix, int number_of_beads, in
 
 // -------------------------------------------------------------------------------
 
+/* sphinx:pair-exclusions
+``check_overlaps`` reads a symmetric, row-major C ``int`` mask. A nonzero
+entry skips the pair. For each eligible pair, the axis filter rejects
+only separations outside the cutoff for both the direct and neighboring
+images. The final minimum-image distance test includes equality.
+
+The function returns 1 at the first overlap and 0 if all tested pairs
+are clear. Radii, the extra gap and the cell edge use the same units.
+*/
 int check_overlaps(double* positions, double *as, int number_of_beads, double box_length, double overlap_treshold, int* connection_matrix)
 {
 	register int i = 0;
@@ -232,6 +252,20 @@ static double distance_pbc(double rx, double ry, double rz, double box_length)
 
 // -------------------------------------------------------------------------------
 
+/* sphinx:contact-search
+``first_sphere_contact`` searches a straight segment, including periodic
+images. The caller limits each Cartesian displacement to half a box
+length and supplies zero steps for fixed particles. With initial relative
+position :math:`d` and relative displacement :math:`v`, a candidate time
+is the smaller root of :math:`|d+t v|^2=R^2` in the interval ``[0, 1]``.
+The search ignores receding pairs and resolves equal times in pair order.
+
+On success the return value is 1 and the caller's six doubles hold
+``(t, i, j, nx, ny, nz)``. Indices refer to the full bead list. The
+normal points from the selected image of ``j`` towards ``i``. A return
+value of 0 leaves no usable event. Python maps the indices into mobile
+coordinates and reflects the remaining displacement.
+*/
 /* Earliest intersection of a relative displacement segment with any
  * periodic image of a hard sphere. The caller limits each segment to at
  * most half a box per bead. Return (t, i, j, nx, ny, nz) in hit.

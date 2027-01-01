@@ -14,6 +14,28 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see https://www.gnu.org/licenses.
 
+r"""Advance a periodic suspension by one Brownian or Stokesian dynamics step.
+
+The integrator stores Cartesian components in bead order. For `N` mobile
+beads, a displacement has length `3N`. The three entries for mobile bead
+`i` occupy ``[3*i:3*i+3]``. A bead's position in this array can change
+after a reaction. Its structure-file identifier stays the same.
+
+At the beginning of a step the force and the thermal proposal use the
+same diffusion matrix. With :math:`\xi` a vector of independent standard
+normal variates, the uncorrected displacement is
+
+.. math::
+
+   \Delta q_0 = \frac{\Delta t}{k_\mathrm{B}T} D F
+              + \sqrt{2\Delta t}\,B\xi,
+   \qquad BB^\mathsf{T}=D.
+
+The covariance :math:`2D\Delta t` describes the random part of this proposal.
+Midpoint drift, rejection and reflection can all affect the accepted step.
+See :ref:`integration-details` for the predictor and the matrix update order.
+"""
+
 import math
 import warnings
 import numpy as np
@@ -39,14 +61,38 @@ _SMITH = ("rpy_smith", "rpy_smith_lub")
 
 
 class Box():
-	"""This is a class representing simulation box and allowing to propagate dynamics.
+	"""Store beads, simulation options and the random stream for one trajectory.
 
-	Constructor method
+	:param beads: Ordered list of :class:`~pyBrown.bead.Bead` instances. The
+	    integrator updates the supplied objects in place. Use floating-point
+	    coordinates and distinct bead IDs when defining bonds or angles.
+	:param dict input_data: Simulation settings as used by the drivers. A direct
+	    call needs a complete set of options for the selected model. The JSON
+	    defaults in ``BD.py`` are applied by the driver.
+	:raises AssertionError: The initial positions fail the enabled overlap check.
+	:raises ValueError: The hydrodynamic model or collision settings are invalid.
 
-	:param beads: list of bead objects
-	:type beads: class: `list` of objects of class: `Bead`
-	:param input_data: class: `dictionary`
-	:type input_data: keyword-value pairs
+	Lengths are in Å, time in ps, temperature in K and viscosity in poise.
+	The force vector ``F`` is converted to J/Å for propagation. The interaction
+	energy ``E`` remains in the selected output unit. See :ref:`units`.
+
+	.. rubric:: State available during a run
+
+	* ``mobile_beads`` and ``immobile_beads`` preserve the original order
+	  within each group. ``mobile_bead_indices`` maps mobile rows back to
+	  the full bead list.
+	* ``D`` holds diffusion coefficients in Å²/ps. ``B`` is the lower
+	  triangular noise factor. Both are length-``3N`` diagonals for ``nohi``
+	  and dense ``(3N, 3N)`` matrices for hydrodynamic interactions (HI).
+	  Dense matrices are initialized on the first step.
+	* ``N`` stores the last normal vector. ``draw_count`` counts scalar
+	  Gaussian draws, including those from discarded attempts.
+	* ``end_simulation`` and, when triggered, ``which_reaction_happened``
+	  let a reaction-driven simulation identify a stopping event.
+
+	A saved box includes its random stream and matrix state. When an older
+	restart couples a saved diffusion matrix to an inconsistent noise factor,
+	loading emits a warning and rebuilds the factor before propagation.
 	"""
 
 	def __init__(self, beads, input_data):
@@ -122,6 +168,12 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def __setstate__(self, state):
+		"""Restore a saved trajectory and check the noise covariance once on load.
+
+		Preserve a valid factor exactly so a restart uses the same mapping from
+		Gaussian draws to Cartesian displacements. Reject incompatible historical
+		output formats before the driver truncates trajectory files.
+		"""
 
 		# Pickle bypasses __init__. Check old restarts before any output is truncated.
 		if state.get("is_flux", False) or state.get("is_concentration", False):
@@ -147,6 +199,12 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _refresh_box(self):
+		"""Rebuild bead groups, exclusions, forces and geometry after a reaction.
+
+		The reaction objects retain their counters and random streams. A changed
+		mobile index list forces a full HI update in :meth:`propagate`, even when
+		the number of mobile beads stays the same.
+		"""
 
 		self._handle_bead_mobility()
 		self._handle_bead_labels()
@@ -165,7 +223,7 @@ class Box():
 
 		self._initialize_interactions()
 
-		# self._initialize_reactions()
+		# Keep the existing reaction counters and random streams.
 
 		if self.inp["hydrodynamics"] != "nohi" or len(self.interactions) > 0 or len(self.reactions) > 0:
 			self.rij_is_needed = True
@@ -185,17 +243,48 @@ class Box():
 
 	# @timing
 	def propagate(self, dt, build_Dff = True, build_Dnf = True, cholesky = True):
-		"""Single propagation of dynamics
+		"""Advance the system by one timestep and wrap mobile coordinates into the cell.
 
-		:param dt: timestep
-		:type dt: `float`
-		:param build_Dff: switch on/off building Rotne-Prager-Yamakawa tensor in this step, defaults to `True`
-		:type build_Dff: `bool`
-		:param build_Dnf: switch on/off computing lubrication correction in this step, defaults to `True`
-		:type build_Dnf: `bool`
-		:param cholesky: refresh the noise factor even if the diffusion matrix is unchanged.
-			Rebuilding the diffusion matrix always refreshes its factor.
-		:type cholesky: `bool`
+		:param float dt: Positive timestep in ps.
+		:param bool build_Dff: Recompute the far-field RPY mobility. Without
+		    lubrication this also replaces the diffusion matrix used for the step.
+		:param bool build_Dnf: Recompute the lubrication correction and the total
+		    diffusion matrix using the available far field. Only ``_lub`` modes
+		    consume this flag.
+		:param bool cholesky: Request a noise-factor update even on a step with
+		    frozen diffusion. A new total diffusion matrix always gets a new factor.
+		:returns: ``None``. Positions, counters and the matrix cache change in place.
+		:raises AssertionError: Resampling exhausts ``max_move_attempts``.
+		:raises RuntimeError: Reflection cannot resolve a contact within the event limit.
+
+		Reactions use the starting geometry. If the mobile set changes, the step
+		rebuilds the required matrices before evaluating forces. The chosen
+		propagator then uses either resampling or :ref:`sphere-reflections`.
+		A cached matrix describes its last evaluation point, which may differ
+		from the positions at the end of the step.
+
+		The drivers translate ``diff_freq``, ``lub_freq`` and ``chol_freq`` into
+		these three flags. For example, a lubricated calculation can update the
+		far field every 100 steps and the near field every step. The total
+		diffusion and noise factor then both change on every step.
+
+		>>> import numpy as np
+		>>> from pyBrown.bead import Bead
+		>>> from pyBrown.box import Box
+		>>> beads = [Bead([0., 0., 0.], 1.), Bead([3., 0., 0.], 1.)]
+		>>> settings = dict(box_length=35., T=298., viscosity=0.01, seed=7,
+		...     hydrodynamics="rpy_lub", lubrication_cutoff=2., cichocki_correction=True,
+		...     propagation_scheme="midpoint", m_midpoint=100, immobile_labels=[],
+		...     check_overlaps=True, overlap_treshold=0., max_move_attempts=1000,
+		...     external_force=[0., 0., 0.], energy_unit="joule", custom_interactions=False,
+		...     lennard_jones_6=False, lennard_jones_12=False, debug=False, verbose=False)
+		>>> box = Box(beads, settings)
+		>>> for step in range(3):
+		...     box.propagate(1e-4, build_Dff=step % 100 == 0, build_Dnf=True,
+		...                   cholesky=step % 100 == 0)
+		...     np.testing.assert_allclose(box.B @ box.B.T, box.D, atol=1e-14)
+		>>> box.D.shape, box.draw_count
+		((6, 6), 18)
 		"""
 
 		if self.is_wall:
@@ -251,11 +340,16 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _ermak_step(self, dt):
+		"""Apply the force displacement once and sample the thermal displacement.
+
+		An unsuccessful trial undoes its noise increment and draws a new one.
+		The initial force and diffusion stay fixed across attempts. This branch
+		does not add the configuration-dependent midpoint correction.
+		"""
 
 		self._deterministic_step(dt)
 
 		if self.is_wall:
-			# print(self.crossed_wall)
 			deterministic_lead_to_crossing = self.crossed_wall
 			self.crossed_wall = False
 
@@ -299,6 +393,18 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _midpoint_step(self, dt, build_Dff, build_Dnf, cholesky):
+		r"""Estimate the drift from a predictor using the same random vector as the full step.
+
+		The trial position advances by :math:`\Delta q_0/m`, where
+		:math:`m` is ``m_midpoint``. Only the requested hydrodynamic terms are
+		reevaluated there. The initial matrix references are restored before
+		the corrected move is completed. A rejected final configuration returns
+		to the deterministic part of the predictor for the next draw.
+
+		The argument ``cholesky`` is retained for compatibility. The predictor
+		uses the initial noise factor and needs no second Cholesky factor of
+		the diffusion matrix.
+		"""
 
 		# Matrix builders allocate new arrays; retain the old arrays by reference.
 		# Do not update these matrices in place while a predictor is active.
@@ -333,7 +439,7 @@ class Box():
 			if self.is_wall:
 				if self.crossed_wall:
 					self._stochastic_step(dt, mult = -1.0 / self.m_midpoint, product = noise_product)
-					continue#here i am
+					continue
 
 			if self.overlaps:
 
@@ -397,7 +503,15 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _reflected_step(self, dt, build_Dff, build_Dnf, update_diffusion):
-		"""Use one Wiener increment for the predictor and the full step."""
+		"""Reflect a proposed displacement with the starting diffusion matrix.
+
+		For midpoint with evolving diffusion, trace the predictor separately
+		on copies of the coordinates. Evaluate its correction, restore the
+		starting state and reflect the corrected full step from that state.
+		When diffusion is frozen the correction vanishes and one path suffices.
+
+		See :func:`pyBrown.bead.reflect_sphere_step` for the contact rule.
+		"""
 		deterministic = self._deterministic_displacement(dt)
 		self._generate_random_vector()
 		noise = self._stochastic_product()
@@ -443,6 +557,22 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _midpoint_corrections(self, dt, D0, B0, deterministic_displacement, noise_product, use_resistance):
+		r"""Return the force and thermal corrections to the original proposal.
+
+		Let :math:`D_0=B_0 B_0^\mathsf{T}` be the starting diffusion matrix,
+		:math:`D_*` the predictor value and :math:`z=B_0^{-\mathsf{T}}\xi`.
+		Since :math:`D_0 z=B_0\xi`, a triangular solve with the original factor
+		gives both products needed in the stochastic difference.
+
+		.. math::
+
+		   \delta q_F &= \frac{m\Delta t}{2k_\mathrm{B}T}(D_*-D_0) F,\\
+		   \delta q_B &= \frac{m\sqrt{2\Delta t}}{2}(D_* z-B_0\xi).
+
+		The force and Gaussian vector are held fixed. With fresh lubrication,
+		:meth:`_solve_midpoint_resistance` computes the predictor products
+		directly from :math:`R_*`. The returned pair contains displacements in Å.
+		"""
 		z = solve_triangular(B0.T, self.N, lower=False)
 		if use_resistance:
 			# D* = kBT M*. Reuse the initial dt M0 F displacement.
@@ -459,7 +589,16 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _solve_midpoint_resistance(self, z):
-		"""Apply M* = (R*)^-1 to z and F without forming the predictor inverse."""
+		"""Solve the predictor resistance system for the noise vector and force.
+
+		Use one positive-definite solve with two right-hand sides when a force
+		is present. Check each residual against its own scale using the full
+		matrix. Fall back to the general solver if the factorization or residual
+		check fails. The starting resistance stays available for the full step.
+
+		:returns: :math:`R_*^{-1}z` and :math:`R_*^{-1}F`. A zero force gives
+		    a scalar zero for the second result and saves one solve.
+		"""
 
 		R = self._total_resistance_matrix()
 		forced = np.any(self.F)
@@ -481,12 +620,14 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _deterministic_displacement(self, dt):
+		r"""Return :math:`\Delta t D F/(k_\mathrm{B}T)` in Å without changing the coordinates."""
 
 		if self.hydrodynamics != "nohi":
 			return dt / self.kBT * self.D @ self.F
 		return dt / self.kBT * self.D * self.F
 
 	def _deterministic_step(self, dt, mult = 1.0, displacement = None):
+		"""Translate by a signed fraction of the full force increment, reusing it when supplied."""
 
 		if displacement is None:
 			displacement = self._deterministic_displacement(dt)
@@ -499,12 +640,14 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _stochastic_product(self):
+		"""Apply the current factor to the stored normal vector before time scaling."""
 
 		if self.hydrodynamics == "nohi":
 			return self.B * self.N
 		return self.B @ self.N
 
 	def _stochastic_step(self, dt, mult = 1.0, product = None):
+		r"""Translate by a signed multiple of :math:`\sqrt{2\Delta t}\,B\xi` using the current draw."""
 
 		if product is None:
 			product = self._stochastic_product()
@@ -517,6 +660,7 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _translate_beads(self, vector):
+		"""Apply successive Cartesian triples to mobile beads and record wall crossings."""
 
 		for i, bead in enumerate( self.mobile_beads ):
 			if self.is_wall:
@@ -529,6 +673,7 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _generate_random_vector(self):
+		"""Draw three standard normal variates per mobile bead and count every scalar."""
 
 		self.N = self.pseudorandom_number_generator.normal(0.0, 1.0, 3 * len(self.mobile_beads))
 
@@ -540,6 +685,11 @@ class Box():
 
 	# @timing
 	def _compute_forces(self):
+		"""Start with the external field, accumulate interactions and convert forces to J/Å.
+
+		Interaction callbacks add to ``F``. Their summed potential energy ``E``
+		stays in the requested energy unit and excludes the external field.
+		"""
 
 		self.E = 0.0
 
@@ -555,19 +705,16 @@ class Box():
 
 		elif self.inp["energy_unit"] == "kcal/mol":
 
-			# self.E = kcal_per_mole_to_joule(self.E)
-
 			self.F = kcal_per_mole_to_joule(self.F)
 
 		elif self.inp["energy_unit"] == "eV":
-
-			# self.E = eV_to_joule(self.E)
 
 			self.F = eV_to_joule(self.F)
 
 	#-------------------------------------------------------------------------------
 
 	def _check_for_reactions(self):
+		"""Evaluate reaction rules in order and refresh affected bead data when requested."""
 
 		for reaction in self.reactions:
 
@@ -588,6 +735,7 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _prepare_external_force(self):
+		"""Initialize the force vector with the uniform or spatially restricted field."""
 
 		if self.is_external_force_region:
 
@@ -601,12 +749,14 @@ class Box():
 
 	# @timing
 	def _check_overlaps(self):
+		"""Test all non-excluded pairs using the configured surface gap in Å."""
 
 		return check_overlaps(self.beads, self.box_length, self.inp["overlap_treshold"], self.connection_matrix)
 
 	#-------------------------------------------------------------------------------
 
 	def _hydrodynamic_geometry_needed(self, build_Dff, build_Dnf):
+		"""Return whether a requested matrix update needs fresh pair displacements."""
 
 		return self.hydrodynamics != "nohi" and (
 			build_Dff or (build_Dnf and self.hydrodynamics in _LUBRICATED))
@@ -615,6 +765,7 @@ class Box():
 
 	# @timing
 	def _compute_rij_matrix(self):
+		"""Cache mobile-to-mobile periodic displacements in mobile bead order."""
 
 		self.rij = compute_pointer_pbc_matrix(self.mobile_beads, self.box_length)
 
@@ -622,6 +773,7 @@ class Box():
 
 	# @timing
 	def _compute_rik_matrix(self):
+		"""Cache displacements from each mobile bead to each fixed bead."""
 
 		self.rik = compute_pointer_immobile_pbc_matrix(self.mobile_beads, self.immobile_beads, self.box_length)
 
@@ -629,6 +781,17 @@ class Box():
 
 	# @timing
 	def _compute_Dff_matrix(self):
+		r"""Build the diagonal diffusion, the full RPY diffusion or the far-field resistance.
+
+		For ``nohi`` each bead contributes the Stokes–Einstein coefficient
+		:math:`k_\mathrm{B}T/(6\pi\eta a)` three times. The RPY kernels return
+		mobility at unit viscosity. The scale :math:`10^{19}/\eta` accounts for
+		Å, ps and poise when :math:`k_\mathrm{B}T` is expressed in joules.
+
+		Without lubrication the result goes straight into ``D``. With lubrication
+		this updates ``Mff`` and its inverse ``Rff`` only. The existing total
+		diffusion remains valid until :meth:`_compute_Dtot_matrix` runs.
+		"""
 
 		if self.hydrodynamics == "nohi":
 
@@ -662,13 +825,23 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _total_resistance_matrix(self):
+		"""Add the scaled two-body lubrication correction to the stored far-field resistance."""
 
 		R = JO_R_lubrication_correction_matrix(self.mobile_beads, self.rij, self.lubrication_cutoff, self.cichocki_correction) * self.viscosity / 10**19 + self.Rff
 		if self.inp["debug"]: print('total resistance matrix: {}\n'.format(R.tolist()))
 		return R
 
 	def _cholesky_from_resistance(self):
-		"""Return the lower Cholesky factor of kBT R^-1 in the original bead order."""
+		r"""Construct the lower factor of :math:`D=k_\mathrm{B}T R^{-1}` in bead order.
+
+		Let :math:`J` reverse the component order. Factor
+		:math:`J R J=U^\mathsf{T}U` with upper triangular :math:`U`. Then
+		:math:`B=\sqrt{k_\mathrm{B}T}\,J U^{-1}J` is lower triangular and
+		maps each random component to the usual Cholesky displacement.
+
+		:returns: The factor or ``None`` if the positive-definite factorization
+		    fails and the caller should try a general inverse.
+		"""
 
 		# J reverses both axes. If J R J = U.T @ U, then
 		# B = sqrt(kBT) J U^-1 J is lower triangular with positive diagonal.
@@ -687,6 +860,19 @@ class Box():
 
 	# @timing
 	def _compute_Dtot_matrix(self, cholesky=False):
+		r"""Combine far-field and pair resistance to obtain the total diffusion.
+
+		.. math::
+
+		   R = R_\mathrm{ff} + \Delta R_\mathrm{lub},\qquad
+		   D = k_\mathrm{B}T R^{-1}.
+
+		During propagation, ``cholesky=True`` constructs ``B`` directly from
+		the resistance and forms ``D`` from that factor. On factorization failure
+		the code tries a dense inverse and ordinary Cholesky decomposition.
+		A standalone matrix calculation with ``cholesky=False`` leaves ``B``
+		untouched and must not be used to draw a new step with an old factor.
+		"""
 
 		self.R = self._total_resistance_matrix()
 		# Propagation needs both matrices. Standalone callers may request D alone.
@@ -708,6 +894,7 @@ class Box():
 
 	# @timing
 	def _decompose_D_matrix(self):
+		"""Compute the componentwise square root for diagonal diffusion or the dense lower factor."""
 
 		if self.hydrodynamics == "nohi":
 
@@ -722,6 +909,7 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _keep_beads_in_box(self):
+		"""Wrap each mobile position after the complete proposal has been accepted."""
 
 		for i, bead in enumerate( self.mobile_beads ):
 			bead.keep_in_box(self.box_length)
@@ -729,6 +917,7 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _initialize_pseudorandom_number_generation(self):
+		"""Create the per-box random stream, recording the actual seed for reproducibility."""
 
 		if self.inp["seed"] is None:
 			self.seed = np.random.randint(2**32 - 1)
@@ -741,6 +930,7 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _set_physical_constants(self):
+		"""Read temperature in K and viscosity in poise and compute thermal energy in J."""
 
 		self.T = self.inp["T"]
 		self.kBT = Boltzmann*self.T
@@ -749,6 +939,7 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _set_ewald_summation_parameters(self):
+		"""Store the dimensionless splitting parameter and real and reciprocal cutoffs."""
 
 		self.alpha = self.inp["ewald_alpha"]
 		self.m_max = self.inp["ewald_real"]
@@ -757,6 +948,7 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _handle_bead_mobility(self):
+		"""Apply fixed-label constraints and rebuild both index maps in input order."""
 
 		self.immobile_labels = self.inp["immobile_labels"]
 
@@ -780,6 +972,7 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _handle_bead_labels(self):
+		"""Collect distinct labels in order of first appearance for each relevant population."""
 
 		self.labels = []
 		self.mobile_labels = []
@@ -793,6 +986,7 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _handle_external_force_restricted_to_region(self):
+		"""Record which Cartesian axes restrict the applied force and their bounds."""
 
 		self.is_external_force_region = False
 		if "external_force_region" in self.inp.keys():
@@ -816,6 +1010,7 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _prepare_region_dependent_external_force(self):
+		"""Set the external force on beads inside all specified closed intervals and zero it elsewhere."""
 
 		for i, bead in enumerate(self.mobile_beads):
 			if self.is_external_force_region_x:
@@ -835,6 +1030,7 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _initialize_force(self):
+		"""Allocate one force triple per mobile bead and reset the interaction energy."""
 
 		self.Fex = np.array( self.inp["external_force"] )
 		self.F = np.zeros( 3*len(self.mobile_beads) )
@@ -844,12 +1040,14 @@ class Box():
 	#-------------------------------------------------------------------------------
 
 	def _initialize_interactions(self):
+		"""Collect force and energy callbacks for the configured model and current topology."""
 
 		self.interactions = set_interactions(self.inp, self.beads)
 
 	#-------------------------------------------------------------------------------
 
 	def _initialize_reactions(self):
+		"""Create reaction rules and reset the simulation stop flag."""
 
 		self.reactions = set_reactions(self.inp)
 

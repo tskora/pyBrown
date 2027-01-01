@@ -33,11 +33,10 @@ Only the ``sub`` string has to be identical in every bead-defining line. All the
 - ``a`` -- the hydrodynamic radius of the bead (``float``, *Å*)
 - ``q`` -- the electric charge of the bead (``float``, *e*)
 - ``2r`` -- double the hard-core (Lennard-Jones) radius (``float``, *Å*)
-- ``ε`` -- Lennard-Jones well depth (``float``, *?*)
-- ``m`` -- the mass of the bead (``float``, *?*)
+- ``ε`` -- Lennard-Jones energy parameter in the selected energy unit
+- ``m`` -- mass field, parsed as a number and unused by the integrator
 
-.. todo::
-    Masses and charges are not yet consumed by ``pyBrown`` -- change it.
+See :func:`pyBrown.input.read_str_file` for the fields retained by the integrator.
 
 Bond
 ^^^^^
@@ -49,7 +48,7 @@ Only the ``bond`` string has to be identical in every bond-defining line. All th
 - ``index1 index2`` -- indices of the beads connected with the bond (see above) (``int``)
 - ``r0`` -- equilibrium distance between the beads (``float``, *Å*)
 - ``rmax`` -- maximal possible distance between the beads (``float``, *Å*) **NOT IMPLEMENTED YET, just write any number**
-- ``k`` -- force constant of the bond (``float``, *? Å*:sup:`-2`)
+- ``k`` -- bond force constant in the selected energy unit per Å²
 
 For each bonded pair the energy is incremented by a harmonic term:
 
@@ -67,8 +66,8 @@ Angle
 Only the ``angle angle`` string has to be identical in every angle-defining line. All the other entries should be replaced with values specific to a given triple of beads. Below their meanings are explained:
 
 - ``index1 index2 index3`` -- indices of the beads defining the angle (see above) (``int``)
-- ``φ0`` -- equilibrium distance between the beads (``float``, :math:`^\circ`)
-- ``k`` -- force constant of the angle potential (``float``, *? rad*:sup:`-2`)
+- ``φ0`` -- equilibrium angle at the second bead (``float``, :math:`^\circ`)
+- ``k`` -- angle force constant in the selected energy unit per radian squared
 
 For each angle the energy is incremented by a harmonic term:
 
@@ -94,7 +93,7 @@ Input/Output
 - ``"input_str_filename": string`` -- the name of the input ``.str`` file (*see above*), **required**
 - ``"output_xyz_filename": string`` -- the name of the output ``.xyz`` file to which ``pyBrown`` writes the trajectory, **required**
 - ``"output_enr_filename": string`` -- the name of the output ``.enr`` file to which ``pyBrown`` writes the energy
-- ``"output_rst_filename": string`` -- the name of the binary ``.rst`` file from which``pyBrown`` can restart simulation
+- ``"output_rst_filename": string`` -- the name of the binary ``.rst`` file from which ``pyBrown`` can restart simulation
 - ``"filename_range": [int, int]`` -- provided that all your input and output files have names of a following form: ``"name_{}.str``, ``name_{}.xyz`` etc., ``pyBrown`` will iteratively substitute numbers from filename range instead of ``{}``, resulting with sequence of runs for consecutive jobs,
 
 .. note::
@@ -297,7 +296,10 @@ part for overlapping pairs with the regularized RPY mobility.
 
 .. note::
 
-    Setting ``"lubrication_cutoff"`` to ``2`` means that lubrication correction won't be calculated for beads with surfaces separated by a distance equal to double of the sum of their hydrodynamic radii.
+    The cutoff is inclusive. At ``lubrication_cutoff=2`` a pair is
+    included when the surface gap is at most twice the sum of its
+    hydrodynamic radii. See :func:`pyBrown.diffusion.JO_R_lubrication_correction_matrix`
+    for the resistance correction.
 
 - ``"cichocki_correction": bool`` -- switching on/off the operation of removing collective movements of bead pairs from the lubrication correction, default: ''true''
 

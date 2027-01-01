@@ -16,6 +16,18 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see https://www.gnu.org/licenses.
 
+"""
+Continue a reaction-driven trajectory with ``BD-NAM-restart.py``.
+
+.. code-block:: console
+
+   $ BD-NAM-restart.py reactions.rst
+
+Use a checkpoint from ``BD-NAM.py``. Its final pickle record contains
+the pathway counts needed to resume the batch. The restart driver uses
+the settings stored in the checkpoint.
+"""
+
 import click
 import pickle
 import time

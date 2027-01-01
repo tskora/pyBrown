@@ -16,6 +16,20 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see https://www.gnu.org/licenses.
 
+"""
+Run until a stopping reaction fires with ``BD-NAM.py``.
+
+.. code-block:: console
+
+   $ BD-NAM.py reactions.json
+
+Supply ``reaction_configuration_strings`` with at least one reachable
+``end_simulation`` rule. This driver has no fixed step limit. It counts
+the stopping pathways across the batch and saves those counts in each
+checkpoint. See :mod:`pyBrown.reactions` for the rule syntax and a
+two-bead capture example.
+"""
+
 import click
 import numpy as np
 import time
@@ -32,13 +46,12 @@ from pyBrown.output import timestamp, write_to_xyz_file, write_to_restart_file
 				type = click.Path( exists = True ))
 def main(input_filename):
 
-	# here the list of keywords that are required for program to work is provided
+	# The driver supplies the schema used by InputData.
 	required_keywords = ["output_xyz_filename", "input_str_filename",
 						 "box_length", "T", "viscosity", "dt",
 						 "reaction_configuration_strings"]
 
-	# here the dict of keywords:default values is provided
-	# if given keyword is absent in JSON, it is added with respective default value
+	# Explicit input and model-specific defaults take precedence.
 	defaults = {"debug": False, "verbose": False, "hydrodynamics": "nohi",
 				"ewald_alpha": np.sqrt(np.pi), "ewald_real": 0, "ewald_imag": 0,
 				"diff_freq": 1, "lub_freq": 1, "chol_freq": 1, "xyz_write_freq": 1,

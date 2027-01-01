@@ -16,6 +16,24 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see https://www.gnu.org/licenses.
 
+"""
+Run a trajectory for a fixed number of steps with ``BD.py``.
+
+.. code-block:: console
+
+   $ BD.py inp.json
+
+The JSON file selects the structure, output paths, timestep and total
+number of steps. See :ref:`preparing-input` for the full input format.
+The driver writes a frame at the beginning of each requested step and
+passes the update flags to :meth:`pyBrown.box.Box.propagate`. Step zero
+requests all matrices. A saved box describes the state after the step.
+
+To enable checkpoints, set ``output_rst_filename`` and ``rst_write_freq``.
+The driver writes a backup with ``2`` appended to the filename after
+the main checkpoint is complete.
+"""
+
 import click
 import numpy as np
 import time
@@ -33,12 +51,11 @@ from pyBrown.output import timestamp, write_to_xyz_file, write_to_restart_file,\
 				type = click.Path( exists = True ))
 def main(input_filename):
 
-	# here the list of keywords that are required for program to work is provided
+	# The driver supplies the schema used by InputData.
 	required_keywords = ["output_xyz_filename", "input_str_filename",
 						 "box_length", "T", "viscosity", "dt", "number_of_steps"]
 
-	# here the dict of keywords:default values is provided
-	# if given keyword is absent in JSON, it is added with respective default value
+	# Explicit input and model-specific defaults take precedence.
 	defaults = {"debug": False, "verbose": False, "hydrodynamics": "nohi",
 				"ewald_alpha": np.sqrt(np.pi), "ewald_real": 0, "ewald_imag": 0,
 				"diff_freq": 1, "lub_freq": 1, "chol_freq": 1, "xyz_write_freq": 1,

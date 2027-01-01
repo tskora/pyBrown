@@ -4,17 +4,15 @@
 # list see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
-import sphinx_rtd_theme
+from sphinx.util import logging
 
 # -- Path setup --------------------------------------------------------------
 
-# If extensions (or modules to document with autodoc) are in another directory,
-# add these directories to sys.path here. If the directory is relative to the
-# documentation root, use os.path.abspath to make it absolute, like shown here.
-#
-import os
+from pathlib import Path
 import sys
-sys.path.insert(0, os.path.abspath('../../src/bdsim/'))
+
+# Always document this checkout, even if another pyBrown is installed.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src' / 'bdsim'))
 
 # -- Project information -----------------------------------------------------
 
@@ -31,7 +29,29 @@ release = '0.1'
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
-extensions = ['sphinx.ext.autodoc', 'sphinx.ext.todo', 'sphinx_rtd_theme', 'sphinx_copybutton']
+extensions = [
+    'sphinx.ext.autodoc',
+    'sphinx.ext.doctest',
+    'sphinx.ext.todo',
+    'sphinx.ext.viewcode',
+    'sphinx_rtd_theme',
+    'sphinx_copybutton',
+]
+
+autodoc_member_order = 'bysource'
+
+
+def _check_docstring(app, what, name, obj, options, lines):
+    # With :undoc-members: a missing docstring would otherwise give a bare signature.
+    if name.startswith('pyBrown.') and what in ('module', 'class', 'function', 'method'):
+        if not any(line.strip() for line in lines):
+            logging.getLogger(__name__).warning('Missing API docstring for %s', name)
+
+
+def setup(app):
+    app.connect('autodoc-process-docstring', _check_docstring)
+    return {'parallel_read_safe': True, 'parallel_write_safe': True}
+
 
 todo_include_todos = True
 
@@ -62,11 +82,18 @@ html_static_path = ['_static']
 # -- Options for LatexPDF output ----------------------------------------------
 
 latex_engine = 'xelatex'
+# The API index uses ASCII identifiers, so the standard makeindex suffices.
+latex_use_xindy = False
 
 latex_elements = {
-'papersize': 'a4paper',
-# remove blank pages (between the title page and the TOC, etc.)
-'classoptions': ',openany,oneside'
+    'papersize': 'a4paper',
+    'classoptions': ',openany,oneside',
+    # Use system fonts when the TeX distribution lacks GNU FreeFont.
+    'fontpkg': r'''
+\IfFontExistsTF{DejaVu Serif}{\setmainfont{DejaVu Serif}[Scale=0.93]}{}
+\IfFontExistsTF{DejaVu Sans}{\setsansfont{DejaVu Sans}[Scale=0.91]}{}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=0.83]}{}
+''',
 }
 
 # The name of an image file (relative to this directory) to place at the top of

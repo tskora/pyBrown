@@ -41,17 +41,21 @@ If you want tests, go to directory ``src/bdsim/tests`` and type:
 $ make test
 ```
 
-If you want documentation in html, go to directory ``docs/`` and type:
+## API documentation
+
+After building `libpyBrown` and making it visible to the dynamic loader,
+install the documentation packages in the Python environment used for
+the simulation. Run the following from the repository root.
 
 ```shell
-$ make html
+python -m pip install -r docs/requirements.txt
+make -C docs check
 ```
 
-If you want documentation in pdf, go to directory ``docs/`` and type:
-
-```shell
-$ make latexpdf
-```
+Open `docs/build/html/index.html`. Sphinx reads the Python docstrings
+and the annotated sections of the C sources. The check fails on missing
+API descriptions, unresolved internal references or failing examples.
+For a PDF build, install XeLaTeX and latexmk and run `make -C docs latexpdf`.
 
 ## Optional OpenMP acceleration
 

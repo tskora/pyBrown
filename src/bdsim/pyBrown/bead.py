@@ -14,6 +14,25 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see https://www.gnu.org/licenses.
 
+"""Represent spherical particles and compute pair geometry in a cubic periodic cell.
+
+Coordinates and radii are in Å. In this module a *pointer* is a Cartesian
+displacement vector. The vector for the ordered pair ``(i, j)`` points
+from bead ``i`` towards bead ``j``. The matrix routines evaluate all such
+vectors in C and return NumPy arrays in the supplied bead order.
+
+For example, the nearest image of the second bead is 2 Å to the right
+of the first, although their stored coordinates differ by −8 Å.
+
+>>> from pyBrown.bead import Bead, pointer, compute_pointer_pbc_matrix
+>>> pair = [Bead([4., 0., 0.], 0.5), Bead([-4., 0., 0.], 0.5)]
+>>> pointer(*pair).tolist()
+[-8.0, 0.0, 0.0]
+>>> rij = compute_pointer_pbc_matrix(pair, 10.)
+>>> rij.shape, rij[0, 1].tolist()
+((2, 2, 3), [2.0, 0.0, 0.0])
+"""
+
 import ctypes
 import math
 import numpy as np
@@ -39,53 +58,30 @@ lib.check_overlaps.restype = ctypes.c_int
 
 
 def _positions(beads):
+	"""Pack all centers into an aligned float64 array with three columns, including for an empty list."""
 
 	return np.asarray([b.r for b in beads], dtype=np.float64).reshape(len(beads), 3)
 
 #-------------------------------------------------------------------------------
 
 class Bead():
-	"""This is a class representing spherical beads used in Brownian and Stokesian
-	dynamics simulations. First and foremost, it contains geometric parameters of the
-	bead -- the position of its center and its hydrodynamic radius. Apart from that,
-	bead's label (name) is present there as well. Finally, bead parametrization with
-	respect to Lennard-Jones interaction potential is contained -- Lennard-Jones energy
-	and radius. Energy units are declared independently in input ``.json`` file.
+	"""Store the position, hydrodynamic size and interaction parameters of a sphere.
 
-	:param r: cartesian coordinates of the bead center
-	:type r: class: `numpy.ndarray(3)`
-	:param a: hydrodynamic radius
-	:type a: `float`
-	:param label: bead label
-	:type label: `string`
-	:param mobile: switching on/off mobility of the bead
-	:type mobile: `bool`
-	:param hard_core_radius: Lennard-Jones radius: for two interacting particles
-							 the potential crosses :math:`0` for separation equal to
-							 sum of their Lennard-Jones (hard core) radii.
-	:type hard_core_radius: `float`
-	:param epsilon_LJ: Lennard-Jones energy: for two interacting particles the
-					   depth of the potential (in case of using both LJ6 and LJ12 terms)
-					   is equal to geometric mean of their Lennard-Jones energies.
-	:type epsilon_LJ: `float`
+	:param coords: Three Cartesian coordinates in Å. Supply floats for dynamics
+	    because translations update the array in place and preserve its dtype.
+	:param float hydrodynamic_radius: Radius in Å used for mobility, hard-sphere
+	    contacts and wall tests. Stored as ``a``.
+	:param str label: Species name used by reaction and immobilization rules.
+	:param hard_core_radius: Radius in Å used in the Lennard-Jones mixing rule.
+	    Defaults to the hydrodynamic radius.
+	:param float epsilon_LJ: Lennard-Jones energy parameter in the selected energy unit.
+	:param bool mobile: Whether the bead can move under translation.
+	:param bead_id: Identifier used by structure records to refer to this bead.
 
-	Constructor method
-
-	:param coords: cartesian coordinates of the bead center
-	:type coords: `[float, float, float]`
-	:param hydrodynamic_radius: hydrodynamic radius
-	:type hydrodynamic_radius: `float`
-	:param label: bead label, defaults to `"XXX"`
-	:type label: `string`
-	:param hard_core_radius: radius used in computing Lennard-Jones
-							 potential, defaults to `hydrodynamic_radius`
-	:type hard_core_radius: `float`
-	:param epsilon_LJ: energy of Lennard-Jones interaction (for two beads
-					   interaction energy is a geometric mean of their Lennard-Jones
-					   energies), defaults to `0.0`
-	:type epsilon_LJ: `float`
-	:param mobile: switching on/off mobility of the bead, defaults to `True`
-	:type mobile: `bool`
+	The center is stored in ``r``. The lists ``bonded_with`` and ``angled_with``
+	hold partner IDs. The corresponding parameters live in ``bonded_how`` and
+	``angled_how``. A bond can be recorded on either partner. See
+	:func:`pyBrown.input.read_str_file` for the structure-file conventions.
 	"""
 
 	def __init__(self, coords, hydrodynamic_radius, label = "XXX", hard_core_radius = None, epsilon_LJ = 0.0, mobile = True, bead_id = None):
@@ -107,10 +103,11 @@ class Bead():
 	#-------------------------------------------------------------------------------
 
 	def translate(self, vector):
-		"""Moves a bead by the provided vector.
-		
-		:param vector: translation vector
-		:type vector: class: `numpy.ndarray(3)`
+		"""Add a Cartesian displacement to a mobile bead in place.
+
+		:param vector: Three displacement components in Å.
+		:returns: ``None``. Fixed beads keep their position. Call :meth:`keep_in_box`
+		    separately to wrap the center into the periodic cell.
 		"""
 
 		if self.mobile: self.r += vector
@@ -118,6 +115,18 @@ class Bead():
 	#-------------------------------------------------------------------------------
 
 	def translate_and_check_for_plane_crossing(self, vector, planes):
+		r"""Apply a translation and test whether a surface point crossed a wall.
+
+		For each plane, compare the sides occupied by the two points
+		:math:`\mathbf r \pm a\mathbf n` before and after the move. Supply unit
+		normals so these points lie on the surface. The test uses unwrapped
+		positions and the strict positive side of each plane.
+
+		:param vector: Cartesian displacement in Å.
+		:param planes: Iterable of :class:`~pyBrown.plane.Plane` objects.
+		:returns: ``True`` if either point changed side for any plane. The caller
+		    decides whether to undo the translation.
+		"""
 
 		r0 = np.array( [self.r[0], self.r[1], self.r[2]] )
 
@@ -152,12 +161,9 @@ class Bead():
 	#-------------------------------------------------------------------------------
 
 	def keep_in_box(self, box_length):
-		"""Moves the bead into the box if it is outside of it by using a combination of
-		translations parallel to the box sides and with length of a box length. Box's interior
-		lies between `-box_length/2` and `box_length/2`.
-		
-		:param box_length: simulation box length
-		:type box_length: `float`
+		"""Wrap each center coordinate into :math:`[-L/2,L/2)` in place.
+
+		:param float box_length: Positive edge length :math:`L` in Å.
 		"""
 
 		for i in range(3):
@@ -169,6 +175,11 @@ class Bead():
 	#-------------------------------------------------------------------------------
 
 	def is_there_bond_between(self, bead):
+		"""Check both partners' bond lists for the other bead's identifier.
+
+		:param bead: Second :class:`Bead` in the pair.
+		:returns: A Boolean indicating whether either list contains the bond.
+		"""
 
 		return ( bead.bead_id in self.bonded_with or self.bead_id in bead.bonded_with  )
 
@@ -198,12 +209,22 @@ class Bead():
 #-------------------------------------------------------------------------------
 
 def pointer(bead1, bead2):
+	"""Return the unwrapped vector from ``bead1`` to ``bead2`` in Å.
+
+	For a pair straddling a periodic boundary use :func:`pointer_pbc`.
+	"""
 
 	return bead2.r - bead1.r
 
 #-------------------------------------------------------------------------------
 
 def pole_pointer(bead1, bead2, bead3):
+	"""Return the vector from the forward pole of ``bead2`` to ``bead3``.
+
+	The pole lies one hydrodynamic radius beyond the second center in
+	the direction from ``bead1`` to ``bead2``. The first two centers must
+	be distinct. All coordinates are taken as supplied.
+	"""
 
 	shift = bead2.r - bead1.r
 
@@ -214,17 +235,11 @@ def pole_pointer(bead1, bead2, bead3):
 #-------------------------------------------------------------------------------
 
 def pointer_pbc(bead1, bead2, box_size):
-	"""Computes the voctor pointing from `bead1` to `bead2` (its closest translational replica)
-	
-	:param bead1: bead from which the vector points
-	:type bead1: class: `pyBrown.bead.Bead`
-	:param bead2: bead to which the vector points
-	:type bead2: class: `pyBrown.bead.Bead`
-	:param box_size: simulation box length
-	:type box_size: `float`
-	
-	:return: pointing vector
-	:rtype: class: `numpy.ndarray(3)`
+	"""Return the minimum-image displacement from ``bead1`` to ``bead2`` in Å.
+
+	:param float box_size: Positive edge length of the cubic cell in Å.
+	:returns: A three-component vector. The scalar wrapping loops resolve
+	    half-box ties towards :math:`+L/2`.
 	"""
 
 	r = pointer(bead1, bead2)
@@ -240,6 +255,13 @@ def pointer_pbc(bead1, bead2, box_size):
 #-------------------------------------------------------------------------------
 
 def pole_pointer_pbc(bead1, bead2, bead3, box_size):
+	"""Wrap the vector returned by :func:`pole_pointer` into the nearest image.
+
+	:param float box_size: Positive cubic cell edge in Å.
+
+	Choose consistent images for the first two beads. The pole orientation
+	is constructed from their stored coordinates before wrapping the result.
+	"""
 
 	r = pole_pointer(bead1, bead2, bead3)
 
@@ -254,6 +276,13 @@ def pole_pointer_pbc(bead1, bead2, bead3, box_size):
 #-------------------------------------------------------------------------------
 
 def angle_pbc(r12, r23):
+	"""Measure the angle at the middle bead of a three-bead chain in degrees.
+
+	:param r12: Nonzero displacement from bead 1 to bead 2.
+	:param r23: Nonzero displacement from bead 2 to bead 3.
+	:returns: Angle between ``-r12`` and ``r23``, in the range 0 to 180.
+	    Both vectors must already refer to the intended periodic images.
+	"""
 
 	dist12 = math.sqrt( r12[0]*r12[0] + r12[1]*r12[1] + r12[2]*r12[2] )
 
@@ -264,6 +293,17 @@ def angle_pbc(r12, r23):
 #-------------------------------------------------------------------------------
 
 def compute_pointer_pbc_matrix(beads, box_length):
+	"""Compute minimum-image vectors for every pair in a single bead list.
+
+	:param beads: Sequence of :class:`Bead` objects in the required matrix order.
+	:param float box_length: Positive cubic cell edge in Å.
+	:returns: A float64 array of shape ``(N, N, 3)``. Entry ``[i, j]`` points
+	    from bead ``i`` to the nearest image of bead ``j``. The diagonal is
+	    zero and opposite entries are negatives, including at a half-box tie.
+
+	Recompute this snapshot after a translation before using it for forces
+	or a new mobility evaluation. See :mod:`pyBrown.diffusion`.
+	"""
 
 	N = len(beads)
 	r = _positions(beads)
@@ -275,6 +315,15 @@ def compute_pointer_pbc_matrix(beads, box_length):
 #-------------------------------------------------------------------------------
 
 def compute_pointer_immobile_pbc_matrix(mobile_beads, immobile_beads, box_length):
+	"""Compute rectangular geometry for mobile–fixed pairs.
+
+	:param mobile_beads: Ordered list of the ``M`` moving particles.
+	:param immobile_beads: Ordered list of the ``K`` fixed particles.
+	:param float box_length: Positive cubic cell edge in Å.
+	:returns: A float64 array of shape ``(M, K, 3)`` in Å. Entry ``[i, j]``
+	    points from mobile row ``i`` to fixed column ``j``. Negate the entry
+	    for the reverse direction.
+	"""
 
 	N_mob = len(mobile_beads)
 	N_immob = len(immobile_beads)
@@ -287,6 +336,7 @@ def compute_pointer_immobile_pbc_matrix(mobile_beads, immobile_beads, box_length
 #-------------------------------------------------------------------------------
 
 def distance(bead1, bead2):
+	"""Return the Euclidean center distance in Å using the two stored positions."""
 
 	r = pointer(bead1, bead2)
 
@@ -295,18 +345,7 @@ def distance(bead1, bead2):
 #-------------------------------------------------------------------------------
 
 def distance_pbc(bead1, bead2, box_size):
-	"""Computes the distance between `bead1` and `bead2` (its closest translational replica)
-
-	:param bead1: bead
-	:type bead1: class: `pyBrown.bead.Bead`
-	:param bead2: bead
-	:type bead2: class: `pyBrown.bead.Bead`
-	:param box_size: simulation box length
-	:type box_size: `float`
-
-	:return: distance
-	:rtype: `float`
-	"""
+	"""Return the norm of :func:`pointer_pbc` in a cubic cell of edge ``box_size``."""
 
 	r = pointer_pbc(bead1, bead2, box_size)
 
@@ -315,6 +354,7 @@ def distance_pbc(bead1, bead2, box_size):
 #-------------------------------------------------------------------------------
 
 def pole_distance_pbc(bead1, bead2, bead3, box_size):
+	"""Return the pole-to-center distance in Å using :func:`pole_pointer_pbc`."""
 
 	r = pole_pointer_pbc(bead1, bead2, bead3, box_size)
 
@@ -323,23 +363,20 @@ def pole_distance_pbc(bead1, bead2, bead3, box_size):
 #-------------------------------------------------------------------------------
 
 def overlap(bead1, bead2):
+	"""Test whether two spheres touch or overlap using their stored centers and hydrodynamic radii."""
 
 	return distance(bead1, bead2) <= bead1.a + bead2.a
 
 #-------------------------------------------------------------------------------
 
 def overlap_pbc(bead1, bead2, box_size, epsilon = 0.0):
-	"""Checks if there is an overlap between `bead1` and `bead2` (its closest translational replica)
-	
-	:param bead1: bead
-	:type bead1: class: `pyBrown.bead.Bead`
-	:param bead2: bead
-	:type bead2: class: `pyBrown.bead.Bead`
-	:param box_size: simulation box length
-	:type box_size: `float`
+	r"""Test the minimum-image center distance against the contact cutoff.
 
-	:return: do beads overlap?
-	:rtype: `bool`
+	:param float box_size: Positive cubic cell edge in Å.
+	:param float epsilon: Extra surface gap in Å. Positive values keep the
+	    spheres farther apart. Negative values allow some penetration.
+	:returns: Whether :math:`r_{12}\leq a_1+a_2+\epsilon`. Equality counts
+	    as overlap. This pair test does not consult the bond lists.
 	"""
 
 	dist = distance_pbc(bead1, bead2, box_size)
@@ -349,6 +386,13 @@ def overlap_pbc(bead1, bead2, box_size, epsilon = 0.0):
 #-------------------------------------------------------------------------------
 
 def build_connection_matrix(beads):
+	"""Mark the pairs excluded from hard-sphere checks and reflections.
+
+	:param beads: Full bead list, including fixed particles.
+	:returns: Symmetric integer array of shape ``(N, N)`` with ones for
+	    bonded pairs and pairs of two fixed beads. Rebuild the mask when
+	    mobility or connectivity changes.
+	"""
 
 	connection_matrix = np.zeros((len(beads), len(beads)), dtype = np.int32)
 
@@ -365,6 +409,17 @@ def build_connection_matrix(beads):
 #-------------------------------------------------------------------------------
 
 def check_overlaps(beads, box_length, overlap_treshold, connection_matrix):
+	"""Stop at the first non-excluded pair at or inside the contact cutoff.
+
+	:param beads: All beads in the same order used to build the mask.
+	:param float box_length: Positive cubic cell edge in Å.
+	:param float overlap_treshold: Signed surface gap in Å. This spelling
+	    matches the input keyword. The cutoff is inclusive.
+	:param connection_matrix: C-int mask from :func:`build_connection_matrix`.
+	:returns: Whether any eligible pair satisfies the :func:`overlap_pbc` test.
+	:raises ValueError: The mask does not contain ``N*N`` values.
+	:raises TypeError: Its dtype differs from ``numpy.intc``.
+	"""
 
 	N = len(beads)
 	r = _positions(beads)
@@ -381,6 +436,11 @@ def check_overlaps(beads, box_length, overlap_treshold, connection_matrix):
 #-------------------------------------------------------------------------------
 
 def get_bead_with_id(beads, bead_id):
+	"""Return the first list index whose ``bead_id`` matches, or ``None`` if absent.
+
+	Use the result to index the same list. IDs from a structure file need
+	not be consecutive or coincide with indices in a mobile subset.
+	"""
 
 	for i in range(len(beads)):
 
@@ -398,13 +458,29 @@ if _first_contact is not None:
 
 
 def require_reflection_library():
-	"""Check for the swept-sphere kernel before opening output files."""
+	"""Check that the loaded native library exports the contact search.
+
+	:raises RuntimeError: Rebuild and reinstall ``libpyBrown`` before using
+	    ``collision_method="reflect"`` if the required symbol is absent.
+	"""
 	if _first_contact is None:
 		raise RuntimeError("Rebuild and reinstall libpyBrown for collision_method='reflect'")
 
 
 def _reflect_remaining(step, diffusion, mobile, i, j, normal):
-	"""Reflect in diffusion-scaled coordinates using the sparse contact normal."""
+	r"""Reflect the unused displacement in place along the diffusion-weighted normal.
+
+	For the contact normal :math:`g` in mobile coordinates and the remaining
+	step :math:`u`, apply
+
+	.. math::
+
+	   u' = u - 2Dg\,\frac{g^\mathsf{T}u}{g^\mathsf{T}Dg}.
+
+	Only the contacting mobile particles contribute blocks to :math:`g`.
+	A dense :math:`D` can transmit the impulse to every mobile particle.
+	The index map assigns fixed particles the sentinel ``-1``.
+	"""
 	# g has +normal at i, -normal at j and no entries for fixed spheres.
 	# Compute Dg from at most six columns. Dense HI can move other beads too.
 	dg = np.zeros_like(step)
@@ -432,11 +508,29 @@ def _reflect_remaining(step, diffusion, mobile, i, j, normal):
 
 def reflect_sphere_step(beads, mobile_indices, connections, box_length, gap,
                         displacement, diffusion, max_events):
-	"""Return final mobile positions after sequential hard-sphere reflections.
+	"""Trace a proposed step through sequential hard-sphere contacts under PBC.
 
-	Each collision reflects the unspent displacement using the diffusion
-	matrix at the beginning of the step. Fixed beads and excluded pairs
-	use the same conventions as check_overlaps. No bead is modified here.
+	:param beads: Full list of beads at the start of the proposal.
+	:param mobile_indices: Indices of the ``M`` mobile beads in displacement order.
+	:param connections: Full exclusion mask from :func:`build_connection_matrix`.
+	:param float box_length: Positive cubic cell edge in Å.
+	:param float gap: Extra distance added to the sum of radii in Å.
+	:param displacement: Proposed displacement in Å with ``3M`` components.
+	:param diffusion: Length-``3M`` diagonal or dense ``(3M, 3M)`` diffusion
+	    matrix frozen at the start of the move.
+	:param int max_events: Maximum number of contacts to resolve in this call.
+	:returns: New unwrapped mobile coordinates of shape ``(M, 3)`` in Å.
+	    The input coordinates and proposed displacement stay unchanged.
+	:raises ValueError: Dimensions or numerical inputs are invalid, a segment
+	    is excessive or diffusion along the contact normal is nonpositive.
+	:raises RuntimeError: The library lacks contact support, the event limit
+	    is exceeded or a reflected path ends in an unresolved overlap.
+
+	The C kernel finds the earliest approaching contact along each segment.
+	Python advances to that event and reflects the unused proposal along
+	:math:`Dg`, with :math:`g` the contact normal in mobile coordinates.
+	No new random numbers are drawn. See :ref:`sphere-reflections` for the
+	finite-step limitations.
 	"""
 	require_reflection_library()
 	n = len(beads)

@@ -14,6 +14,38 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see https://www.gnu.org/licenses.
 
+r"""Evaluate forces and energies for the current bead geometry.
+
+Pair callbacks receive the vector from the first bead to the second.
+They return the **force on the first bead**. With this choice of direction,
+a radial potential :math:`U(r)` gives :math:`F_1=U'(r)\,\hat r_{12}`.
+The accumulator adds the opposite force to the second bead when it moves.
+
+All distances are in Å. Callback energies use the selected energy unit
+and forces use that unit per Å. The driver converts the summed forces
+to J/Å in :class:`pyBrown.box.Box`. The helpers at the end of this module
+convert energies per molecule as well as arrays of force components.
+
+.. rubric:: A stretched bond
+
+A spring stretched from 2 Å to 3 Å with force constant 4 pulls bead
+1 along the positive x axis. Store the bond parameters on one endpoint.
+
+>>> import numpy as np
+>>> from pyBrown.bead import Bead, compute_pointer_pbc_matrix
+>>> from pyBrown.interactions import Interactions, harmonic_bond_force, harmonic_bond_energy
+>>> a = Bead([0., 0., 0.], 0.5, bead_id=10)
+>>> b = Bead([3., 0., 0.], 0.5, bead_id=20)
+>>> a.bonded_with.append(20)
+>>> a.bonded_how[20] = [2., 4.]
+>>> spring = Interactions(harmonic_bond_force, harmonic_bond_energy, bonded=True)
+>>> F = np.zeros(6)
+>>> rij = compute_pointer_pbc_matrix([a, b], 30.)
+>>> energy = spring.compute_forces_and_energy([a, b], rij, F)
+>>> float(energy), F.tolist()
+(2.0, [4.0, 0.0, 0.0, -4.0, 0.0, 0.0])
+"""
+
 import importlib
 import math
 import numpy as np
@@ -21,75 +53,24 @@ import sys
 
 from pyBrown.bead import angle_pbc, get_bead_with_id
 
-	# :param force: function filling inputted vector with the values of forces acting on the
-	# respective beads computed using the pointer array, bead objects and information contained
-	# auxiliary force parameters.
-	# :type force: class: `function`
-	# :param energy: function returning the energy, taking the same input as the force function
-	# :type energy: class: `function`
-	# :param auxiliary_force_parameters: dictionary containing all the parameters from the input
-	# file which are of relevance for these particular interactions
-	# :type auxiliary_force_parameters: class: `dict`
-	# :param bonded: whether the interaction is bonded or not
-	# :type bonded: `bool`
-	# :param how_many_body: how many beads are involved in a single term of the potential/force
-	# expression
-	# :type how_many_body: `int`
-
-	# Constructor method
-
-	# :param force_function: function filling inputted vector with the values of forces acting on the
-	# respective beads computed using the pointer array, bead objects and information contained
-	# auxiliary force parameters.
-	# :type force_function: class: `function`
-	# :param energy_function: function returning the energy, taking the same input as the force function
-	# :type energy_function: class: `function`
-	# :param auxiliary_force_parameters: dictionary containing all the parameters from the input
-	# file which are of relevance for these particular interactions, defaults to `{}`
-	# :type auxiliary_force_parameters: class: `dict`
-	# :param bonded: whether the interaction is bonded or not, defaults to `False`
-	# :type bonded: `bool`
-	# :param how_many_body: how many beads are involved in a single term of the potential/force
-	# expression, defaults to `2`
-	# :type how_many_body: `int`
 #-------------------------------------------------------------------------------
 
 class Interactions():
-	"""This is a class representing interactions between beads. It contains the functions
-	used to evalute the force and energy. Apart from that, it contains the auxiliary
-	force parameters used by the force and energy functions. Additionally, it contains the information
-	about whether the interactions is bonded or not and how many bpdy the interaction is.
+	"""Pair a force callback with its energy callback and select which beads to visit.
 
-	:param force: function filling inputted vector with the values of forces acting on the
-				  respective beads computed using the pointer array, bead objects and information contained
-				  auxiliary force parameters.
-	:type force: class: `function`
-	:param energy: function returning the energy, taking the same input as the force function
-	:type energy: class: `function`
-	:param auxiliary_force_parameters: dictionary containing all the parameters from the input
-									   file which are of relevance for these particular interactions
-	:type auxiliary_force_parameters: class: `dict`
-	:param bonded: whether the interaction is bonded or not
-	:type bonded: `bool`
-	:param how_many_body: how many beads are involved in a single term of the potential/force expression
-	:type how_many_body: `int`
+	:param force_function: Callable returning three components for one bead
+	    or a pair, or nine components for a bonded angle.
+	:param energy_function: Callable accepting the same arguments and returning
+	    the scalar energy of one term.
+	:param dict auxiliary_force_parameters: Extra arguments passed by keyword
+	    to both callbacks.
+	:param bool bonded: Read the interaction partners from bead connectivity.
+	    Nonbonded pairs are visited regardless of the hard-sphere exclusion mask.
+	:param int how_many_body: Number of participants. Supported cases are one
+	    nonbonded bead, a bonded or nonbonded pair, and a bonded triplet.
 
-	Constructor method
-
-	:param force_function: function filling inputted vector with the values of forces acting on the
-						   respective beads computed using the pointer array, bead objects and information contained
-						   auxiliary force parameters.
-	:type force_function: class: `function`
-	:param energy_function: function returning the energy, taking the same input as the force function
-	:type energy_function: class: `function`
-	:param auxiliary_force_parameters: dictionary containing all the parameters from the input
-									   file which are of relevance for these particular interactions, defaults to `{}`
-	:type auxiliary_force_parameters: class: `dict`
-	:param bonded: whether the interaction is bonded or not, defaults to `False`
-	:type bonded: `bool`
-	:param how_many_body: how many beads are involved in a single term of the potential/force
-						  expression, defaults to `2`
-	:type how_many_body: `int`
+	See :ref:`custom-potentials` for the names and argument order of
+	user-defined functions.
 	"""
 
 	def __init__(self, force_function, energy_function, auxiliary_force_parameters = {}, bonded = False, how_many_body = 2):
@@ -107,23 +88,21 @@ class Interactions():
 	#-------------------------------------------------------------------------------
 
 	def compute_forces_and_energy(self, mobile_beads, pointers_mobile, F, immobile_beads = [], pointers_mobile_immobile = []):
-		"""Computes force and energy.
-		
-		:param mobile_beads: list of mobile beads
-		:type mobile_beads: [class: `pyBrown.bead.Bead`, ...]
-		:param pointers_mobile: array of pointing vectors among the mobile beads
-		:type pointers_mobile: class: `numpy.ndarray`
-		:param F: one-dimensional numpy array representing the total force vector, with dimension equal
-				  to the `3` times `len(mobile_beads)`. Its entries represent the force components acting
-				  on the beads,
-		:type F: class: `numpy.ndarray`
-		:param immobile_beads: list of immobile beads, defaults to `[]`
-		:type immobile_beads: [class: `pyBrown.bead.Bead`, ...]
-		:param pointers_mobile_immobile: array of pointing vectors between the mobile and immobile beads
-		:type pointers_mobile_immobile: class: `numpy.ndarray`
+		"""Add all contributions from this interaction to an existing force array.
 
-		:return: interaction energy
-		:rtype: `float`
+		:param mobile_beads: Ordered list of the ``M`` mobile beads.
+		:param pointers_mobile: Mobile-to-mobile vectors of shape ``(M, M, 3)``.
+		:param F: Writable floating-point array of length ``3M``. Values already
+		    present, such as the external field, are retained and incremented.
+		:param immobile_beads: Ordered list of the ``K`` fixed beads.
+		:param pointers_mobile_immobile: Mobile-to-fixed vectors of shape
+		    ``(M, K, 3)`` when fixed beads participate.
+		:returns: The summed potential energy of the visited terms. Terms
+		    involving only fixed beads are omitted.
+		:raises AssertionError: The force vector length differs from ``3M``.
+
+		A nonbonded pair is evaluated once. For bonded terms each topology
+		record is evaluated once, so duplicate records double the contribution.
 		"""
 
 		assert len(F) == 3*len(mobile_beads), 'ERROR: invalid length of force vector'
@@ -167,6 +146,7 @@ class Interactions():
 	#-------------------------------------------------------------------------------
 
 	def _compute_1B_nonbonded_force_and_energy(self, mobile_beads, immobile_beads, pointers_mobile, pointers_mobile_immobile, F):
+		"""Evaluate a single-particle potential on each mobile center."""
 
 		E = 0.0
 
@@ -183,6 +163,11 @@ class Interactions():
 	#-------------------------------------------------------------------------------
 
 	def _compute_2B_bonded_force_and_energy(self, mobile_beads, immobile_beads, pointers_mobile, pointers_mobile_immobile, F):
+		"""Resolve each stored partner ID in the mobile and fixed lists.
+
+		A record owned by a fixed bead needs the negative of the mobile-to-fixed
+		pointer. Only the mobile side of such a pair receives a force entry.
+		"""
 
 		E = 0.0
 
@@ -247,6 +232,7 @@ class Interactions():
 	#-------------------------------------------------------------------------------
 
 	def _compute_2B_nonbonded_force_and_energy(self, mobile_beads, immobile_beads, pointers_mobile, pointers_mobile_immobile, F):
+		"""Visit the strict lower triangle of mobile pairs, then all mobile–fixed pairs."""
 
 		E = 0.0
 
@@ -289,6 +275,11 @@ class Interactions():
 	#-------------------------------------------------------------------------------
 
 	def _compute_3B_bonded_force_and_energy(self, mobile_beads, immobile_beads, pointers_mobile, pointers_mobile_immobile, F):
+		"""Resolve ordered angle records and scatter each force triple to its mobile row.
+
+		The middle particle is the vertex. If two fixed beads share a term,
+		their relative vector is inferred from the two mobile–fixed vectors.
+		"""
 
 		E = 0.0
 
@@ -416,48 +407,56 @@ class Interactions():
 	#-------------------------------------------------------------------------------
 
 	def _compute_1B_force(self, bead1):
+		"""Call the single-bead force with the configured keyword parameters."""
 
 		return self.force(bead1, **self.auxiliary_force_parameters)
 
 	#-------------------------------------------------------------------------------
 
 	def _compute_2B_force(self, bead1, bead2, pointer):
+		"""Return the pair force on bead 1 for the supplied displacement towards bead 2."""
 
 		return self.force(bead1, bead2, pointer, **self.auxiliary_force_parameters)
 
 	#-------------------------------------------------------------------------------
 
 	def _compute_3B_force(self, bead1, bead2, bead3, pointer12, pointer23):
+		"""Return the three ordered force triples for an angle centered on bead 2."""
 
 		return self.force(bead1, bead2, bead3, pointer12, pointer23, **self.auxiliary_force_parameters)
 
 	#-------------------------------------------------------------------------------
 
 	def _compute_4B_force(self, bead1, bead2, bead3, bead4, pointer12, pointer23, pointer34):
+		"""Forward a four-bead force call. The main accumulator has no four-body traversal."""
 
 		return self.force(bead1, bead2, bead3, bead4, pointer12, pointer23, pointer34, **self.auxiliary_force_parameters)
 
 	#-------------------------------------------------------------------------------
 
 	def _compute_1B_energy(self, bead1):
+		"""Evaluate the single-bead contribution in the configured energy unit."""
 
 		return self.energy(bead1, **self.auxiliary_force_parameters)
 
 	#-------------------------------------------------------------------------------
 
 	def _compute_2B_energy(self, bead1, bead2, pointer):
+		"""Evaluate one pair energy using the same geometry as the force callback."""
 
 		return self.energy(bead1, bead2, pointer, **self.auxiliary_force_parameters)
 
 	#-------------------------------------------------------------------------------
 
 	def _compute_3B_energy(self, bead1, bead2, bead3, pointer12, pointer23):
+		"""Evaluate one triplet energy using the two consecutive bond vectors."""
 
 		return self.energy(bead1, bead2, bead3, pointer12, pointer23, **self.auxiliary_force_parameters)
 
 	#-------------------------------------------------------------------------------
 
 	def _compute_4B_energy(self, bead1, bead2, bead3, bead4, pointer12, pointer23, pointer34):
+		"""Forward a four-bead energy call. The main accumulator has no four-body traversal."""
 
 		return self.energy(bead1, bead2, bead3, bead4, pointer12, pointer23, pointer34, **self.auxiliary_force_parameters)
 
@@ -481,15 +480,13 @@ class Interactions():
 #-------------------------------------------------------------------------------
 
 def set_interactions(input_data, beads):
-	"""Sets the interactions based on the input data. Returns a list of interactions.
-	
-	:param input_data: dictionary with data inputted to `pyBrown`
-	:type input_data: class: `dict`
-	:param beads: list of all the beads between the interactions are to be set
-	:type beads: [class: `pyBrown.bead.Bead`, ...]
+	"""Construct the list of interaction evaluators for a simulation.
 
-	:return: list of interactions (objects)
-	:rtype: [class: `pyBrown.interactions.Interactions`, ...]
+	:param dict input_data: Completed settings with Lennard-Jones and
+	    custom-interaction switches and their required parameters.
+	:param beads: All beads, including fixed participants and their connectivity.
+	:returns: A list of :class:`Interactions` instances. Enabled Lennard-Jones
+	    terms are combined, followed by any bonds, angles and custom potentials.
 	"""
 
 	interactions_for_simulation = []
@@ -515,6 +512,7 @@ def set_interactions(input_data, beads):
 #-------------------------------------------------------------------------------
 
 def _are_bonds(beads):
+	"""Return whether any bead owns a bond record."""
 
 	for bead in beads:
 
@@ -525,6 +523,7 @@ def _are_bonds(beads):
 #-------------------------------------------------------------------------------
 
 def _are_angles(beads):
+	"""Return whether any bead owns an ordered angle record."""
 
 	for bead in beads:
 
@@ -535,6 +534,7 @@ def _are_angles(beads):
 #-------------------------------------------------------------------------------
 
 def _set_harmonic_bond_interactions(input_data, interactions_for_simulation):
+	"""Append the harmonic spring evaluator for the recorded bonds."""
 
 	aux_keywords = [  ]
 
@@ -547,6 +547,7 @@ def _set_harmonic_bond_interactions(input_data, interactions_for_simulation):
 #-------------------------------------------------------------------------------
 
 def _set_harmonic_angle_interactions(input_data, interactions_for_simulation):
+	"""Append the three-bead harmonic angle evaluator with its box-length argument."""
 
 	if False:
 
@@ -563,6 +564,7 @@ def _set_harmonic_angle_interactions(input_data, interactions_for_simulation):
 #-------------------------------------------------------------------------------
 
 def _set_lennard_jones_interactions(input_data, interactions_for_simulation):
+	"""Choose one pair evaluator for the enabled attractive and repulsive terms."""
 
 	if not input_data["lennard_jones_6"] and not input_data["lennard_jones_12"]:
 
@@ -589,6 +591,11 @@ def _set_lennard_jones_interactions(input_data, interactions_for_simulation):
 #-------------------------------------------------------------------------------
 
 def _set_custom_interactions(input_data, interactions_for_simulation):
+	"""Import a trusted user module and pair its force and energy callbacks by name.
+
+	The penultimate name component supplies the body count. A separate
+	``bonded`` component selects connectivity-based traversal.
+	"""
 
 	if not input_data["custom_interactions"]:
 
@@ -639,6 +646,13 @@ def _set_custom_interactions(input_data, interactions_for_simulation):
 #-------------------------------------------------------------------------------
 
 def harmonic_bond_force(bead1, bead2, pointer):
+	r"""Return :math:`k(r-r_0)\hat r_{12}` on bead 1 for a nonzero bond vector.
+
+	:param bead1: Owner of the bond record ``[r0, k]``.
+	:param bead2: Partner whose ID selects the record on ``bead1``.
+	:param pointer: Displacement from the first to the second bead in Å.
+	:returns: A three-component force towards the partner for a stretched bond.
+	"""
 
 	dist_eq, force_constant = bead1.bonded_how[bead2.bead_id]
 
@@ -653,6 +667,11 @@ def harmonic_bond_force(bead1, bead2, pointer):
 #-------------------------------------------------------------------------------
 
 def harmonic_bond_energy(bead1, bead2, pointer):
+	"""Return :math:`k(r-r_0)^2/2` for one recorded bond.
+
+	The distance is the norm of ``pointer``. The parameters are read from
+	``bead1.bonded_how[bead2.bead_id]`` in Å and energy per Å².
+	"""
 
 	dist_eq, force_constant = bead1.bonded_how[bead2.bead_id]
 
@@ -665,6 +684,20 @@ def harmonic_bond_energy(bead1, bead2, pointer):
 #-------------------------------------------------------------------------------
 
 def harmonic_angle_force(bead1, bead2, bead3, pointer12, pointer23, box_length):
+	"""Compute the nine force components of a harmonic angle centered on bead 2.
+
+	:param bead1: Owner of the angle record, keyed by the other two IDs.
+	:param bead2: Vertex of the angle.
+	:param bead3: Last bead in the ordered triplet.
+	:param pointer12: Displacement from bead 1 to 2 in Å.
+	:param pointer23: Displacement from bead 2 to 3 in Å.
+	:param box_length: Kept for the callback interface. The supplied vectors
+	    already incorporate the desired periodic images.
+	:returns: Flat vector ordered as three components each for beads 1, 2 and 3.
+
+	Use nonzero bond lengths and avoid collinear triplets. The expression
+	contains the reciprocal sine of the bond angle.
+	"""
 
 	angle_eq, force_constant = bead1.angled_how[(bead2.bead_id, bead3.bead_id)]
 
@@ -695,6 +728,12 @@ def harmonic_angle_force(bead1, bead2, bead3, pointer12, pointer23, box_length):
 #-------------------------------------------------------------------------------
 
 def harmonic_angle_energy(bead1, bead2, bead3, pointer12, pointer23, box_length):
+	r"""Return :math:`k(\theta-\theta_0)^2/2` for the angle at bead 2.
+
+	Both consecutive vectors and the bead order follow :func:`harmonic_angle_force`.
+	The equilibrium angle is stored in degrees. The difference is evaluated
+	in radians with a force constant in energy per radian squared.
+	"""
 
 	angle_eq, force_constant = bead1.angled_how[(bead2.bead_id, bead3.bead_id)]
 
@@ -709,6 +748,10 @@ def harmonic_angle_energy(bead1, bead2, bead3, pointer12, pointer23, box_length)
 #-------------------------------------------------------------------------------
 
 def LJ_6_attractive_force(bead1, bead2, pointer, lennard_jones_alpha):
+	r"""Return the attractive force :math:`6\alpha\epsilon(\sigma/r)^6\hat r_{12}/r` on bead 1.
+
+	The mixing rules and scale factor are given in :func:`LJ_6_12_energy`.
+	"""
 
 	sigma = bead1.hard_core_radius + bead2.hard_core_radius
 
@@ -729,6 +772,11 @@ def LJ_6_attractive_force(bead1, bead2, pointer, lennard_jones_alpha):
 #-------------------------------------------------------------------------------
 
 def LJ_6_attractive_energy(bead1, bead2, pointer, lennard_jones_alpha):
+	r"""Return the attractive contribution :math:`-\alpha\epsilon(\sigma/r)^6` for one pair.
+
+	The length of ``pointer`` supplies :math:`r`. See :func:`LJ_6_12_energy`
+	for the mixing rules.
+	"""
 
 	sigma = bead1.hard_core_radius + bead2.hard_core_radius
 
@@ -745,6 +793,11 @@ def LJ_6_attractive_energy(bead1, bead2, pointer, lennard_jones_alpha):
 #-------------------------------------------------------------------------------
 
 def LJ_12_repulsive_force(bead1, bead2, pointer, lennard_jones_alpha):
+	r"""Return the repulsive force :math:`-12\alpha\epsilon(\sigma/r)^{12}\hat r_{12}/r` on bead 1.
+
+	The negative sign points away from bead 2. See :func:`LJ_6_12_energy`
+	for the mixing rules.
+	"""
 
 	sigma = bead1.hard_core_radius + bead2.hard_core_radius
 
@@ -765,6 +818,11 @@ def LJ_12_repulsive_force(bead1, bead2, pointer, lennard_jones_alpha):
 #-------------------------------------------------------------------------------
 
 def LJ_12_repulsive_energy(bead1, bead2, pointer, lennard_jones_alpha):
+	r"""Return the repulsive contribution :math:`\alpha\epsilon(\sigma/r)^{12}` for one pair.
+
+	The length of ``pointer`` supplies :math:`r`. See :func:`LJ_6_12_energy`
+	for the mixing rules.
+	"""
 
 	sigma = bead1.hard_core_radius + bead2.hard_core_radius
 
@@ -781,6 +839,22 @@ def LJ_12_repulsive_energy(bead1, bead2, pointer, lennard_jones_alpha):
 #-------------------------------------------------------------------------------
 
 def LJ_6_12_energy(bead1, bead2, pointer, lennard_jones_alpha):
+	r"""Evaluate both Lennard-Jones terms for a single pair.
+
+	.. math::
+
+	   U(r) = \alpha\epsilon\left[(\sigma/r)^{12}-(\sigma/r)^6\right].
+
+	:param bead1: First bead with a Lennard-Jones radius and energy parameter.
+	:param bead2: Second bead, using the same energy unit.
+	:param pointer: Nonzero displacement from bead 1 to 2 in Å.
+	:param float lennard_jones_alpha: Overall prefactor. The drivers default to 4.
+	:returns: Pair potential energy in the input energy unit.
+
+	The length :math:`\sigma` is the sum of the two ``hard_core_radius``
+	values. The pair energy scale is the geometric mean of the two
+	``epsilon_LJ`` values. Hard-sphere checks use the hydrodynamic radii.
+	"""
 
 	sigma = bead1.hard_core_radius + bead2.hard_core_radius
 
@@ -799,6 +873,12 @@ def LJ_6_12_energy(bead1, bead2, pointer, lennard_jones_alpha):
 #-------------------------------------------------------------------------------
 
 def LJ_6_12_force(bead1, bead2, pointer, lennard_jones_alpha):
+	"""Return the full Lennard-Jones force on bead 1.
+
+	Arguments and mixing rules follow :func:`LJ_6_12_energy`. The three
+	components are in energy per Å, oriented along the supplied vector
+	when attraction dominates and opposite to it when repulsion dominates.
+	"""
 
 	sigma = bead1.hard_core_radius + bead2.hard_core_radius
 
@@ -821,30 +901,35 @@ def LJ_6_12_force(bead1, bead2, pointer, lennard_jones_alpha):
 #-------------------------------------------------------------------------------
 
 def kcal_per_mole_to_joule(value):
+	r"""Convert kcal/mol to joules per molecule, using the code's factor :math:`6.9477\times10^{-21}`."""
 
 	return 10**(-21) * 6.9477 * value
 
 #-------------------------------------------------------------------------------
 
 def joule_to_kcal_per_mole(value):
+	"""Convert joules per molecule to kcal/mol for a scalar or NumPy array."""
 
 	return value / ( 10**(-21) * 6.9477 )
 
 #-------------------------------------------------------------------------------
 
 def eV_to_joule(value):
+	"""Convert eV to joules for a scalar or array, preserving any inverse-length factor."""
 
 	return 10**(-19) * 1.602176634 * value
 
 #-------------------------------------------------------------------------------
 
 def joule_to_eV(value):
+	"""Convert joules to eV for a scalar or array, preserving any inverse-length factor."""
 
 	return value / ( 10**(-19) * 1.602176634 )
 
 #-------------------------------------------------------------------------------
 
 def _dist2_from_pointer(pointer):
+	"""Return the squared Euclidean length of a Cartesian displacement."""
 
 	return pointer[0]*pointer[0] + pointer[1]*pointer[1] + pointer[2]*pointer[2]
 

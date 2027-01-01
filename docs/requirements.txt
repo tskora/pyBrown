@@ -1,0 +1,4 @@
+# Documentation tools for an environment with the pyBrown runtime installed.
+Sphinx
+sphinx-rtd-theme
+sphinx-copybutton

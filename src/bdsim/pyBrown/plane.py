@@ -14,40 +14,32 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see https://www.gnu.org/licenses.
 
-# import ctypes
-# import math
+"""Define planar walls for the translation tests in :mod:`pyBrown.bead`.
+
+A plane uses a point and a normal in the same coordinate system as the
+unwrapped move. Sphere–sphere reflections use a separate contact model.
+"""
+
 import numpy as np
 
-# from array import array
-# from ctypes.util import find_library
-
-# lib_name = "pyBrown"
-# lib_path = find_library(lib_name)
-# lib = ctypes.cdll.LoadLibrary( lib_path )
-
-#-------------------------------------------------------------------------------
-
 class Plane():
-	"""This is a class representing planes/walls appearing in Brownian and Stokesian
-	dynamics simulations. First and foremost, it contains geometric parameters of the
-	plane -- the position of any point on it and its normal vector. Apart from that,
-	plane's label (name) is present there as well.
+	"""Represent an oriented plane by a reference point and a normal vector.
 
-	:param plane_point: cartesian coordinates of the point on the plane (any point)
-	:type plane_point: class: `numpy.ndarray(3)`
-	:param normal vector: vector normal to the plane
-	:type normal_vector: class: `numpy.ndarray(3)`
-	:param label: plane label
-	:type label: `string`
+	:param plane_point: Three coordinates of any point on the plane in Å.
+	:param normal_vector: Three components of a unit normal. The constructor
+	    stores the supplied components directly. Their length affects the
+	    surface offset used by the bead crossing test.
+	:param str label: Descriptive name for printed output.
 
-	Constructor method
+	Two planes compare equal when their normals match component by component
+	and their points differ by a vector perpendicular to that normal.
+	The comparison uses exact equality and ignores labels.
 
-	:param plane_point: cartesian coordinates of the point on the plane (any point)
-	:type plane_point: `[float, float, float]`
-	:param normal_vector: vector normal to the plane
-	:type normal_vector: `[float, float, float]`
-	:param label: bead label, defaults to `"XXX"`
-	:type label: `string`
+	>>> from pyBrown.plane import Plane
+	>>> wall = Plane([6., 0., 0.], [1., 0., 0.])
+	>>> wall.keep_in_box(10.)
+	>>> wall.plane_point.tolist()
+	[-4.0, 0.0, 0.0]
 	"""
 
 	def __init__(self, plane_point, normal_vector, label = "XXX"):
@@ -59,14 +51,11 @@ class Plane():
 	#-------------------------------------------------------------------------------
 
 	def keep_in_box(self, box_length):
-		# """Moves the bead into the box if it is outside of it by using a combination of
-		# translations parallel to the box sides and with length of a box length. Box's interior
-		# lies between `-box_length/2` and `box_length/2`.
-		
-		# :param box_length: simulation box length
-		# :type box_length: `float`
-		# """
+		"""Translate the reference point into the primary periodic cell in place.
 
+		:param float box_length: Positive edge :math:`L` in Å. Each coordinate
+		    is wrapped into :math:`[-L/2,L/2)`. The normal stays unchanged.
+		"""
 		for i in range(3):
 			while self.plane_point[i] < -box_length / 2:
 				self.plane_point[i] += box_length
@@ -92,21 +81,3 @@ class Plane():
 		if isinstance( p, Plane ):
 			return ( np.all( self.normal_vector == p.normal_vector ) ) and ( np.dot(p.plane_point - self.plane_point, self.normal_vector) == 0.0 )
 		return False
-
-#-------------------------------------------------------------------------------
-
-#-------------------------------------------------------------------------------
-
-#-------------------------------------------------------------------------------
-
-#-------------------------------------------------------------------------------
-
-#-------------------------------------------------------------------------------
-
-#-------------------------------------------------------------------------------
-
-#-------------------------------------------------------------------------------
-
-#-------------------------------------------------------------------------------
-
-#-------------------------------------------------------------------------------

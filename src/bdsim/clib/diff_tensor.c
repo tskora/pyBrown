@@ -75,6 +75,25 @@ static inline int results_position(int i, int j, int N);
 
 // -------------------------------------------------------------------------------
 
+/* sphinx:mobility-buffers
+The Python wrapper supplies ``N`` radii and ``N(N-1)/2`` Cartesian
+triples. For a pair ``j < i`` the triple is ``-pointers[j, i]`` in the
+Python convention. Its zero-based position in the packed buffer is
+
+.. math::
+
+   p(j,i) = j(2N-j-1)/2 + i-j-1.
+
+For four beads the pair order is ``01, 02, 03, 12, 13, 23``.
+All three RPY routines return a dense, row-major ``(3N, 3N)`` matrix
+through the final pointer. Internally a symmetric Cartesian block uses
+six entries in the order ``xx, yy, zz, xy, xz, yz``.
+
+The free-space and Smith wrappers pre-zero their output. The Beenakker
+kernel fills the whole matrix and returns 0 on success or −1 on a
+reciprocal-lattice allocation failure. The Python wrapper handles the
+status before exposing the output array.
+*/
 void RPY_M_matrix(double* as, double* pointers, int number_of_beads, double* M_matrix)
 {
 	register int i = 0;
@@ -276,6 +295,17 @@ void RPY_Smith_M_matrix(double* as, double* pointers, double box_length, double 
 
 // -------------------------------------------------------------------------------
 
+/* sphinx:pair-resistance
+``JO_2B_R_matrix`` returns 18 doubles. The first six store the first
+self block, the next six the second self block and the last six the
+coupling block. Each uses the Cartesian order given above. The other
+coupling block follows by symmetry.
+
+The scalar resistance functions use :math:`s=2r/(a_i+a_j)` and the
+radius ratio :math:`a_j/a_i`. The logarithms require :math:`s>2`.
+The lubrication loop reuses its distance and squared distance when
+calling the same two-body calculation.
+*/
 /* Reuse the distance already computed for the lubrication cutoff. */
 static void JO_2B_R_matrix_geometry(double ai, double aj, double rx, double ry, double rz,
                                     double dist2, double dist, double* R_matrix)
@@ -479,6 +509,19 @@ static void add_lubrication_pair(double* correction_matrix, int N, int j, int i,
 	correction_matrix[J2 + I1*N] += results[r + 5];
 }
 
+/* sphinx:resistance-assembly
+``JO_R_lubrication_correction_matrix`` **adds** pair increments to its
+output buffer. Pass a zero-filled ``(3N, 3N)`` array to obtain the
+correction alone. For every pair inside the inclusive gap cutoff, the
+kernel subtracts the two-sphere RPY resistance from the Jeffrey–Onishi
+resistance. If requested, it projects both terms onto relative motion
+before subtraction.
+
+Different pairs share diagonal blocks. OpenMP workers therefore compute
+pair contributions in batches and one thread adds them in serial pair
+order. Small systems and runs without scratch storage use the serial
+loop directly.
+*/
 void JO_R_lubrication_correction_matrix(double* as, double* pointers, int number_of_beads, double cutoff_distance, int cichocki_correction, double* correction_matrix)
 {
 	int N = 3*number_of_beads;

@@ -14,6 +14,14 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see https://www.gnu.org/licenses.
 
+"""Read run settings and particle topology.
+
+A JSON file defines the model and the driver settings. A separate
+``.str`` file supplies positions, radii, identifiers and connectivity.
+The command-line drivers provide required keys, defaults and allowed
+keys to :class:`InputData`. See :ref:`preparing-input` for file formats.
+"""
+
 import numpy as np
 import json
 
@@ -25,7 +33,24 @@ BEENAKKER_MODES = ("rpy_beenakker", "rpy_beenakker_lub")
 
 
 def normalize_simulation_options(data):
-    """Apply method-specific defaults and handle retired options."""
+    """Validate collision options and apply model-specific defaults.
+
+    :param dict data: Settings from JSON, a direct box constructor or a restart.
+    :returns: A settings dictionary. Use the return value because normalization
+        can make a shallow copy. General driver defaults are applied separately.
+    :raises ValueError: Incompatible reflection settings, an unknown collision
+        method or a retired option that cannot be honored.
+    :raises RuntimeError: Reflection is requested with an older native library.
+
+    For Beenakker modes the Ewald defaults are applied before the driver's
+    generic defaults. Explicit values take precedence. An inactive historical
+    ``divergence_term`` is discarded to allow compatible restarts.
+
+    >>> from pyBrown.input import normalize_simulation_options
+    >>> opts = normalize_simulation_options(dict(hydrodynamics="rpy_beenakker", ewald_real=4))
+    >>> opts["ewald_real"], opts["ewald_imag"]
+    (4, 3)
+    """
     collision = data.get("collision_method", "resample")
     if collision not in ("resample", "reflect"):
         raise ValueError(f"Unknown collision_method: {collision!r}")
@@ -64,31 +89,23 @@ def normalize_simulation_options(data):
 
 
 class InputData:
-    """This is a class parsing and storing input json file.
+    """Read a JSON object and expose the completed settings as ``input_data``.
 
-    :param input_data: keyword-value pairs loaded from the input JSON file
-    :type input_data: class: `dictionary`
+    :param input_filename: Path to the JSON settings file.
+    :param obligatory_keywords: Keys that must exist after defaults are applied.
+    :param dict defaults: Values to insert for absent keys. Explicit values
+        from the file or model-specific normalization take precedence.
+    :param all_keywords: Allowed keys, including defaulted ones. Passing
+        ``None`` skips the unknown-key check.
+    :raises AssertionError: A required key is missing or a key is outside
+        the supplied allowed set when Python assertions are enabled.
 
-    Constructor method
-
-    :param input_filename: the name of the input `.json` file with simulalion configuration
-    :type input_filename: `string`
-    :param obligatory_keywords: the list of obligatory keywords, defaults to `[]`
-    :type obligatory_keywords: class: `list`
-    :param defaults: the dictionary containg default keyword-value pairs, deaults to `{}`
-    :type defaults: class: `dictionary`
+    The accepted key sets depend on the driver. To reproduce a driver run
+    programmatically, use its keyword lists and defaults.
     """
 
     def __init__(self, input_filename, obligatory_keywords = [], defaults = {}, all_keywords = None):
-        """Constructor method
-
-        :param input_filename: the name of the input `.json` file with simulalion configuration
-        :type input_filename: `string`
-        :param obligatory_keywords: the list of obligatory keywords, defaults to `[]`
-        :type obligatory_keywords: class: `list`
-        :param defaults: the dictionary containg default keyword-value pairs, deaults to `{}`
-        :type defaults: class: `dictionary`
-        """
+        """Load, normalize and complete settings before checking required and allowed keys."""
 
         self._read_input_file(input_filename)
 
@@ -103,6 +120,7 @@ class InputData:
     #---------------------------------------------------------------------------
 
     def _read_input_file(self, input_filename):
+        """Decode the JSON object and normalize options that depend on the selected model."""
 
         with open(input_filename, "r") as read_file:
             self.input_data = normalize_simulation_options(json.load(read_file))
@@ -110,6 +128,7 @@ class InputData:
     #---------------------------------------------------------------------------
 
     def _complete_with_defaults(self, defaults):
+        """Insert only keys still absent after model-specific normalization."""
 
         for default_keyword in defaults.keys():
 
@@ -120,6 +139,7 @@ class InputData:
     #---------------------------------------------------------------------------
 
     def _check_for_missing_keywords(self, obligatory_keywords):
+        """Check for all required keys in the completed settings."""
 
         for keyword in obligatory_keywords:
             assert keyword in self.input_data.keys(),\
@@ -128,6 +148,7 @@ class InputData:
     #---------------------------------------------------------------------------
 
     def _abort_if_unknown_keyword_present(self, all_keywords):
+        """Check the completed settings against the driver's accepted key set."""
 
         for keyword in self.input_data:
             assert keyword in all_keywords,\
@@ -153,13 +174,26 @@ class InputData:
 #-------------------------------------------------------------------------------
 
 def read_str_file(input_str_filename):
-    """Reads bead positions and parameters.
+    """Read bead records and attach bonds and angles to their first listed bead.
 
-    :param input_str_filename: the name of the input `.str` file with bead initial coordinates and parameters
-    :type input_str_filename: `string`
+    :param input_str_filename: Path to a whitespace-delimited structure file.
+    :returns: A list of :class:`~pyBrown.bead.Bead` objects in ``sub`` record order.
 
-    :return: list of bead objects
-    :rtype: class: `list` of objects of class: `Bead`
+    Use unique integer IDs and place particle definitions before their
+    connectivity records. Omit blank lines. The parser consumes these fields.
+
+    * ``sub label id x y z a charge sigma epsilon mass`` stores the center,
+      hydrodynamic radius ``a`` and Lennard-Jones parameters. The bead's
+      Lennard-Jones radius is ``sigma / 2``. Charge and mass are read but
+      are unused by this integrator.
+    * ``bond id1 id2 r0 rmax k`` associates ``[r0, k]`` with the second ID
+      on the first bead. The harmonic interaction ignores ``rmax``.
+    * ``angle type id1 id2 id3 theta0 k`` stores the equilibrium angle in
+      degrees and the force constant on the first bead. The second bead
+      is the vertex.
+
+    Specify each interaction once. Lengths are in Å. Angles are converted
+    to radians during evaluation by :mod:`pyBrown.interactions`.
     """
 
     with open(input_str_filename) as str_file:

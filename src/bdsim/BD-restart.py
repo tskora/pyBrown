@@ -16,6 +16,34 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see https://www.gnu.org/licenses.
 
+"""
+Resume a fixed-length trajectory with ``BD-restart.py``.
+
+.. code-block:: console
+
+   $ BD-restart.py my_restart.rst
+
+The driver trims output files to the saved line counts and continues
+at the next step. It restores the random stream and the original step
+number so that matrix and output schedules keep their phase.
+See :func:`pyBrown.output.write_to_restart_file` for the record order.
+
+To extend a run, place the new **total** step count in a small JSON
+patch and pass it with ``-j``.
+
+.. code-block:: json
+
+   {"number_of_steps": 200000}
+
+.. code-block:: console
+
+   $ BD-restart.py my_restart.rst -j inp_patch.json
+
+The patch updates input keys. Settings already used to construct the
+saved box can also be stored in its internal state. Use a fresh run
+when changing the physical model.
+"""
+
 import click
 import pickle
 import sys
@@ -60,6 +88,7 @@ def main(restart_filename, json_filename):
 	timestamp( 'Input data loaded from the restart file:\n{}', input_data )
 
 	if json_filename != None:
+		previous_method = input_data.get("collision_method", "resample")
 		for key in input_patch.keys():
 			if key in input_data.keys():
 				timestamp('Keyword {} updated: from {} to {}', key, input_data[key], input_patch[key])
@@ -75,6 +104,8 @@ def main(restart_filename, json_filename):
 		if input_data.get("collision_method") == "reflect":
 			if not box_rst.overlaps or box_rst.is_wall:
 				raise ValueError("This restart does not support sphere reflections")
+			if previous_method != "reflect" and hasattr(box_rst, "D"):
+				box_rst._decompose_D_matrix()
 
 	timestamp( 'Input data patched with the json file:\n{}', input_data )
 
