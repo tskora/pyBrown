@@ -52,6 +52,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/colloid.html">Colloidal spheres</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -83,6 +84,8 @@
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.WCA_energy"><code class="docutils literal notranslate"><span class="pre">WCA_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.WCA_force"><code class="docutils literal notranslate"><span class="pre">WCA_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.configure_verlet"><code class="docutils literal notranslate"><span class="pre">configure_verlet()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.colloid_energy"><code class="docutils literal notranslate"><span class="pre">colloid_energy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.colloid_force"><code class="docutils literal notranslate"><span class="pre">colloid_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_force"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_energy"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_12_repulsive_force"><code class="docutils literal notranslate"><span class="pre">LJ_12_repulsive_force()</span></code></a></li>
@@ -207,7 +210,7 @@ involving only fixed beads are omitted.</p>
 <dd class="field-odd"><p><strong>AssertionError</strong> – The force vector length differs from <code class="docutils literal notranslate"><span class="pre">3M</span></code>.</p>
 </dd>
 </dl>
-<p>With <a class="reference internal" href="../getting_started/verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a>, WCA and finite-range LJ use current bead positions
+<p>With <a class="reference internal" href="../getting_started/verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a>, finite-range pairs use current bead positions
 directly. The two pointer matrices may be <code class="docutils literal notranslate"><span class="pre">None</span></code> for these terms.
 A nonbonded pair is counted once. Cosine angles and dihedrals
 sum all terms on each ordered triplet or quartet in one visit.</p>
@@ -228,12 +231,12 @@ custom-interaction switches and their required parameters.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A list of <a class="reference internal" href="#pyBrown.interactions.Interactions" title="pyBrown.interactions.Interactions"><code class="xref py py-class docutils literal notranslate"><span class="pre">Interactions</span></code></a> instances. The optional WCA or
-Lennard-Jones interaction precedes bonds, angles, dihedrals and custom
+<dd class="field-even"><p>A list of <a class="reference internal" href="#pyBrown.interactions.Interactions" title="pyBrown.interactions.Interactions"><code class="xref py py-class docutils literal notranslate"><span class="pre">Interactions</span></code></a> instances. The optional WCA,
+colloid or Lennard-Jones term precedes bonds, angles, dihedrals and custom
 potentials.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ValueError</strong> – The WCA or LJ cutoff configuration is invalid.</p>
+<dd class="field-odd"><p><strong>ValueError</strong> – The nonbonded configuration is invalid.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -387,10 +390,43 @@ the force below the cutoff is <span class="math notranslate nohighlight">\(-12\a
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.configure_verlet">
 <span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">configure_verlet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interactions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#configure_verlet"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.configure_verlet" title="Link to this definition"></a></dt>
-<dd><p>Configure the search for WCA or cutoff LJ on initialization and restart.</p>
+<dd><p>Configure the search for finite-range pair terms on initialization and restart.</p>
 <p>The skin is an absolute distance in Å, independent of the cutoff units.
 The box manages its own hard-sphere list, even without pair forces.
 Other interactions and HI retain their original geometry. See <a class="reference internal" href="../getting_started/verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.colloid_energy">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">colloid_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colloid</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#colloid_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.colloid_energy" title="Link to this definition"></a></dt>
+<dd><p>Return the selected volume-integrated LJ energy of two solid spheres.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bead1</strong> – First bead. Its material radius is <code class="docutils literal notranslate"><span class="pre">hard_core_radius</span></code> in Å.</p></li>
+<li><p><strong>bead2</strong> – Second bead, with an independent material radius.</p></li>
+<li><p><strong>pointer</strong> – Minimum-image vector from bead 1 to bead 2 in Å.</p></li>
+<li><p><strong>colloid</strong> (<em>dict</em>) – The <a class="reference internal" href="../getting_started/colloid.html#colloid"><span class="std std-ref">Colloidal spheres</span></a> settings, including the Hamaker
+constant in the simulation’s energy unit. Repulsion requires the
+microscopic LJ length <code class="docutils literal notranslate"><span class="pre">sigma</span></code> in Å.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – The model is invalid or the surface gap is nonpositive.</p>
+</dd>
+</dl>
+<p>The default combines exact Hamaker attraction with the leading small-gap
+repulsion. Set <code class="docutils literal notranslate"><span class="pre">repulsion</span></code> to <code class="docutils literal notranslate"><span class="pre">&quot;exact&quot;</span></code> for the full integral or
+<code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code> for attraction alone. Neither term depends on <code class="docutils literal notranslate"><span class="pre">epsilon_LJ</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.colloid_force">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">colloid_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colloid</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#colloid_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.colloid_force" title="Link to this definition"></a></dt>
+<dd><p>Return the force on bead 1 in energy units per Å.</p>
+<p>Arguments follow <a class="reference internal" href="#pyBrown.interactions.colloid_energy" title="pyBrown.interactions.colloid_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">colloid_energy()</span></code></a>. The vector points along
+<code class="docutils literal notranslate"><span class="pre">pointer</span></code> for attraction and opposite to it for repulsion. The
+derivative includes the potential switch when one is requested.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -504,7 +540,7 @@ derivative of the switching function.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit c11c43f7).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 87337cd9).
       </span></p>
   </div>
 

@@ -48,6 +48,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/colloid.html">Colloidal spheres</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -153,7 +154,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">_positions</span><span class="p">,</span> <span class="n">_dihedral_geometry</span><span class="p">,</span> <span class="n">angle_pbc</span><span class="p">,</span> <span class="n">get_bead_with_id</span><span class="p">,</span> <span class="n">pointer_pbc</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="n">lj_cutoff_options</span><span class="p">,</span> <span class="n">validate_lj_cutoff</span><span class="p">,</span> <span class="n">verlet_skin</span><span class="p">,</span> <span class="n">wca_prefactor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.colloid</span><span class="w"> </span><span class="kn">import</span> <span class="n">sphere_terms</span> <span class="k">as</span> <span class="n">_sphere_terms</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="n">colloid_options</span><span class="p">,</span> <span class="n">lj_cutoff_options</span><span class="p">,</span> <span class="n">validate_lj_cutoff</span><span class="p">,</span> <span class="n">verlet_skin</span><span class="p">,</span> <span class="n">wca_prefactor</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.neighbor_list</span><span class="w"> </span><span class="kn">import</span> <span class="n">VerletList</span>
 
 <span class="c1">#-------------------------------------------------------------------------------</span>
@@ -211,7 +213,7 @@
 <span class="sd">		    involving only fixed beads are omitted.</span>
 <span class="sd">		:raises AssertionError: The force vector length differs from ``3M``.</span>
 
-<span class="sd">		With :ref:`verlet`, WCA and finite-range LJ use current bead positions</span>
+<span class="sd">		With :ref:`verlet`, finite-range pairs use current bead positions</span>
 <span class="sd">		directly. The two pointer matrices may be ``None`` for these terms.</span>
 <span class="sd">		A nonbonded pair is counted once. Cosine angles and dihedrals</span>
 <span class="sd">		sum all terms on each ordered triplet or quartet in one visit.</span>
@@ -541,22 +543,28 @@
 <span class="sd">	:param dict input_data: Completed settings with Lennard-Jones and</span>
 <span class="sd">	    custom-interaction switches and their required parameters.</span>
 <span class="sd">	:param beads: All beads, including fixed participants and their connectivity.</span>
-<span class="sd">	:returns: A list of :class:`Interactions` instances. The optional WCA or</span>
-<span class="sd">	    Lennard-Jones interaction precedes bonds, angles, dihedrals and custom</span>
+<span class="sd">	:returns: A list of :class:`Interactions` instances. The optional WCA,</span>
+<span class="sd">	    colloid or Lennard-Jones term precedes bonds, angles, dihedrals and custom</span>
 <span class="sd">	    potentials.</span>
-<span class="sd">	:raises ValueError: The WCA or LJ cutoff configuration is invalid.</span>
+<span class="sd">	:raises ValueError: The nonbonded configuration is invalid.</span>
 <span class="sd">	"""</span>
 
 	<span class="n">interactions_for_simulation</span> <span class="o">=</span> <span class="p">[]</span>
 
 	<span class="n">alpha</span> <span class="o">=</span> <span class="n">wca_prefactor</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
 	<span class="n">finite_lj</span> <span class="o">=</span> <span class="n">lj_cutoff_options</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
-	<span class="k">if</span> <span class="n">alpha</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+	<span class="n">colloid</span> <span class="o">=</span> <span class="n">colloid_options</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">colloid</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+		<span class="n">sites</span> <span class="o">=</span> <span class="n">_colloid_sites</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>
+		<span class="k">if</span> <span class="s2">"cutoff"</span> <span class="ow">in</span> <span class="n">colloid</span><span class="p">:</span>
+			<span class="n">_check_pair_range</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">input_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"box_length"</span><span class="p">),</span> <span class="n">colloid</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">],</span> <span class="n">sites</span><span class="p">,</span> <span class="s2">"colloid"</span><span class="p">)</span>
+		<span class="n">interactions_for_simulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_ColloidInteractions</span><span class="p">(</span><span class="n">colloid</span><span class="p">))</span>
+	<span class="k">elif</span> <span class="n">alpha</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
 		<span class="n">_lj_sites</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>  <span class="c1"># Reject invalid sites before the first step.</span>
 		<span class="n">interactions_for_simulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_WCAInteractions</span><span class="p">(</span><span class="n">alpha</span><span class="p">))</span>
 	<span class="k">elif</span> <span class="n">finite_lj</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
 		<span class="n">six</span><span class="p">,</span> <span class="n">twelve</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">cutoff</span> <span class="o">=</span> <span class="n">finite_lj</span>
-		<span class="n">_check_lj_range</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">input_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"box_length"</span><span class="p">),</span> <span class="n">cutoff</span><span class="p">)</span>
+		<span class="n">_check_pair_range</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">input_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"box_length"</span><span class="p">),</span> <span class="n">cutoff</span><span class="p">,</span> <span class="n">_lj_sites</span><span class="p">(</span><span class="n">beads</span><span class="p">),</span> <span class="s2">"LJ"</span><span class="p">)</span>
 		<span class="n">interactions_for_simulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_LJCutoffInteractions</span><span class="p">(</span><span class="n">six</span><span class="p">,</span> <span class="n">twelve</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">))</span>
 	<span class="k">elif</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"lennard_jones_6"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"lennard_jones_12"</span><span class="p">]:</span>
 
@@ -992,7 +1000,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_within_cutoff</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">eps1</span><span class="p">,</span> <span class="n">eps2</span><span class="p">,</span> <span class="n">radius</span><span class="p">):</span>
 <span class="w">	</span><span class="sd">"""Test the strict pair cutoff before taking any reciprocal distances."""</span>
 	<span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">dist2</span><span class="p">)):</span>
-		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"WCA and cutoff LJ require finite pair distances"</span><span class="p">)</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Nonbonded interactions require finite pair distances"</span><span class="p">)</span>
 	<span class="k">return</span> <span class="p">(</span><span class="n">dist2</span> <span class="o">&lt;</span> <span class="n">radius</span> <span class="o">*</span> <span class="n">radius</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">sigma</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">eps1</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">eps2</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
 
 
@@ -1058,16 +1066,16 @@
 <div class="viewcode-block" id="configure_verlet">
 <a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.configure_verlet">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">configure_verlet</span><span class="p">(</span><span class="n">interactions</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
-<span class="w">	</span><span class="sd">"""Configure the search for WCA or cutoff LJ on initialization and restart.</span>
+<span class="w">	</span><span class="sd">"""Configure the search for finite-range pair terms on initialization and restart.</span>
 
 <span class="sd">	The skin is an absolute distance in Å, independent of the cutoff units.</span>
 <span class="sd">	The box manages its own hard-sphere list, even without pair forces.</span>
 <span class="sd">	Other interactions and HI retain their original geometry. See :ref:`verlet`.</span>
 <span class="sd">	"""</span>
 	<span class="n">skin</span> <span class="o">=</span> <span class="n">verlet_skin</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-	<span class="n">finite</span> <span class="o">=</span> <span class="p">[</span><span class="n">term</span> <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">interactions</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">term</span><span class="p">,</span> <span class="n">_FiniteRangeInteractions</span><span class="p">)]</span>
+	<span class="n">finite</span> <span class="o">=</span> <span class="p">[</span><span class="n">term</span> <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">interactions</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">term</span><span class="p">,</span> <span class="n">_PairInteractions</span><span class="p">)</span> <span class="ow">and</span> <span class="n">term</span><span class="o">.</span><span class="n">finite_range</span><span class="p">]</span>
 	<span class="k">if</span> <span class="n">skin</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">finite</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"check_overlaps"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"verlet_skin requires overlap checks, WCA or an enabled Lennard-Jones cutoff"</span><span class="p">)</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"verlet_skin requires overlap checks, WCA or a finite LJ or colloid cutoff"</span><span class="p">)</span>
 	<span class="k">if</span> <span class="n">skin</span> <span class="ow">and</span> <span class="s2">"box_length"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
 		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"verlet_skin requires box_length"</span><span class="p">)</span>
 	<span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">finite</span><span class="p">:</span>
@@ -1075,8 +1083,8 @@
 
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">_FiniteRangeInteractions</span><span class="p">(</span><span class="n">Interactions</span><span class="p">):</span>
-<span class="w">	</span><span class="sd">"""Share the block traversal of WCA and LJ with a physical cutoff.</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_PairInteractions</span><span class="p">(</span><span class="n">Interactions</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Share the block traversal of WCA, cutoff LJ and colloidal spheres.</span>
 
 <span class="sd">	Subclasses supply the pair radius and a joint energy and force kernel.</span>
 <span class="sd">	Both searches pass active pairs in the same order to the same kernel.</span>
@@ -1084,23 +1092,31 @@
 
 	<span class="n">verlet</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Also applies to checkpoints written before this option.</span>
 	<span class="n">_rows</span> <span class="o">=</span> <span class="mi">128</span>
+	<span class="n">finite_range</span> <span class="o">=</span> <span class="kc">True</span>
+	<span class="n">_sites</span> <span class="o">=</span> <span class="nb">staticmethod</span><span class="p">(</span><span class="n">_lj_sites</span><span class="p">)</span>
 
 	<span class="k">def</span><span class="w"> </span><span class="nf">_compute_2B_nonbonded_force_and_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span>
 	                                           <span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">F</span><span class="p">):</span>
 		<span class="n">forces</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verlet</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
 			<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accumulate_verlet</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">,</span> <span class="n">immobile_beads</span><span class="p">,</span> <span class="n">forces</span><span class="p">)</span>
-		<span class="n">mobile</span> <span class="o">=</span> <span class="n">_lj_sites</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">)</span>
+		<span class="n">mobile</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sites</span><span class="p">(</span><span class="n">mobile_beads</span><span class="p">)</span>
 		<span class="n">energy</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accumulate</span><span class="p">(</span><span class="n">pointers_mobile</span><span class="p">,</span> <span class="n">forces</span><span class="p">,</span> <span class="n">mobile</span><span class="p">)</span>
 		<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">):</span>
-			<span class="n">fixed</span> <span class="o">=</span> <span class="n">_lj_sites</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">)</span>
+			<span class="n">fixed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sites</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">)</span>
 			<span class="n">energy</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accumulate</span><span class="p">(</span><span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">forces</span><span class="p">,</span> <span class="n">mobile</span><span class="p">,</span> <span class="n">fixed</span><span class="p">)</span>
 		<span class="k">return</span> <span class="n">energy</span>
 
-	<span class="k">def</span><span class="w"> </span><span class="nf">_apply_pairs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">forces</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">fixed</span><span class="p">):</span>
-<span class="w">		</span><span class="sd">"""Accumulate repeated row indices in the order of the dense reference."""</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_pair_terms</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist2</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Mix LJ sites only for pairs that passed the distance test."""</span>
+		<span class="n">sigma</span> <span class="o">=</span> <span class="n">first</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">second</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+		<span class="n">epsilon</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">first</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">second</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="p">])</span>
 		<span class="n">alpha</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">[</span><span class="s2">"lennard_jones_alpha"</span><span class="p">]</span>
-		<span class="n">coeff</span><span class="p">,</span> <span class="n">u</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_terms</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">alpha</span><span class="p">)</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_terms</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">alpha</span><span class="p">)</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_apply_pairs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">forces</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">dist2</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">fixed</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Accumulate repeated row indices in the order of the dense reference."""</span>
+		<span class="n">coeff</span><span class="p">,</span> <span class="n">u</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pair_terms</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span>
 		<span class="n">force</span> <span class="o">=</span> <span class="n">coeff</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">p</span>
 		<span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">forces</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">force</span><span class="p">)</span>
 		<span class="k">if</span> <span class="ow">not</span> <span class="n">fixed</span><span class="p">:</span>
@@ -1110,7 +1126,8 @@
 	<span class="k">def</span><span class="w"> </span><span class="nf">_accumulate_verlet</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mobile</span><span class="p">,</span> <span class="n">fixed</span><span class="p">,</span> <span class="n">forces</span><span class="p">):</span>
 <span class="w">		</span><span class="sd">"""Recheck the exact cutoff on current vectors, including on frozen HI steps."""</span>
 		<span class="n">beads</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">mobile</span><span class="p">)</span> <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="n">fixed</span><span class="p">)</span>
-		<span class="n">radii</span><span class="p">,</span> <span class="n">eps</span> <span class="o">=</span> <span class="n">_lj_sites</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>
+		<span class="n">sites</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sites</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>
+		<span class="n">radii</span><span class="p">,</span> <span class="n">eps</span> <span class="o">=</span> <span class="n">sites</span>
 		<span class="c1"># All supported cutoff laws are additive, including a constant</span>
 		<span class="c1"># cutoff in Å. A zero well depth disables this site for the search.</span>
 		<span class="n">reach</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">eps</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_radius</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">radii</span><span class="p">),</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
@@ -1123,15 +1140,15 @@
 			<span class="k">if</span> <span class="ow">not</span> <span class="n">active</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
 				<span class="k">continue</span>
 			<span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="o">=</span> <span class="n">i</span><span class="p">[</span><span class="n">active</span><span class="p">],</span> <span class="n">j</span><span class="p">[</span><span class="n">active</span><span class="p">]</span>
-			<span class="n">epsilon</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">eps</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">eps</span><span class="p">[</span><span class="n">j</span><span class="p">])</span>
 			<span class="n">energy</span><span class="p">[</span><span class="n">is_fixed</span><span class="p">]</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_pairs</span><span class="p">(</span>
-				<span class="n">forces</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="n">active</span><span class="p">],</span> <span class="n">dist2</span><span class="p">[</span><span class="n">active</span><span class="p">],</span> <span class="n">sigma</span><span class="p">[</span><span class="n">active</span><span class="p">],</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">is_fixed</span><span class="p">)</span>
+				<span class="n">forces</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="n">active</span><span class="p">],</span> <span class="n">dist2</span><span class="p">[</span><span class="n">active</span><span class="p">],</span> <span class="n">sites</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">is_fixed</span><span class="p">)</span>
 		<span class="k">return</span> <span class="n">energy</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">energy</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 
 	<span class="k">def</span><span class="w"> </span><span class="nf">_accumulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pointers</span><span class="p">,</span> <span class="n">forces</span><span class="p">,</span> <span class="n">mobile</span><span class="p">,</span> <span class="n">fixed</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">		</span><span class="sd">"""Visit only j &lt; i for mobile pairs and all columns for mobile–fixed pairs."""</span>
 		<span class="n">radii</span><span class="p">,</span> <span class="n">eps</span> <span class="o">=</span> <span class="n">mobile</span>
-		<span class="n">other_radii</span><span class="p">,</span> <span class="n">other_eps</span> <span class="o">=</span> <span class="n">mobile</span> <span class="k">if</span> <span class="n">fixed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">fixed</span>
+		<span class="n">other</span> <span class="o">=</span> <span class="n">mobile</span> <span class="k">if</span> <span class="n">fixed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">fixed</span>
+		<span class="n">other_radii</span><span class="p">,</span> <span class="n">other_eps</span> <span class="o">=</span> <span class="n">other</span>
 		<span class="n">energy</span> <span class="o">=</span> <span class="mf">0.0</span>
 		<span class="c1"># Bound temporary storage to a strip of the existing displacement matrix.</span>
 		<span class="n">rows</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span>
@@ -1149,13 +1166,12 @@
 			<span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">active</span><span class="p">)</span>
 			<span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
 				<span class="k">continue</span>
-			<span class="n">epsilon</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">eps</span><span class="p">[</span><span class="n">start</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">other_eps</span><span class="p">[</span><span class="n">j</span><span class="p">])</span>
 			<span class="n">energy</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_pairs</span><span class="p">(</span><span class="n">forces</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">],</span> <span class="n">dist2</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">],</span>
-			                            <span class="n">sigma</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">],</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">fixed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>
+			                            <span class="n">mobile</span><span class="p">,</span> <span class="n">other</span><span class="p">,</span> <span class="n">fixed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>
 		<span class="k">return</span> <span class="n">energy</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">_WCAInteractions</span><span class="p">(</span><span class="n">_FiniteRangeInteractions</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_WCAInteractions</span><span class="p">(</span><span class="n">_PairInteractions</span><span class="p">):</span>
 <span class="w">	</span><span class="sd">"""Keep the LJ minimum as the intrinsic WCA cutoff, including on restart."""</span>
 
 	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">alpha</span><span class="p">):</span>
@@ -1174,11 +1190,9 @@
 	<span class="k">return</span> <span class="n">length</span> <span class="o">*</span> <span class="n">sigma</span> <span class="k">if</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"unit"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"sigma"</span> <span class="k">else</span> <span class="n">length</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_check_lj_range</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">box_length</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">):</span>
-<span class="w">	</span><span class="sd">"""Warn if two images of an interacting site could be within range."""</span>
-	<span class="n">radii</span><span class="p">,</span> <span class="n">eps</span> <span class="o">=</span> <span class="n">_lj_sites</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>
-	<span class="k">if</span> <span class="n">box_length</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-		<span class="k">return</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_pair_range</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">box_length</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">label</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Check the cutoff for the largest pair with a mobile endpoint."""</span>
+	<span class="n">radii</span><span class="p">,</span> <span class="n">eps</span> <span class="o">=</span> <span class="n">sites</span>
 	<span class="c1"># Only pairs with a mobile endpoint can contribute. A site with zero</span>
 	<span class="c1"># well depth must not set the largest required minimum-image distance.</span>
 	<span class="n">mobile</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span> <span class="k">if</span> <span class="n">b</span><span class="o">.</span><span class="n">mobile</span> <span class="ow">and</span> <span class="n">eps</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
@@ -1189,8 +1203,10 @@
 	<span class="k">if</span> <span class="n">partner</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
 		<span class="k">return</span>
 	<span class="n">sigma</span> <span class="o">=</span> <span class="n">radii</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">partner</span>
-	<span class="k">if</span> <span class="n">sigma</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">_lj_length</span><span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">box_length</span> <span class="o">/</span> <span class="mi">2</span><span class="p">:</span>
-		<span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">"LJ cutoff exceeds half the box length for at least one pair. "</span>
+	<span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"colloid"</span> <span class="ow">and</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"distance"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">sigma</span><span class="p">:</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"colloid cutoff must exceed the sum of material radii for every interacting pair"</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">box_length</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">sigma</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">_lj_length</span><span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">box_length</span> <span class="o">/</span> <span class="mi">2</span><span class="p">:</span>
+		<span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> cutoff exceeds half the box length for at least one pair. "</span>
 		              <span class="s2">"Only the nearest periodic image contributes."</span><span class="p">,</span> <span class="ne">RuntimeWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 
 
@@ -1223,20 +1239,115 @@
 	<span class="k">elif</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"switch"</span><span class="p">:</span>
 		<span class="n">rc</span> <span class="o">=</span> <span class="n">_lj_length</span><span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">)</span>
 		<span class="n">start</span> <span class="o">=</span> <span class="n">_lj_length</span><span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">,</span> <span class="s2">"switch_from"</span><span class="p">)</span>
-		<span class="n">width</span> <span class="o">=</span> <span class="n">rc</span> <span class="o">-</span> <span class="n">start</span>
-		<span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">width</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">):</span>
-			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"LJ switching endpoints coincide at this pair's precision"</span><span class="p">)</span>
-		<span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2</span><span class="p">)</span>
-		<span class="c1"># Compute both endpoint distances directly. Factoring the quintic</span>
-		<span class="c1"># in powers of (rc - r) preserves the small energy near the cutoff.</span>
-		<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">r</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">/</span> <span class="n">width</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-		<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">rc</span> <span class="o">-</span> <span class="n">r</span><span class="p">)</span> <span class="o">/</span> <span class="n">width</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-		<span class="n">switch</span> <span class="o">=</span> <span class="n">y</span><span class="o">**</span><span class="mi">3</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="mf">3.0</span><span class="o">*</span><span class="n">x</span> <span class="o">+</span> <span class="mf">6.0</span><span class="o">*</span><span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="p">)</span>
-		<span class="n">slope</span> <span class="o">=</span> <span class="o">-</span><span class="mf">30.0</span> <span class="o">*</span> <span class="n">x</span><span class="o">*</span><span class="n">x</span> <span class="o">*</span> <span class="n">y</span><span class="o">*</span><span class="n">y</span> <span class="o">/</span> <span class="n">width</span>
-		<span class="c1"># The pointer points from bead 1 to 2, so F1 = (S U)' * pointer / r.</span>
-		<span class="n">coeff</span> <span class="o">=</span> <span class="n">switch</span> <span class="o">*</span> <span class="n">coeff</span> <span class="o">+</span> <span class="n">slope</span> <span class="o">*</span> <span class="n">energy</span> <span class="o">/</span> <span class="n">r</span>
-		<span class="n">energy</span> <span class="o">=</span> <span class="n">switch</span> <span class="o">*</span> <span class="n">energy</span>
+		<span class="k">return</span> <span class="n">_switch_terms</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2</span><span class="p">),</span> <span class="n">start</span><span class="p">,</span> <span class="n">rc</span><span class="p">,</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span><span class="p">)</span>
 	<span class="k">return</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_switch_terms</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">rc</span><span class="p">,</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Apply the quintic potential switch and its product-rule derivative."""</span>
+	<span class="n">width</span> <span class="o">=</span> <span class="n">rc</span> <span class="o">-</span> <span class="n">start</span>
+	<span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">width</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">):</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The switching endpoints coincide at this pair's precision"</span><span class="p">)</span>
+	<span class="c1"># Compute both endpoint distances directly. Factoring the quintic</span>
+	<span class="c1"># in powers of (rc - r) preserves the small energy near the cutoff.</span>
+	<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">r</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">/</span> <span class="n">width</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+	<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">rc</span> <span class="o">-</span> <span class="n">r</span><span class="p">)</span> <span class="o">/</span> <span class="n">width</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+	<span class="n">switch</span> <span class="o">=</span> <span class="n">y</span><span class="o">**</span><span class="mi">3</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="mf">3.0</span><span class="o">*</span><span class="n">x</span> <span class="o">+</span> <span class="mf">6.0</span><span class="o">*</span><span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="p">)</span>
+	<span class="n">slope</span> <span class="o">=</span> <span class="o">-</span><span class="mf">30.0</span> <span class="o">*</span> <span class="n">x</span><span class="o">*</span><span class="n">x</span> <span class="o">*</span> <span class="n">y</span><span class="o">*</span><span class="n">y</span> <span class="o">/</span> <span class="n">width</span>
+	<span class="c1"># The pointer points from bead 1 to 2, so F1 = (S U)' * pointer / r.</span>
+	<span class="n">coeff</span> <span class="o">=</span> <span class="n">switch</span> <span class="o">*</span> <span class="n">coeff</span> <span class="o">+</span> <span class="n">slope</span> <span class="o">*</span> <span class="n">energy</span> <span class="o">/</span> <span class="n">r</span>
+	<span class="n">energy</span> <span class="o">=</span> <span class="n">switch</span> <span class="o">*</span> <span class="n">energy</span>
+	<span class="k">return</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_colloid_sites</span><span class="p">(</span><span class="n">beads</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Use the material radii. All sites participate, even for zero epsilon_LJ."""</span>
+	<span class="n">radii</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="n">b</span><span class="o">.</span><span class="n">hard_core_radius</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">radii</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">radii</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">):</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"colloid requires finite positive material radii (half the LJ diameters)"</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">radii</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">radii</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_colloid_terms</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Apply one common cutoff to the sum of the active sphere integrals."""</span>
+	<span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2</span><span class="p">)</span>
+	<span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span> <span class="o">=</span> <span class="n">_sphere_terms</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
+	<span class="n">cutoff</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cutoff"</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">cutoff</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+		<span class="n">rc</span> <span class="o">=</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"distance"</span><span class="p">]</span>
+		<span class="k">if</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"method"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"shift"</span><span class="p">:</span>
+			<span class="n">_</span><span class="p">,</span> <span class="n">offset</span> <span class="o">=</span> <span class="n">_sphere_terms</span><span class="p">(</span><span class="n">rc</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
+			<span class="n">energy</span> <span class="o">=</span> <span class="n">energy</span> <span class="o">-</span> <span class="n">offset</span>
+		<span class="k">elif</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"method"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"switch"</span><span class="p">:</span>
+			<span class="k">return</span> <span class="n">_switch_terms</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"switch_from"</span><span class="p">],</span> <span class="n">rc</span><span class="p">,</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_colloid_pair</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">colloid</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Use the batched kernel for a single pair, including its domain checks."""</span>
+	<span class="n">model</span> <span class="o">=</span> <span class="n">colloid_options</span><span class="p">({</span><span class="s2">"colloid"</span><span class="p">:</span> <span class="n">colloid</span><span class="p">})</span>
+	<span class="n">radii</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_colloid_sites</span><span class="p">([</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">])</span>
+	<span class="n">dist2</span> <span class="o">=</span> <span class="n">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer</span><span class="p">)</span>
+	<span class="n">rc</span> <span class="o">=</span> <span class="n">model</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">][</span><span class="s2">"distance"</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"cutoff"</span> <span class="ow">in</span> <span class="n">model</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span>
+	<span class="k">if</span> <span class="n">rc</span> <span class="o">&lt;=</span> <span class="n">radii</span><span class="o">.</span><span class="n">sum</span><span class="p">():</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"colloid cutoff must exceed the sum of material radii"</span><span class="p">)</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">_within_cutoff</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">radii</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="mf">1.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="n">rc</span><span class="p">):</span>
+		<span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="mf">0.</span>
+	<span class="n">coeff</span><span class="p">,</span> <span class="n">u</span> <span class="o">=</span> <span class="n">_colloid_terms</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">dist2</span><span class="p">]),</span> <span class="n">radii</span><span class="p">[:</span><span class="mi">1</span><span class="p">],</span> <span class="n">radii</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">model</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">coeff</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">pointer</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">u</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+
+<div class="viewcode-block" id="colloid_energy">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.colloid_energy">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">colloid_energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">colloid</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the selected volume-integrated LJ energy of two solid spheres.</span>
+
+<span class="sd">	:param bead1: First bead. Its material radius is ``hard_core_radius`` in Å.</span>
+<span class="sd">	:param bead2: Second bead, with an independent material radius.</span>
+<span class="sd">	:param pointer: Minimum-image vector from bead 1 to bead 2 in Å.</span>
+<span class="sd">	:param dict colloid: The :ref:`colloid` settings, including the Hamaker</span>
+<span class="sd">	    constant in the simulation's energy unit. Repulsion requires the</span>
+<span class="sd">	    microscopic LJ length ``sigma`` in Å.</span>
+<span class="sd">	:raises ValueError: The model is invalid or the surface gap is nonpositive.</span>
+
+<span class="sd">	The default combines exact Hamaker attraction with the leading small-gap</span>
+<span class="sd">	repulsion. Set ``repulsion`` to ``"exact"`` for the full integral or</span>
+<span class="sd">	``"none"`` for attraction alone. Neither term depends on ``epsilon_LJ``.</span>
+<span class="sd">	"""</span>
+	<span class="k">return</span> <span class="n">_colloid_pair</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">colloid</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="colloid_force">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.colloid_force">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">colloid_force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">colloid</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the force on bead 1 in energy units per Å.</span>
+
+<span class="sd">	Arguments follow :func:`colloid_energy`. The vector points along</span>
+<span class="sd">	``pointer`` for attraction and opposite to it for repulsion. The</span>
+<span class="sd">	derivative includes the potential switch when one is requested.</span>
+<span class="sd">	"""</span>
+	<span class="k">return</span> <span class="n">_colloid_pair</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">colloid</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_ColloidInteractions</span><span class="p">(</span><span class="n">_PairInteractions</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Pass the two individual radii to the same kernel for both searches."""</span>
+
+	<span class="n">_sites</span> <span class="o">=</span> <span class="nb">staticmethod</span><span class="p">(</span><span class="n">_colloid_sites</span><span class="p">)</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
+		<span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">colloid_force</span><span class="p">,</span> <span class="n">colloid_energy</span><span class="p">,</span> <span class="p">{</span><span class="s2">"colloid"</span><span class="p">:</span> <span class="n">model</span><span class="p">})</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">finite_range</span> <span class="o">=</span> <span class="s2">"cutoff"</span> <span class="ow">in</span> <span class="n">model</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_radius</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sigma</span><span class="p">):</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">finite_range</span><span class="p">:</span>
+			<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">[</span><span class="s2">"colloid"</span><span class="p">][</span><span class="s2">"cutoff"</span><span class="p">][</span><span class="s2">"distance"</span><span class="p">]</span>
+		<span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_pair_terms</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist2</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">):</span>
+		<span class="k">return</span> <span class="n">_colloid_terms</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">first</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">],</span> <span class="n">second</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">j</span><span class="p">],</span>
+		                      <span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">[</span><span class="s2">"colloid"</span><span class="p">])</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_lj_cutoff_pair</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">six</span><span class="p">,</span> <span class="n">twelve</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">):</span>
@@ -1253,7 +1364,7 @@
 	<span class="k">return</span> <span class="n">coeff</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">pointer</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">u</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">_LJCutoffInteractions</span><span class="p">(</span><span class="n">_FiniteRangeInteractions</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_LJCutoffInteractions</span><span class="p">(</span><span class="n">_PairInteractions</span><span class="p">):</span>
 <span class="w">	</span><span class="sd">"""Use the same selected LJ powers for the two callbacks and the block evaluator."""</span>
 
 	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">six</span><span class="p">,</span> <span class="n">twelve</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">):</span>
@@ -1531,7 +1642,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit c11c43f7).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 87337cd9).
       </span></p>
   </div>
 

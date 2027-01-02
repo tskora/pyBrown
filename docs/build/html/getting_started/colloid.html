@@ -1,0 +1,314 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colloidal spheres &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Verlet neighbor lists" href="verlet.html" />
+    <link rel="prev" title="Weeks–Chandler–Andersen repulsion" href="wca.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lj_cutoff.html">Lennard-Jones cutoffs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Colloidal spheres</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#two-sphere-example">Two-sphere example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#choosing-the-terms">Choosing the terms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#energy-and-force">Energy and force</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#range-and-restarts">Range and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#python-check">Python check</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="verlet.html">Verlet neighbor lists</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cosine_angle.html">Cosine angles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dihedrals.html">Harmonic and periodic dihedrals</a></li>
+<li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Colloidal spheres</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/getting_started/colloid.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="colloidal-spheres">
+<span id="colloid"></span><h1>Colloidal spheres<a class="headerlink" href="#colloidal-spheres" title="Link to this heading"></a></h1>
+<p>Use <code class="docutils literal notranslate"><span class="pre">colloid</span></code> to integrate a microscopic 12–6 Lennard-Jones potential
+over two homogeneous solid spheres. Their radii may differ. The default
+combines exact Hamaker attraction with the leading small-gap repulsion.
+For the full volume integral at all separations, set <code class="docutils literal notranslate"><span class="pre">repulsion</span></code> to
+<code class="docutils literal notranslate"><span class="pre">&quot;exact&quot;</span></code>. Both choices use analytical forces.</p>
+<section id="two-sphere-example">
+<h2>Two-sphere example<a class="headerlink" href="#two-sphere-example" title="Link to this heading"></a></h2>
+<p>Download <a class="reference download internal" download="" href="../_downloads/66bdf6d9d146e3f0582c6ce56b346150/colloid.str"><code class="xref download docutils literal notranslate"><span class="pre">colloid.str</span></code></a> and
+<a class="reference download internal" download="" href="../_downloads/9692803a68b009d3e8fc490d2a302aac/colloid.json"><code class="xref download docutils literal notranslate"><span class="pre">colloid.json</span></code></a> into one directory.
+Run <code class="docutils literal notranslate"><span class="pre">BD.py</span> <span class="pre">colloid.json</span></code> there. The first energy in <code class="docutils literal notranslate"><span class="pre">colloid.enr</span></code> should
+be approximately −0.517809 kcal/mol. The parameters illustrate the units
+and are not fitted to a particular material.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sub A 1 -26 0 0 20 0 40 0 1
+sub B 2  26 0 0 30 0 60 0 1
+</pre></div>
+</div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"input_str_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"colloid.str"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"output_xyz_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"colloid.xyz"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"output_enr_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"colloid.enr"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"enr_write_freq"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"energy_unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kcal/mol"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"colloid"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"hamaker"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"sigma"</span><span class="p">:</span><span class="w"> </span><span class="mf">3.4</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"repulsion"</span><span class="p">:</span><span class="w"> </span><span class="s2">"leading"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"box_length"</span><span class="p">:</span><span class="w"> </span><span class="mf">200.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"T"</span><span class="p">:</span><span class="w"> </span><span class="mf">298.15</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"viscosity"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.01</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dt"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.001</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"number_of_steps"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"check_overlaps"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The material radii <span class="math notranslate nohighlight">\(R_i,R_j\)</span> are half the <code class="docutils literal notranslate"><span class="pre">2r</span></code> entries in the
+<a class="reference internal" href="preparing_input.html#preparing-input"><span class="std std-ref">structure file</span></a>, here 20 and 30 Å. The centers
+are 52 Å apart, giving a surface gap <span class="math notranslate nohighlight">\(h=2\)</span> Å. The separate
+hydrodynamic radius <code class="docutils literal notranslate"><span class="pre">a</span></code> determines mobility and hard-sphere contacts.
+The material radius is stored in <code class="docutils literal notranslate"><span class="pre">Bead.hard_core_radius</span></code> in Python.</p>
+</section>
+<section id="choosing-the-terms">
+<h2>Choosing the terms<a class="headerlink" href="#choosing-the-terms" title="Link to this heading"></a></h2>
+<p>The same JSON object works in <code class="docutils literal notranslate"><span class="pre">BD.py</span></code> and <code class="docutils literal notranslate"><span class="pre">BD-NAM.py</span></code>. Omit <code class="docutils literal notranslate"><span class="pre">colloid</span></code>
+to disable the model. Leave <code class="docutils literal notranslate"><span class="pre">wca</span></code>, <code class="docutils literal notranslate"><span class="pre">lennard_jones_6</span></code> and
+<code class="docutils literal notranslate"><span class="pre">lennard_jones_12</span></code> off and omit <code class="docutils literal notranslate"><span class="pre">lennard_jones_cutoff</span></code>.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">hamaker</span></code> is a positive effective Hamaker constant <span class="math notranslate nohighlight">\(A\)</span> common
+to all pairs, in the chosen <code class="docutils literal notranslate"><span class="pre">energy_unit</span></code>. For microscopic well depth
+<span class="math notranslate nohighlight">\(\epsilon\)</span>, length <span class="math notranslate nohighlight">\(\sigma\)</span> and uniform site number densities
+<span class="math notranslate nohighlight">\(\rho_i,\rho_j\)</span>, the convention is
+<span class="math notranslate nohighlight">\(A=4\pi^2\epsilon\rho_i\rho_j\sigma^6\)</span>. The two <code class="docutils literal notranslate"><span class="pre">epsilon_LJ</span></code>
+values in the structure file and <code class="docutils literal notranslate"><span class="pre">lennard_jones_alpha</span></code> have no effect.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sigma</span></code> is the positive <strong>microscopic</strong> LJ length in Å, here 3.4 Å.
+It is independent of both sphere diameters. It is required for repulsion.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">attraction</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">true</span></code>. Set it to <code class="docutils literal notranslate"><span class="pre">false</span></code> for repulsion alone.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">repulsion</span></code> accepts <code class="docutils literal notranslate"><span class="pre">&quot;leading&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;exact&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>.
+To use Hamaker attraction alone, specify
+<code class="docutils literal notranslate"><span class="pre">&quot;colloid&quot;:</span> <span class="pre">{&quot;hamaker&quot;:</span> <span class="pre">1.0,</span> <span class="pre">&quot;repulsion&quot;:</span> <span class="pre">&quot;none&quot;}</span></code>.
+Keep at least one term enabled.</p></li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Both material radii must be positive. The potential is singular at
+contact and requires <span class="math notranslate nohighlight">\(h&gt;0\)</span> at each force evaluation. An invalid
+gap raises an error. For hard spheres, choose contact radii and an
+overlap threshold that keep the material surfaces apart. Bonds may
+exclude hard-sphere checks while still contributing a colloidal pair.
+Check convergence with decreasing timestep, especially near contact.
+Pure Hamaker attraction needs a separate mechanism to maintain a
+minimum gap.</p>
+</div>
+</section>
+<section id="energy-and-force">
+<h2>Energy and force<a class="headerlink" href="#energy-and-force" title="Link to this heading"></a></h2>
+<p>Let <span class="math notranslate nohighlight">\(r\)</span> be the minimum-image center distance. Define</p>
+<div class="math notranslate nohighlight">
+\[s=R_i+R_j,\quad d=R_i-R_j,\quad p=R_iR_j,\quad h=r-s,\]</div>
+<div class="math notranslate nohighlight">
+\[X=h(r+s),\qquad Y=X+4p.\]</div>
+<p>The exact integral of the attractive term is</p>
+<div class="math notranslate nohighlight">
+\[U_6(r)=-\frac{A}{6}
+  \left[\frac{2p}{X}+\frac{2p}{Y}+\ln\frac{X}{Y}\right],
+\qquad \frac{U_6'(r)}{r}=\frac{A}{6}\frac{(4p)^3}{X^2Y^2}.\]</div>
+<p>The leading repulsion for <span class="math notranslate nohighlight">\(h\ll\min(R_i,R_j)\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[U_{12}^{\mathrm{leading}}(r)=\frac{A\sigma^6}{1260}\frac{p}{s h^7},
+\qquad (U_{12}^{\mathrm{leading}})'(r)=-\frac{7}{h}U_{12}^{\mathrm{leading}}(r).\]</div>
+<p>The approximation uses this expression at every active separation.
+It decays as <span class="math notranslate nohighlight">\(r^{-7}\)</span> far away. The exact repulsion decays as
+<span class="math notranslate nohighlight">\(r^{-12}\)</span>. For the example above, the leading term gives
+0.114941 kcal/mol of repulsion, compared with 0.107475 kcal/mol for
+the exact integral. These numbers refer to the repulsion alone.</p>
+<p>The full repulsive integral also has a closed form. Define</p>
+<div class="math notranslate nohighlight">
+\[G(t,q) = \frac{r^2-7rt+6t^2+30q}{(r-t)^7}
+       + \frac{r^2+7rt+6t^2+30q}{(r+t)^7}.\]</div>
+<p>Then</p>
+<div class="math notranslate nohighlight">
+\[U_{12}^{\mathrm{exact}}(r) = \frac{A\sigma^6}{37800r}
+\left[G(s,p)-G(d,-p)\right].\]</div>
+<p>For a vector <span class="math notranslate nohighlight">\(\mathbf r_{ij}\)</span> from bead i to j, the force on i is
+<span class="math notranslate nohighlight">\(\mathbf F_i=U'(r)\mathbf r_{ij}/r\)</span>. A mobile partner receives
+the opposite force. Pairs of two fixed beads are omitted.</p>
+<p>The implementation avoids cancellation for distant spheres. It evaluates
+the Hamaker bracket as an odd series in <span class="math notranslate nohighlight">\(2p/(X+2p)\)</span> when that ratio
+is small. For exact repulsion it uses an equivalent polynomial obtained
+by applying the three-dimensional Laplacian three times, using
+<span class="math notranslate nohighlight">\((\nabla^2)^3 r^{-6}=151200 r^{-12}\)</span>. At large distances the exact
+terms approach <span class="math notranslate nohighlight">\(-16 A p^3/(9r^6)\)</span> and <span class="math notranslate nohighlight">\(16 A \sigma^6 p^3/(9r^{12})\)</span>.</p>
+<p>These expressions follow R. Everaers and M. R. Ejtehadi,
+<a class="reference external" href="https://doi.org/10.1103/PhysRevE.67.041710">Phys. Rev. E 67, 041710 (2003)</a>,
+Eqs. (16)–(19) in the <a class="reference external" href="https://arxiv.org/abs/cond-mat/0306096">preprint</a>.
+The model assumes smooth surfaces and includes no roughness correction.</p>
+</section>
+<section id="range-and-restarts">
+<h2>Range and restarts<a class="headerlink" href="#range-and-restarts" title="Link to this heading"></a></h2>
+<p>By default every eligible pair contributes through its nearest periodic
+image. To limit the range, add a <code class="docutils literal notranslate"><span class="pre">cutoff</span></code> inside <code class="docutils literal notranslate"><span class="pre">colloid</span></code>. For example,
+the following settings retain the full potential to 65 Å and switch it
+smoothly to zero at 75 Å.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"colloid"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"hamaker"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"sigma"</span><span class="p">:</span><span class="w"> </span><span class="mf">3.4</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"repulsion"</span><span class="p">:</span><span class="w"> </span><span class="s2">"exact"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"cutoff"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"switch"</span><span class="p">,</span><span class="w"> </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"angstrom"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"switch_from"</span><span class="p">:</span><span class="w"> </span><span class="mf">65.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"distance"</span><span class="p">:</span><span class="w"> </span><span class="mf">75.0</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"verlet_skin"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.0</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The <a class="reference internal" href="lj_cutoff.html#lj-cutoffs"><span class="std std-ref">cutoff methods</span></a> <code class="docutils literal notranslate"><span class="pre">truncate</span></code>, <code class="docutils literal notranslate"><span class="pre">shift</span></code> and <code class="docutils literal notranslate"><span class="pre">switch</span></code>
+apply to the sum of the enabled terms. All cutoff distances are measured
+<strong>center to center in Å</strong>. The cutoff must exceed <span class="math notranslate nohighlight">\(R_i+R_j\)</span> for
+every interacting pair. Keep it at or below half the box length to avoid
+multiple images in range. A finite cutoff enables optional <a class="reference internal" href="verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a>.
+An untruncated force still visits all pairs when the overlap checker uses
+a list. A restart can change the skin. Start a fresh run to change the
+potential or its cutoff.</p>
+</section>
+<section id="python-check">
+<h2>Python check<a class="headerlink" href="#python-check" title="Link to this heading"></a></h2>
+<p>The pair callbacks <a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.colloid_energy" title="pyBrown.interactions.colloid_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.interactions.colloid_energy()</span></code></a> and
+<a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.colloid_force" title="pyBrown.interactions.colloid_force"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.interactions.colloid_force()</span></code></a> take the inner dictionary.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.interactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">colloid_energy</span><span class="p">,</span> <span class="n">colloid_force</span>
+
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">Bead</span><span class="p">([</span><span class="o">-</span><span class="mf">26.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">20.</span><span class="p">),</span> <span class="n">Bead</span><span class="p">([</span><span class="mf">26.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">30.</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">r</span> <span class="o">-</span> <span class="n">a</span><span class="o">.</span><span class="n">r</span>
+<span class="n">model</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">hamaker</span><span class="o">=</span><span class="mf">1.</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">3.4</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">colloid_energy</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">model</span><span class="p">),</span> <span class="o">-</span><span class="mf">0.5178089327013928</span><span class="p">)</span>
+<span class="n">rep</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">attraction</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">repulsion</span><span class="o">=</span><span class="s2">"exact"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">colloid_energy</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">rep</span><span class="p">),</span> <span class="mf">0.1074745645179291</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">colloid_force</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">rep</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="wca.html" class="btn btn-neutral float-left" title="Weeks–Chandler–Andersen repulsion" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="verlet.html" class="btn btn-neutral float-right" title="Verlet neighbor lists" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 87337cd9).
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

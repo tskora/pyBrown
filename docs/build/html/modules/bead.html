@@ -52,6 +52,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/colloid.html">Colloidal spheres</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -161,8 +162,8 @@ because translations update the array in place and preserve its dtype.</p></li>
 <li><p><strong>hydrodynamic_radius</strong> (<em>float</em>) – Radius in Å used for mobility, hard-sphere
 contacts and wall tests. Stored as <code class="docutils literal notranslate"><span class="pre">a</span></code>.</p></li>
 <li><p><strong>label</strong> (<em>str</em>) – Species name used by reaction and immobilization rules.</p></li>
-<li><p><strong>hard_core_radius</strong> – Radius in Å used in the Lennard-Jones mixing rule.
-Defaults to the hydrodynamic radius.</p></li>
+<li><p><strong>hard_core_radius</strong> – Radius in Å used in the Lennard-Jones mixing rule
+and as the material radius in <a class="reference internal" href="../getting_started/colloid.html#colloid"><span class="std std-ref">Colloidal spheres</span></a>. Defaults to the hydrodynamic radius.</p></li>
 <li><p><strong>epsilon_LJ</strong> (<em>float</em>) – Lennard-Jones energy parameter in the selected energy unit.</p></li>
 <li><p><strong>mobile</strong> (<em>bool</em>) – Whether the bead can move under translation.</p></li>
 <li><p><strong>bead_id</strong> – Identifier used by structure records to refer to this bead.</p></li>
@@ -565,7 +566,7 @@ finite-step limitations.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit c11c43f7).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 87337cd9).
       </span></p>
   </div>
 

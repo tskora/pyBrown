@@ -24,7 +24,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Cosine angles" href="cosine_angle.html" />
-    <link rel="prev" title="Weeks–Chandler–Andersen repulsion" href="wca.html" /> 
+    <link rel="prev" title="Colloidal spheres" href="colloid.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -52,6 +52,7 @@
 <li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="colloid.html">Colloidal spheres</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Verlet neighbor lists</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#enabling-a-list">Enabling a list</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#when-the-list-changes">When the list changes</a></li>
@@ -110,7 +111,8 @@
              
   <section id="verlet-neighbor-lists">
 <span id="verlet"></span><h1>Verlet neighbor lists<a class="headerlink" href="#verlet-neighbor-lists" title="Link to this heading"></a></h1>
-<p>Use <code class="docutils literal notranslate"><span class="pre">verlet_skin</span></code> to reuse nearby pairs for <a class="reference internal" href="preparing_input.html#sphere-reflections"><span class="std std-ref">hard spheres</span></a>, <a class="reference internal" href="wca.html#wca"><span class="std std-ref">Weeks–Chandler–Andersen repulsion</span></a> and <a class="reference internal" href="lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones with a cutoff</span></a>. Each list stores indices. The simulation tests the current
+<p>Use <code class="docutils literal notranslate"><span class="pre">verlet_skin</span></code> to reuse nearby pairs for <a class="reference internal" href="preparing_input.html#sphere-reflections"><span class="std std-ref">hard spheres</span></a>, <a class="reference internal" href="wca.html#wca"><span class="std std-ref">Weeks–Chandler–Andersen repulsion</span></a> and finite-range <a class="reference internal" href="lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones</span></a> or <a class="reference internal" href="colloid.html#colloid"><span class="std std-ref">colloidal interactions</span></a>. Each list stores
+indices. The simulation tests the current
 geometry and the original physical cutoff on every query. This saves the
 most time when a small fraction of all pairs are within range.</p>
 <section id="enabling-a-list">
@@ -155,10 +157,10 @@ example gives a physical cutoff of 7.5 Å and a search radius of 8.5 Å.
 Between these distances the pair can be on the list and still contribute
 zero force and energy.</p>
 <p>Omit <code class="docutils literal notranslate"><span class="pre">verlet_skin</span></code> or set it to zero for the default full pair scan.
-A positive skin requires overlap checks, WCA or a finite LJ cutoff.
+A positive skin requires overlap checks, WCA or a finite LJ or colloid cutoff.
 With <code class="docutils literal notranslate"><span class="pre">check_overlaps</span></code> enabled, a separate hard-sphere list uses the
-same skin even when a force list is present. An untruncated LJ force
-still visits all pairs. All three LJ methods
+same skin even when a force list is present. Untruncated LJ and
+colloidal forces still visit all pairs. All three cutoff methods
 (<code class="docutils literal notranslate"><span class="pre">truncate</span></code>, <code class="docutils literal notranslate"><span class="pre">shift</span></code> and <code class="docutils literal notranslate"><span class="pre">switch</span></code>) support lists, including runs with
 only the attractive or repulsive term enabled.</p>
 </section>
@@ -301,7 +303,7 @@ final coordinates, final forces and draw counts outside the timed blocks.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="wca.html" class="btn btn-neutral float-left" title="Weeks–Chandler–Andersen repulsion" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="colloid.html" class="btn btn-neutral float-left" title="Colloidal spheres" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="cosine_angle.html" class="btn btn-neutral float-right" title="Cosine angles" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -309,7 +311,7 @@ final coordinates, final forces and draw counts outside the timed blocks.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit c11c43f7).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 87337cd9).
       </span></p>
   </div>
 

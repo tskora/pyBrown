@@ -48,6 +48,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/colloid.html">Colloidal spheres</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -161,27 +162,75 @@
 <span class="sd">    The switch starts and ends in the same units. The physical distances</span>
 <span class="sd">    for the ``sigma`` convention are resolved separately for each pair.</span>
 <span class="sd">    """</span>
+    <span class="n">_validate_cutoff</span><span class="p">(</span><span class="n">cutoff</span><span class="p">,</span> <span class="s2">"lennard_jones_cutoff"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"sigma"</span><span class="p">,</span> <span class="s2">"angstrom"</span><span class="p">))</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_validate_cutoff</span><span class="p">(</span><span class="n">cutoff</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">units</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Check a pair cutoff before resolving the lengths for individual pairs."""</span>
+    <span class="n">allowed_units</span> <span class="o">=</span> <span class="s2">" or "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">units</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cutoff</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lennard_jones_cutoff must be an object"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be an object"</span><span class="p">)</span>
     <span class="n">method</span> <span class="o">=</span> <span class="n">cutoff</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"method"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"truncate"</span><span class="p">,</span> <span class="s2">"shift"</span><span class="p">,</span> <span class="s2">"switch"</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lennard_jones_cutoff.method must be truncate, shift or switch"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">cutoff</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unit"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"sigma"</span><span class="p">,</span> <span class="s2">"angstrom"</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lennard_jones_cutoff.unit must be sigma or angstrom"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.method must be truncate, shift or switch"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">cutoff</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unit"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">units</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.unit must be </span><span class="si">{</span><span class="n">allowed_units</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">keys</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"distance"</span><span class="p">,</span> <span class="s2">"unit"</span><span class="p">,</span> <span class="s2">"method"</span><span class="p">}</span>
     <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"switch"</span><span class="p">:</span>
         <span class="n">keys</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"switch_from"</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">cutoff</span><span class="p">)</span> <span class="o">!=</span> <span class="n">keys</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lennard_jones_cutoff for </span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2"> requires exactly </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> for </span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2"> requires exactly </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"distance"</span><span class="p">,</span> <span class="s2">"switch_from"</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">cutoff</span><span class="p">:</span>
             <span class="n">value</span> <span class="o">=</span> <span class="n">cutoff</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Real</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lennard_jones_cutoff.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be a finite number"</span><span class="p">)</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be a finite number"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"distance"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lennard_jones_cutoff.distance must be positive"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.distance must be positive"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"switch"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"switch_from"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"distance"</span><span class="p">]:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lennard_jones_cutoff requires 0 &lt;= switch_from &lt; distance"</span><span class="p">)</span></div>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> requires 0 &lt;= switch_from &lt; distance"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="colloid_options">
+<a class="viewcode-back" href="../../modules/input.html#pyBrown.input.colloid_options">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">colloid_options</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Resolve the opt-in :ref:`colloid` model or return None for an ordinary run.</span>
+
+<span class="sd">    The effective Hamaker constant is common to all pairs. Repulsion</span>
+<span class="sd">    requires a separate microscopic LJ length. Return a fresh normalized</span>
+<span class="sd">    dictionary so restart checks can compare explicit and default settings.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="s2">"colloid"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"wca"</span><span class="p">,</span> <span class="s2">"lennard_jones_6"</span><span class="p">,</span> <span class="s2">"lennard_jones_12"</span><span class="p">))</span> <span class="ow">or</span> <span class="s2">"lennard_jones_cutoff"</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"colloid cannot be combined with WCA or standard Lennard-Jones terms"</span><span class="p">)</span>
+    <span class="n">opts</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"colloid"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">opts</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"colloid must be an object"</span><span class="p">)</span>
+    <span class="n">extra</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">opts</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"hamaker"</span><span class="p">,</span> <span class="s2">"sigma"</span><span class="p">,</span> <span class="s2">"attraction"</span><span class="p">,</span> <span class="s2">"repulsion"</span><span class="p">,</span> <span class="s2">"cutoff"</span><span class="p">}</span>
+    <span class="k">if</span> <span class="n">extra</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown colloid settings: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">extra</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">attraction</span> <span class="o">=</span> <span class="n">opts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"attraction"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+    <span class="n">repulsion</span> <span class="o">=</span> <span class="n">opts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"repulsion"</span><span class="p">,</span> <span class="s2">"leading"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">attraction</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"colloid.attraction must be true or false"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">repulsion</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"none"</span><span class="p">,</span> <span class="s2">"leading"</span><span class="p">,</span> <span class="s2">"exact"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"colloid.repulsion must be none, leading or exact"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">attraction</span> <span class="ow">and</span> <span class="n">repulsion</span> <span class="o">==</span> <span class="s2">"none"</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"colloid requires attraction or repulsion"</span><span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">attraction</span><span class="o">=</span><span class="n">attraction</span><span class="p">,</span> <span class="n">repulsion</span><span class="o">=</span><span class="n">repulsion</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"hamaker"</span><span class="p">,</span> <span class="s2">"sigma"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"sigma"</span> <span class="ow">and</span> <span class="n">repulsion</span> <span class="o">==</span> <span class="s2">"none"</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">opts</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">opts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Real</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"colloid.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be a finite positive number"</span><span class="p">)</span>
+        <span class="n">model</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"cutoff"</span> <span class="ow">in</span> <span class="n">opts</span><span class="p">:</span>
+        <span class="n">_validate_cutoff</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">],</span> <span class="s2">"colloid.cutoff"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"angstrom"</span><span class="p">,))</span>
+        <span class="n">model</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">model</span></div>
 
 
 
@@ -261,6 +310,7 @@
 <span class="sd">    (4, 3)</span>
 <span class="sd">    """</span>
     <span class="n">wca_prefactor</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">colloid_options</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="n">verlet_skin</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="k">if</span> <span class="s2">"lennard_jones_cutoff"</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
         <span class="n">validate_lj_cutoff</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"lennard_jones_cutoff"</span><span class="p">])</span>
@@ -533,7 +583,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit c11c43f7).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 87337cd9).
       </span></p>
   </div>
 

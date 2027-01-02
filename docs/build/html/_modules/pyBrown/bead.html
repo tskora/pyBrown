@@ -48,6 +48,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/colloid.html">Colloidal spheres</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -174,8 +175,8 @@
 <span class="sd">	:param float hydrodynamic_radius: Radius in Å used for mobility, hard-sphere</span>
 <span class="sd">	    contacts and wall tests. Stored as ``a``.</span>
 <span class="sd">	:param str label: Species name used by reaction and immobilization rules.</span>
-<span class="sd">	:param hard_core_radius: Radius in Å used in the Lennard-Jones mixing rule.</span>
-<span class="sd">	    Defaults to the hydrodynamic radius.</span>
+<span class="sd">	:param hard_core_radius: Radius in Å used in the Lennard-Jones mixing rule</span>
+<span class="sd">	    and as the material radius in :ref:`colloid`. Defaults to the hydrodynamic radius.</span>
 <span class="sd">	:param float epsilon_LJ: Lennard-Jones energy parameter in the selected energy unit.</span>
 <span class="sd">	:param bool mobile: Whether the bead can move under translation.</span>
 <span class="sd">	:param bead_id: Identifier used by structure records to refer to this bead.</span>
@@ -876,7 +877,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit c11c43f7).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 87337cd9).
       </span></p>
   </div>
 

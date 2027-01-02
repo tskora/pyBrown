@@ -51,6 +51,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/colloid.html">Colloidal spheres</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -67,6 +68,7 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Input</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.verlet_skin"><code class="docutils literal notranslate"><span class="pre">verlet_skin()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.validate_lj_cutoff"><code class="docutils literal notranslate"><span class="pre">validate_lj_cutoff()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.colloid_options"><code class="docutils literal notranslate"><span class="pre">colloid_options()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.lj_cutoff_options"><code class="docutils literal notranslate"><span class="pre">lj_cutoff_options()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.wca_prefactor"><code class="docutils literal notranslate"><span class="pre">wca_prefactor()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.normalize_simulation_options"><code class="docutils literal notranslate"><span class="pre">normalize_simulation_options()</span></code></a></li>
@@ -138,6 +140,15 @@ can adjust the buffer without repeating the stored physical model.</p>
 </dl>
 <p>The switch starts and ends in the same units. The physical distances
 for the <code class="docutils literal notranslate"><span class="pre">sigma</span></code> convention are resolved separately for each pair.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.input.colloid_options">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">colloid_options</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/input.html#colloid_options"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.input.colloid_options" title="Link to this definition"></a></dt>
+<dd><p>Resolve the opt-in <a class="reference internal" href="../getting_started/colloid.html#colloid"><span class="std std-ref">Colloidal spheres</span></a> model or return None for an ordinary run.</p>
+<p>The effective Hamaker constant is common to all pairs. Repulsion
+requires a separate microscopic LJ length. Return a fresh normalized
+dictionary so restart checks can compare explicit and default settings.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -269,7 +280,7 @@ parameter order and the two different phase conventions.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit c11c43f7).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 87337cd9).
       </span></p>
   </div>
 
