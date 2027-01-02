@@ -30,7 +30,8 @@ Only the ``sub`` string has to be identical in every bead-defining line. All the
 - ``index`` -- an unique number assigned to the bead (``int``)
 - ``x y z`` -- ``x``, ``y`` and ``z`` cartesian coordinates of the bead center (``float``, *Å*)
 - ``a`` -- the hydrodynamic radius of the bead (``float``, *Å*)
-- ``q`` -- the electric charge of the bead (``float``, *e*)
+- ``q`` -- the signed charge of the bead (``float``, *e*). The built-in
+  electrostatic force is off until you enable :ref:`debye-huckel`.
 - ``2r`` -- double the hard-core (Lennard-Jones) radius (``float``, *Å*).
   This is also the material diameter for :ref:`colloid`.
 - ``ε`` -- Lennard-Jones energy parameter in the selected energy unit
@@ -171,9 +172,15 @@ Forces
 - ``"colloid": object`` -- enable :ref:`colloid` for solid spheres with a
   common Hamaker constant and optional repulsion. Omit for ordinary runs.
   Use ``colloid.cutoff`` for a finite center distance in Å.
+- ``"debye_huckel": object`` -- add :ref:`debye-huckel` using the charges
+  in ``sub``. Specify ``relative_permittivity`` and either ``debye_length`` in Å
+  or ``kappa`` in inverse Å. An optional ``debye_huckel.cutoff`` applies
+  only to electrostatics. This term can run alone or alongside any one
+  of the built-in pair models above.
 - ``"verlet_skin": float`` -- optional buffer in Å for :ref:`verlet`.
   A positive value enables lists for hard-sphere checks, WCA and finite-range
-  LJ, LJ-Gauss or colloid forces. Zero (the default) keeps the full pair scan.
+  LJ, LJ-Gauss, colloid and electrostatic forces. Zero (the default)
+  keeps the full pair scan.
 - ``"lennard_jones_alpha": float`` -- prefactor for LJ and WCA. In
   :ref:`lj-gauss` it multiplies the LJ term alone.
   At the default ``4.0``, the mixed well depth equals the depth of the

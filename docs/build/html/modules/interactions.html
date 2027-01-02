@@ -54,6 +54,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/lj_gauss.html">Lennard-Jones–Gauss</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/colloid.html">Colloidal spheres</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/debye_huckel.html">Debye–Hückel electrostatics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -85,6 +86,8 @@
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.WCA_energy"><code class="docutils literal notranslate"><span class="pre">WCA_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.WCA_force"><code class="docutils literal notranslate"><span class="pre">WCA_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.configure_verlet"><code class="docutils literal notranslate"><span class="pre">configure_verlet()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.debye_huckel_energy"><code class="docutils literal notranslate"><span class="pre">debye_huckel_energy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.debye_huckel_force"><code class="docutils literal notranslate"><span class="pre">debye_huckel_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.colloid_energy"><code class="docutils literal notranslate"><span class="pre">colloid_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.colloid_force"><code class="docutils literal notranslate"><span class="pre">colloid_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_gauss_energy"><code class="docutils literal notranslate"><span class="pre">LJ_gauss_energy()</span></code></a></li>
@@ -235,8 +238,8 @@ custom-interaction switches and their required parameters.</p></li>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>A list of <a class="reference internal" href="#pyBrown.interactions.Interactions" title="pyBrown.interactions.Interactions"><code class="xref py py-class docutils literal notranslate"><span class="pre">Interactions</span></code></a> instances. The optional WCA, LJ,
-LJ-Gauss or colloid term precedes bonds, angles, dihedrals and
-custom potentials.</p>
+LJ-Gauss or colloid term can be combined with <a class="reference internal" href="../getting_started/debye_huckel.html#debye-huckel"><span class="std std-ref">Debye–Hückel electrostatics</span></a>.
+Both precede bonds, angles, dihedrals and custom potentials.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>ValueError</strong> – The nonbonded configuration is invalid.</p>
@@ -396,7 +399,41 @@ the force below the cutoff is <span class="math notranslate nohighlight">\(-12\a
 <dd><p>Configure the search for finite-range pair terms on initialization and restart.</p>
 <p>The skin is an absolute distance in Å, independent of the cutoff units.
 The box manages its own hard-sphere list, even without pair forces.
-Other interactions and HI retain their original geometry. See <a class="reference internal" href="../getting_started/verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a>.</p>
+Each finite-range term has a separate list and physical cutoff.
+Untruncated interactions and HI retain their original geometry. See <a class="reference internal" href="../getting_started/verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.debye_huckel_energy">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">debye_huckel_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">debye_huckel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy_unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'joule'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#debye_huckel_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.debye_huckel_energy" title="Link to this definition"></a></dt>
+<dd><p>Return the screened Coulomb energy of two point charges at the bead centers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bead1</strong> – First bead, with signed <code class="docutils literal notranslate"><span class="pre">charge</span></code> in elementary charge units.</p></li>
+<li><p><strong>bead2</strong> – Second bead, with the same charge convention.</p></li>
+<li><p><strong>pointer</strong> – Minimum-image vector from bead 1 to bead 2 in Å.</p></li>
+<li><p><strong>debye_huckel</strong> (<em>dict</em>) – Inner <a class="reference internal" href="../getting_started/debye_huckel.html#debye-huckel"><span class="std std-ref">Debye–Hückel electrostatics</span></a> settings, with
+<code class="docutils literal notranslate"><span class="pre">relative_permittivity</span></code>, one of <code class="docutils literal notranslate"><span class="pre">debye_length</span></code> or <code class="docutils literal notranslate"><span class="pre">kappa</span></code>,
+and an optional independent cutoff.</p></li>
+<li><p><strong>energy_unit</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">joule</span></code> per molecule, <code class="docutils literal notranslate"><span class="pre">kcal/mol</span></code> or <code class="docutils literal notranslate"><span class="pre">eV</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Signed pair energy, zero if either bead is neutral.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – Invalid parameters or coincident charged centers.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.debye_huckel_force">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">debye_huckel_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">debye_huckel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy_unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'joule'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#debye_huckel_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.debye_huckel_force" title="Link to this definition"></a></dt>
+<dd><p>Return the force on bead 1 in the specified energy unit per Å.</p>
+<p>Arguments follow <a class="reference internal" href="#pyBrown.interactions.debye_huckel_energy" title="pyBrown.interactions.debye_huckel_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">debye_huckel_energy()</span></code></a>. Opposite charges attract
+and like charges repel. A switch contributes its own derivative.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -575,7 +612,7 @@ derivative of the switching function.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 8c079722).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 3833b756).
       </span></p>
   </div>
 

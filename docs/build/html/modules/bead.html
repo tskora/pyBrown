@@ -54,6 +54,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/lj_gauss.html">Lennard-Jones–Gauss</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/colloid.html">Colloidal spheres</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/debye_huckel.html">Debye–Hückel electrostatics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -152,7 +153,7 @@ of the first, although their stored coordinates differ by −8 Å.</p>
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="pyBrown.bead.Bead">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">Bead</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hydrodynamic_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'XXX'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hard_core_radius</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon_LJ</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mobile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#Bead"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.Bead" title="Link to this definition"></a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">Bead</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hydrodynamic_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'XXX'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hard_core_radius</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon_LJ</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mobile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">charge</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#Bead"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.Bead" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Store the position, hydrodynamic size and interaction parameters of a sphere.</p>
 <dl class="field-list simple">
@@ -168,6 +169,8 @@ and as the material radius in <a class="reference internal" href="../getting_sta
 <li><p><strong>epsilon_LJ</strong> (<em>float</em>) – Lennard-Jones energy parameter in the selected energy unit.</p></li>
 <li><p><strong>mobile</strong> (<em>bool</em>) – Whether the bead can move under translation.</p></li>
 <li><p><strong>bead_id</strong> – Identifier used by structure records to refer to this bead.</p></li>
+<li><p><strong>charge</strong> (<em>float</em>) – Signed charge in elementary charge units for
+<a class="reference internal" href="../getting_started/debye_huckel.html#debye-huckel"><span class="std std-ref">Debye–Hückel electrostatics</span></a>. Fractional charges are allowed. Defaults to zero.</p></li>
 </ul>
 </dd>
 </dl>
@@ -567,7 +570,7 @@ finite-step limitations.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 8c079722).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 3833b756).
       </span></p>
   </div>
 

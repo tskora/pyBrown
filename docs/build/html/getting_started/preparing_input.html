@@ -75,6 +75,7 @@
 <li class="toctree-l1"><a class="reference internal" href="lj_gauss.html">Lennard-Jones–Gauss</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="colloid.html">Colloidal spheres</a></li>
+<li class="toctree-l1"><a class="reference internal" href="debye_huckel.html">Debye–Hückel electrostatics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -149,7 +150,8 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">index</span></code> – an unique number assigned to the bead (<code class="docutils literal notranslate"><span class="pre">int</span></code>)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">y</span> <span class="pre">z</span></code> – <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">z</span></code> cartesian coordinates of the bead center (<code class="docutils literal notranslate"><span class="pre">float</span></code>, <em>Å</em>)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">a</span></code> – the hydrodynamic radius of the bead (<code class="docutils literal notranslate"><span class="pre">float</span></code>, <em>Å</em>)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code> – the electric charge of the bead (<code class="docutils literal notranslate"><span class="pre">float</span></code>, <em>e</em>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code> – the signed charge of the bead (<code class="docutils literal notranslate"><span class="pre">float</span></code>, <em>e</em>). The built-in
+electrostatic force is off until you enable <a class="reference internal" href="debye_huckel.html#debye-huckel"><span class="std std-ref">Debye–Hückel electrostatics</span></a>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">2r</span></code> – double the hard-core (Lennard-Jones) radius (<code class="docutils literal notranslate"><span class="pre">float</span></code>, <em>Å</em>).
 This is also the material diameter for <a class="reference internal" href="colloid.html#colloid"><span class="std std-ref">Colloidal spheres</span></a>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ε</span></code> – Lennard-Jones energy parameter in the selected energy unit</p></li>
@@ -283,9 +285,15 @@ Use <code class="docutils literal notranslate"><span class="pre">lj_gauss.cutoff
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;colloid&quot;:</span> <span class="pre">object</span></code> – enable <a class="reference internal" href="colloid.html#colloid"><span class="std std-ref">Colloidal spheres</span></a> for solid spheres with a
 common Hamaker constant and optional repulsion. Omit for ordinary runs.
 Use <code class="docutils literal notranslate"><span class="pre">colloid.cutoff</span></code> for a finite center distance in Å.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;debye_huckel&quot;:</span> <span class="pre">object</span></code> – add <a class="reference internal" href="debye_huckel.html#debye-huckel"><span class="std std-ref">Debye–Hückel electrostatics</span></a> using the charges
+in <code class="docutils literal notranslate"><span class="pre">sub</span></code>. Specify <code class="docutils literal notranslate"><span class="pre">relative_permittivity</span></code> and either <code class="docutils literal notranslate"><span class="pre">debye_length</span></code> in Å
+or <code class="docutils literal notranslate"><span class="pre">kappa</span></code> in inverse Å. An optional <code class="docutils literal notranslate"><span class="pre">debye_huckel.cutoff</span></code> applies
+only to electrostatics. This term can run alone or alongside any one
+of the built-in pair models above.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;verlet_skin&quot;:</span> <span class="pre">float</span></code> – optional buffer in Å for <a class="reference internal" href="verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a>.
 A positive value enables lists for hard-sphere checks, WCA and finite-range
-LJ, LJ-Gauss or colloid forces. Zero (the default) keeps the full pair scan.</p></li>
+LJ, LJ-Gauss, colloid and electrostatic forces. Zero (the default)
+keeps the full pair scan.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;lennard_jones_alpha&quot;:</span> <span class="pre">float</span></code> – prefactor for LJ and WCA. In
 <a class="reference internal" href="lj_gauss.html#lj-gauss"><span class="std std-ref">Lennard-Jones–Gauss</span></a> it multiplies the LJ term alone.
 At the default <code class="docutils literal notranslate"><span class="pre">4.0</span></code>, the mixed well depth equals the depth of the
@@ -480,7 +488,7 @@ necessary; wrapped XYZ snapshots alone do not generally suffice.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 8c079722).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 3833b756).
       </span></p>
   </div>
 

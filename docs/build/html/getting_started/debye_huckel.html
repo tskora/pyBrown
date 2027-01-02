@@ -1,0 +1,298 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Debye–Hückel electrostatics &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Verlet neighbor lists" href="verlet.html" />
+    <link rel="prev" title="Colloidal spheres" href="colloid.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lj_cutoff.html">Lennard-Jones cutoffs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lj_gauss.html">Lennard-Jones–Gauss</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="colloid.html">Colloidal spheres</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Debye–Hückel electrostatics</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#enabling-the-interaction">Enabling the interaction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#energy-and-force">Energy and force</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#a-runnable-wca-example">A runnable WCA example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#cutoff-periodicity-and-restarts">Cutoff, periodicity and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#python-check">Python check</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="verlet.html">Verlet neighbor lists</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cosine_angle.html">Cosine angles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dihedrals.html">Harmonic and periodic dihedrals</a></li>
+<li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Debye–Hückel electrostatics</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/getting_started/debye_huckel.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="debyehuckel-electrostatics">
+<span id="debye-huckel"></span><h1>Debye–Hückel electrostatics<a class="headerlink" href="#debyehuckel-electrostatics" title="Link to this heading"></a></h1>
+<p>Use <code class="docutils literal notranslate"><span class="pre">debye_huckel</span></code> to add a screened Coulomb interaction between point
+charges at the bead centers. It works on its own or together with
+<a class="reference internal" href="wca.html#wca"><span class="std std-ref">Weeks–Chandler–Andersen repulsion</span></a>, ordinary LJ, <a class="reference internal" href="lj_gauss.html#lj-gauss"><span class="std std-ref">Lennard-Jones–Gauss</span></a> or <a class="reference internal" href="colloid.html#colloid"><span class="std std-ref">Colloidal spheres</span></a>. The contributions
+add in both the energy and the force. Omitting <code class="docutils literal notranslate"><span class="pre">debye_huckel</span></code> leaves the
+built-in electrostatic interaction off, even for charged beads.</p>
+<section id="enabling-the-interaction">
+<h2>Enabling the interaction<a class="headerlink" href="#enabling-the-interaction" title="Link to this heading"></a></h2>
+<p>In <code class="docutils literal notranslate"><span class="pre">BD.py</span></code> or <code class="docutils literal notranslate"><span class="pre">BD-NAM.py</span></code>, add this object to the JSON input for
+a relative permittivity of 78.5 and a Debye length of 8 Å.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"debye_huckel"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"relative_permittivity"</span><span class="p">:</span><span class="w"> </span><span class="mf">78.5</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"debye_length"</span><span class="p">:</span><span class="w"> </span><span class="mf">8.0</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Use the existing <code class="docutils literal notranslate"><span class="pre">q</span></code> field in each <a class="reference internal" href="preparing_input.html#preparing-input"><span class="std std-ref">structure file</span></a>
+record. In <code class="docutils literal notranslate"><span class="pre">sub</span> <span class="pre">label</span> <span class="pre">id</span> <span class="pre">x</span> <span class="pre">y</span> <span class="pre">z</span> <span class="pre">a</span> <span class="pre">q</span> <span class="pre">2r</span> <span class="pre">epsilon</span> <span class="pre">mass</span></code>, the number just
+after the hydrodynamic radius is the signed charge in units of the
+elementary charge <span class="math notranslate nohighlight">\(e\)</span>. Fractional charges are allowed. A bead with
+zero LJ energy can still participate in electrostatics.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">relative_permittivity</span></code> is the positive, dimensionless dielectric
+constant of the medium.</p></li>
+<li><p>Give exactly one of <code class="docutils literal notranslate"><span class="pre">debye_length</span></code> (positive, in Å) and <code class="docutils literal notranslate"><span class="pre">kappa</span></code>
+(nonnegative, in inverse Å). For the example,
+<code class="docutils literal notranslate"><span class="pre">&quot;kappa&quot;:</span> <span class="pre">0.125</span></code> is equivalent to <code class="docutils literal notranslate"><span class="pre">&quot;debye_length&quot;:</span> <span class="pre">8.0</span></code>.
+The input values set the screening directly. Changing <code class="docutils literal notranslate"><span class="pre">T</span></code> or viscosity
+leaves them unchanged.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cutoff</span></code> is optional and applies only to electrostatics. Set the
+top-level <code class="docutils literal notranslate"><span class="pre">energy_unit</span></code> to <code class="docutils literal notranslate"><span class="pre">&quot;joule&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;kcal/mol&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;eV&quot;</span></code>
+for all interactions in a run.</p></li>
+</ul>
+</section>
+<section id="energy-and-force">
+<h2>Energy and force<a class="headerlink" href="#energy-and-force" title="Link to this heading"></a></h2>
+<p>Let <span class="math notranslate nohighlight">\(z_i,z_j\)</span> be the two numbers from the charge fields, <span class="math notranslate nohighlight">\(r\)</span>
+the center distance in Å, <span class="math notranslate nohighlight">\(\epsilon_r\)</span> the relative permittivity
+and <span class="math notranslate nohighlight">\(\kappa=1/\lambda_D\)</span> the inverse Debye length. Before cutoff
+modifications, the pair energy in joules is</p>
+<div class="math notranslate nohighlight">
+\[U(r) = C\,\frac{z_i z_j}{\epsilon_r}\,\frac{\exp(-\kappa r)}{r},
+\qquad C=\frac{10^{10}e^2}{4\pi\epsilon_0}.\]</div>
+<p>The factor <span class="math notranslate nohighlight">\(10^{10}\)</span> converts the SI prefactor to J Å. pyBrown
+uses the elementary charge and vacuum permittivity from SciPy and the
+same unit conversions as the propagator. For a minimum-image vector
+<span class="math notranslate nohighlight">\(\mathbf r_{ij}\)</span> from bead i to bead j the force on i is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf F_i=-\frac{U(r)(1+\kappa r)}{r^2}\,\mathbf r_{ij}.\]</div>
+<p>Like charges repel and opposite charges attract. The force on a mobile
+partner is equal and opposite. Pairs of two fixed beads and pairs with
+a neutral endpoint make no contribution. As for LJ, a bond does not
+exclude a pair from this interaction.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>This model uses center distances and point charges. Oppositely charged
+beads need a mechanism to prevent collapse, such as a repulsive core or
+hard-sphere checks. Coincident charged centers raise an error.
+Check the timestep for convergence near strong attractions.</p>
+</div>
+</section>
+<section id="a-runnable-wca-example">
+<h2>A runnable WCA example<a class="headerlink" href="#a-runnable-wca-example" title="Link to this heading"></a></h2>
+<p>Save <a class="reference download internal" download="" href="../_downloads/f8bd66be1e1b2e9ae0d041071f2ab21a/debye_huckel.str"><code class="xref download docutils literal notranslate"><span class="pre">debye_huckel.str</span></code></a>
+and <a class="reference download internal" download="" href="../_downloads/ba2c4077b1a705a346fe31f95b718128/debye_huckel.json"><code class="xref download docutils literal notranslate"><span class="pre">debye_huckel.json</span></code></a>
+in one directory and run <code class="docutils literal notranslate"><span class="pre">BD.py</span> <span class="pre">debye_huckel.json</span></code>.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sub A 1 -5 0 0 4.5  2 10 0.2 1
+sub B 2  5 0 0 4.5 -1 10 0.2 1
+</pre></div>
+</div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"input_str_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"debye_huckel.str"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"output_xyz_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"debye_huckel.xyz"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"output_enr_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"debye_huckel.enr"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"enr_write_freq"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"energy_unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kcal/mol"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"wca"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"debye_huckel"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"relative_permittivity"</span><span class="p">:</span><span class="w"> </span><span class="mf">78.5</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"debye_length"</span><span class="p">:</span><span class="w"> </span><span class="mf">8.0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"cutoff"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"switch"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"angstrom"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"switch_from"</span><span class="p">:</span><span class="w"> </span><span class="mf">40.0</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"distance"</span><span class="p">:</span><span class="w"> </span><span class="mf">48.0</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"verlet_skin"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"box_length"</span><span class="p">:</span><span class="w"> </span><span class="mf">120.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"T"</span><span class="p">:</span><span class="w"> </span><span class="mf">298.15</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"viscosity"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.01</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dt"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.001</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"number_of_steps"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">17</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The initial separation is 10 Å. At this distance the WCA energy is
++0.200000 kcal/mol. The charges <span class="math notranslate nohighlight">\(+2e\)</span> and <span class="math notranslate nohighlight">\(-e\)</span> give an
+electrostatic energy of approximately −0.242389 kcal/mol. The first
+energy in <code class="docutils literal notranslate"><span class="pre">debye_huckel.enr</span></code> should therefore be −0.042389 kcal/mol.
+The force on bead A still points away from B at this separation because
+the WCA repulsion has a steeper slope.</p>
+</section>
+<section id="cutoff-periodicity-and-restarts">
+<h2>Cutoff, periodicity and restarts<a class="headerlink" href="#cutoff-periodicity-and-restarts" title="Link to this heading"></a></h2>
+<p>The example keeps the full screened interaction through 40 Å and
+smoothly switches it off by 48 Å. The cutoff accepts the
+<a class="reference internal" href="lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones cutoffs</span></a> methods <code class="docutils literal notranslate"><span class="pre">truncate</span></code>, <code class="docutils literal notranslate"><span class="pre">shift</span></code> and <code class="docutils literal notranslate"><span class="pre">switch</span></code>, with
+<code class="docutils literal notranslate"><span class="pre">&quot;unit&quot;:</span> <span class="pre">&quot;angstrom&quot;</span></code>. The <code class="docutils literal notranslate"><span class="pre">shift</span></code> method subtracts the potential at
+the cutoff. The <code class="docutils literal notranslate"><span class="pre">switch</span></code> method applies the derivative of the full
+product <span class="math notranslate nohighlight">\(S(r)U(r)\)</span>. A separate LJ or WCA cutoff has no effect
+on this term.</p>
+<p>All distances use the nearest periodic image. With no cutoff every
+eligible pair contributes once. The limit <code class="docutils literal notranslate"><span class="pre">&quot;kappa&quot;:</span> <span class="pre">0</span></code> gives the bare
+Coulomb potential of that image. No electrostatic Ewald sum is performed.
+The hydrodynamic Ewald settings are independent. Check sensitivity to
+box length and cutoff, particularly when screening is weak. Keep a
+finite cutoff at or below half the box length.</p>
+<p>With a finite cutoff and positive <a class="reference internal" href="verlet.html#verlet"><span class="std std-ref">verlet_skin</span></a>, charged
+sites have their own neighbor list. An untruncated electrostatic term
+still scans all pairs when another force uses a list. A restart can
+change the skin. Use a fresh run to change the electrostatic model,
+cutoff or energy unit. Checkpoints written before charge storage was
+introduced restore beads as neutral.</p>
+</section>
+<section id="python-check">
+<h2>Python check<a class="headerlink" href="#python-check" title="Link to this heading"></a></h2>
+<p>The callbacks <a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.debye_huckel_energy" title="pyBrown.interactions.debye_huckel_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.interactions.debye_huckel_energy()</span></code></a> and
+<a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.debye_huckel_force" title="pyBrown.interactions.debye_huckel_force"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.interactions.debye_huckel_force()</span></code></a> accept the inner
+dictionary and default to joules and joules per Å.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.interactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">debye_huckel_energy</span><span class="p">,</span> <span class="n">debye_huckel_force</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">Bead</span><span class="p">([</span><span class="o">-</span><span class="mf">5.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">4.5</span><span class="p">,</span> <span class="n">charge</span><span class="o">=</span><span class="mf">2.</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">Bead</span><span class="p">([</span> <span class="mf">5.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">4.5</span><span class="p">,</span> <span class="n">charge</span><span class="o">=-</span><span class="mf">1.</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">r</span> <span class="o">-</span> <span class="n">a</span><span class="o">.</span><span class="n">r</span>
+<span class="n">model</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">relative_permittivity</span><span class="o">=</span><span class="mf">78.5</span><span class="p">,</span> <span class="n">debye_length</span><span class="o">=</span><span class="mf">8.</span><span class="p">)</span>
+<span class="n">u</span> <span class="o">=</span> <span class="n">debye_huckel_energy</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="s2">"kcal/mol"</span><span class="p">)</span>
+<span class="n">f</span> <span class="o">=</span> <span class="n">debye_huckel_force</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="s2">"kcal/mol"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.24238926</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.05453758</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">])</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="colloid.html" class="btn btn-neutral float-left" title="Colloidal spheres" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="verlet.html" class="btn btn-neutral float-right" title="Verlet neighbor lists" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 3833b756).
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -50,6 +50,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_gauss.html">Lennard-Jones–Gauss</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/colloid.html">Colloidal spheres</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/debye_huckel.html">Debye–Hückel electrostatics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -191,6 +192,50 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.distance must be positive"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"switch"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"switch_from"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"distance"</span><span class="p">]:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> requires 0 &lt;= switch_from &lt; distance"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="debye_huckel_options">
+<a class="viewcode-back" href="../../modules/input.html#pyBrown.input.debye_huckel_options">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">debye_huckel_options</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the energy unit and normalized :ref:`debye-huckel` model.</span>
+
+<span class="sd">    Specify the relative permittivity and either a Debye length in Å</span>
+<span class="sd">    or its reciprocal in inverse Å. A zero inverse length requests the</span>
+<span class="sd">    unscreened minimum-image limit. The optional cutoff is independent</span>
+<span class="sd">    of LJ diameters. Return None if electrostatics is disabled.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="s2">"debye_huckel"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">opts</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"debye_huckel"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">opts</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"debye_huckel must be an object"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">opts</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"cutoff"</span><span class="p">}</span>
+    <span class="k">if</span> <span class="n">keys</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">({</span><span class="s2">"relative_permittivity"</span><span class="p">,</span> <span class="s2">"kappa"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"relative_permittivity"</span><span class="p">,</span> <span class="s2">"debye_length"</span><span class="p">}):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"debye_huckel requires relative_permittivity and exactly one of "</span>
+                         <span class="s2">"kappa or debye_length, with an optional cutoff"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">opts</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Real</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"debye_huckel.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be a finite number"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"relative_permittivity"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"debye_huckel.relative_permittivity must be positive"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"debye_length"</span> <span class="ow">in</span> <span class="n">opts</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"debye_length"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"debye_huckel.debye_length must be positive"</span><span class="p">)</span>
+        <span class="n">kappa</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"debye_length"</span><span class="p">])</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">kappa</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"kappa"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">kappa</span><span class="p">)</span> <span class="ow">or</span> <span class="n">kappa</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"debye_huckel.kappa must be finite and nonnegative"</span><span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">relative_permittivity</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"relative_permittivity"</span><span class="p">]),</span> <span class="n">kappa</span><span class="o">=</span><span class="n">kappa</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"cutoff"</span> <span class="ow">in</span> <span class="n">opts</span><span class="p">:</span>
+        <span class="n">_validate_cutoff</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">],</span> <span class="s2">"debye_huckel.cutoff"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"angstrom"</span><span class="p">,))</span>
+        <span class="n">model</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">])</span>
+    <span class="n">unit</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"energy_unit"</span><span class="p">,</span> <span class="s2">"joule"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">unit</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"joule"</span><span class="p">,</span> <span class="s2">"kcal/mol"</span><span class="p">,</span> <span class="s2">"eV"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"debye_huckel requires energy_unit to be joule, kcal/mol or eV"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">unit</span><span class="p">,</span> <span class="n">model</span></div>
+
 
 
 <div class="viewcode-block" id="lj_gauss_options">
@@ -353,6 +398,7 @@
 <span class="sd">    &gt;&gt;&gt; opts["ewald_real"], opts["ewald_imag"]</span>
 <span class="sd">    (4, 3)</span>
 <span class="sd">    """</span>
+    <span class="n">debye_huckel_options</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="n">lj_gauss_options</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="n">wca_prefactor</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="n">colloid_options</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
@@ -542,8 +588,9 @@
 
 <span class="sd">    * ``sub label id x y z a charge sigma epsilon mass`` stores the center,</span>
 <span class="sd">      hydrodynamic radius ``a`` and Lennard-Jones parameters. The bead's</span>
-<span class="sd">      Lennard-Jones radius is ``sigma / 2``. Charge and mass are read but</span>
-<span class="sd">      are unused by this integrator.</span>
+<span class="sd">      Lennard-Jones radius is ``sigma / 2``. The signed ``charge`` is stored</span>
+<span class="sd">      in units of the elementary charge for :ref:`debye-huckel`. The</span>
+<span class="sd">      integrator ignores the mass field.</span>
 <span class="sd">    * ``bond id1 id2 r0 rmax k`` associates ``[r0, k]`` with the second ID</span>
 <span class="sd">      on the first bead. The harmonic interaction ignores ``rmax``.</span>
 <span class="sd">    * ``angle angle i j k theta0 K`` restrains the angle at bead j.</span>
@@ -583,7 +630,7 @@
                 <span class="n">lennard_jones_energy</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">line_segments</span><span class="p">[</span><span class="mi">9</span><span class="p">])</span>
                 <span class="n">mass</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">line_segments</span><span class="p">[</span><span class="mi">10</span><span class="p">])</span>
 
-                <span class="n">beads</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="n">Bead</span><span class="p">(</span><span class="n">coords</span> <span class="o">=</span> <span class="n">coords</span><span class="p">,</span> <span class="n">hydrodynamic_radius</span> <span class="o">=</span> <span class="n">hydrodynamic_radius</span><span class="p">,</span> <span class="n">label</span> <span class="o">=</span> <span class="n">label</span><span class="p">,</span> <span class="n">hard_core_radius</span> <span class="o">=</span> <span class="n">lennard_jones_radius</span><span class="p">,</span> <span class="n">epsilon_LJ</span> <span class="o">=</span> <span class="n">lennard_jones_energy</span><span class="p">,</span> <span class="n">bead_id</span> <span class="o">=</span> <span class="n">bead_id</span><span class="p">)</span> <span class="p">)</span>
+                <span class="n">beads</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="n">Bead</span><span class="p">(</span><span class="n">coords</span> <span class="o">=</span> <span class="n">coords</span><span class="p">,</span> <span class="n">hydrodynamic_radius</span> <span class="o">=</span> <span class="n">hydrodynamic_radius</span><span class="p">,</span> <span class="n">label</span> <span class="o">=</span> <span class="n">label</span><span class="p">,</span> <span class="n">hard_core_radius</span> <span class="o">=</span> <span class="n">lennard_jones_radius</span><span class="p">,</span> <span class="n">epsilon_LJ</span> <span class="o">=</span> <span class="n">lennard_jones_energy</span><span class="p">,</span> <span class="n">bead_id</span> <span class="o">=</span> <span class="n">bead_id</span><span class="p">,</span> <span class="n">charge</span> <span class="o">=</span> <span class="n">charge</span><span class="p">)</span> <span class="p">)</span>
 
             <span class="k">if</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'bond'</span><span class="p">:</span>
                 <span class="n">id1</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span> <span class="n">line_segments</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="p">)</span>
@@ -628,7 +675,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 8c079722).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 3833b756).
       </span></p>
   </div>
 

@@ -1,0 +1,25 @@
+{
+    "input_str_filename": "debye_huckel.str",
+    "output_xyz_filename": "debye_huckel.xyz",
+    "output_enr_filename": "debye_huckel.enr",
+    "enr_write_freq": 1,
+    "energy_unit": "kcal/mol",
+    "wca": true,
+    "debye_huckel": {
+        "relative_permittivity": 78.5,
+        "debye_length": 8.0,
+        "cutoff": {
+            "method": "switch",
+            "unit": "angstrom",
+            "switch_from": 40.0,
+            "distance": 48.0
+        }
+    },
+    "verlet_skin": 1.0,
+    "box_length": 120.0,
+    "T": 298.15,
+    "viscosity": 0.01,
+    "dt": 0.001,
+    "number_of_steps": 100,
+    "seed": 17
+}

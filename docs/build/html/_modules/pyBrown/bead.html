@@ -50,6 +50,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_gauss.html">Lennard-Jones–Gauss</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/colloid.html">Colloidal spheres</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/debye_huckel.html">Debye–Hückel electrostatics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -181,6 +182,8 @@
 <span class="sd">	:param float epsilon_LJ: Lennard-Jones energy parameter in the selected energy unit.</span>
 <span class="sd">	:param bool mobile: Whether the bead can move under translation.</span>
 <span class="sd">	:param bead_id: Identifier used by structure records to refer to this bead.</span>
+<span class="sd">	:param float charge: Signed charge in elementary charge units for</span>
+<span class="sd">	    :ref:`debye-huckel`. Fractional charges are allowed. Defaults to zero.</span>
 
 <span class="sd">	The center is stored in ``r``. The lists ``bonded_with`` and ``angled_with``</span>
 <span class="sd">	hold partner IDs. The corresponding parameters live in ``bonded_how`` and</span>
@@ -190,7 +193,7 @@
 <span class="sd">	See :func:`pyBrown.input.read_str_file` for the structure-file conventions.</span>
 <span class="sd">	"""</span>
 
-	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">hydrodynamic_radius</span><span class="p">,</span> <span class="n">label</span> <span class="o">=</span> <span class="s2">"XXX"</span><span class="p">,</span> <span class="n">hard_core_radius</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">epsilon_LJ</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">mobile</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">bead_id</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">hydrodynamic_radius</span><span class="p">,</span> <span class="n">label</span> <span class="o">=</span> <span class="s2">"XXX"</span><span class="p">,</span> <span class="n">hard_core_radius</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">epsilon_LJ</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">mobile</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">bead_id</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">charge</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">):</span>
 
 		<span class="bp">self</span><span class="o">.</span><span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
 		<span class="bp">self</span><span class="o">.</span><span class="n">a</span> <span class="o">=</span> <span class="n">hydrodynamic_radius</span>
@@ -198,6 +201,7 @@
 		<span class="bp">self</span><span class="o">.</span><span class="n">mobile</span> <span class="o">=</span> <span class="n">mobile</span>
 		<span class="bp">self</span><span class="o">.</span><span class="n">hard_core_radius</span> <span class="o">=</span> <span class="n">hard_core_radius</span> <span class="k">if</span> <span class="n">hard_core_radius</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span>
 		<span class="bp">self</span><span class="o">.</span><span class="n">epsilon_LJ</span> <span class="o">=</span> <span class="n">epsilon_LJ</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">charge</span> <span class="o">=</span> <span class="n">charge</span>
 		<span class="bp">self</span><span class="o">.</span><span class="n">bead_id</span> <span class="o">=</span> <span class="n">bead_id</span>
 
 		<span class="bp">self</span><span class="o">.</span><span class="n">bonded_with</span> <span class="o">=</span> <span class="p">[]</span>
@@ -212,6 +216,7 @@
 	<span class="k">def</span><span class="w"> </span><span class="nf">__setstate__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
 <span class="w">		</span><span class="sd">"""Restore a bead, preserving the original interaction types of older checkpoints."""</span>
 		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"charge"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
 		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"cosine_angles"</span><span class="p">,</span> <span class="p">{})</span>
 		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"dihedrals"</span><span class="p">,</span> <span class="p">{})</span>
 
@@ -878,7 +883,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 8c079722).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 3833b756).
       </span></p>
   </div>
 

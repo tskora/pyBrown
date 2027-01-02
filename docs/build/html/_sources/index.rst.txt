@@ -16,6 +16,7 @@ hydrodynamic matrices.
 * To limit the range of pair forces, see :ref:`lj-cutoffs`.
 * To add a repulsive barrier beyond the attractive LJ well, see
   :ref:`lj-gauss` and its example with a smooth cutoff.
+* To add screened electrostatics to a model, see :ref:`debye-huckel`.
 * For solid spheres, see :ref:`colloid` for Hamaker attraction and
   volume-integrated repulsion.
 * To reuse nearby pairs for hard spheres or finite-range forces, see :ref:`verlet`.
@@ -106,6 +107,7 @@ To generate the PDF with XeLaTeX and latexmk, run ``make -C docs latexpdf``.
    getting_started/lj_gauss
    getting_started/wca
    getting_started/colloid
+   getting_started/debye_huckel
    getting_started/verlet
    getting_started/cosine_angle
    getting_started/dihedrals

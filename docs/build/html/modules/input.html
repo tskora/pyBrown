@@ -53,6 +53,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/lj_gauss.html">Lennard-Jones–Gauss</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/colloid.html">Colloidal spheres</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/debye_huckel.html">Debye–Hückel electrostatics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -69,6 +70,7 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Input</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.verlet_skin"><code class="docutils literal notranslate"><span class="pre">verlet_skin()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.validate_lj_cutoff"><code class="docutils literal notranslate"><span class="pre">validate_lj_cutoff()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.debye_huckel_options"><code class="docutils literal notranslate"><span class="pre">debye_huckel_options()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.lj_gauss_options"><code class="docutils literal notranslate"><span class="pre">lj_gauss_options()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.colloid_options"><code class="docutils literal notranslate"><span class="pre">colloid_options()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.lj_cutoff_options"><code class="docutils literal notranslate"><span class="pre">lj_cutoff_options()</span></code></a></li>
@@ -142,6 +144,16 @@ can adjust the buffer without repeating the stored physical model.</p>
 </dl>
 <p>The switch starts and ends in the same units. The physical distances
 for the <code class="docutils literal notranslate"><span class="pre">sigma</span></code> convention are resolved separately for each pair.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.input.debye_huckel_options">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">debye_huckel_options</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/input.html#debye_huckel_options"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.input.debye_huckel_options" title="Link to this definition"></a></dt>
+<dd><p>Return the energy unit and normalized <a class="reference internal" href="../getting_started/debye_huckel.html#debye-huckel"><span class="std std-ref">Debye–Hückel electrostatics</span></a> model.</p>
+<p>Specify the relative permittivity and either a Debye length in Å
+or its reciprocal in inverse Å. A zero inverse length requests the
+unscreened minimum-image limit. The optional cutoff is independent
+of LJ diameters. Return None if electrostatics is disabled.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -260,8 +272,9 @@ connectivity records. The parser consumes these fields.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">sub</span> <span class="pre">label</span> <span class="pre">id</span> <span class="pre">x</span> <span class="pre">y</span> <span class="pre">z</span> <span class="pre">a</span> <span class="pre">charge</span> <span class="pre">sigma</span> <span class="pre">epsilon</span> <span class="pre">mass</span></code> stores the center,
 hydrodynamic radius <code class="docutils literal notranslate"><span class="pre">a</span></code> and Lennard-Jones parameters. The bead’s
-Lennard-Jones radius is <code class="docutils literal notranslate"><span class="pre">sigma</span> <span class="pre">/</span> <span class="pre">2</span></code>. Charge and mass are read but
-are unused by this integrator.</p></li>
+Lennard-Jones radius is <code class="docutils literal notranslate"><span class="pre">sigma</span> <span class="pre">/</span> <span class="pre">2</span></code>. The signed <code class="docutils literal notranslate"><span class="pre">charge</span></code> is stored
+in units of the elementary charge for <a class="reference internal" href="../getting_started/debye_huckel.html#debye-huckel"><span class="std std-ref">Debye–Hückel electrostatics</span></a>. The
+integrator ignores the mass field.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">bond</span> <span class="pre">id1</span> <span class="pre">id2</span> <span class="pre">r0</span> <span class="pre">rmax</span> <span class="pre">k</span></code> associates <code class="docutils literal notranslate"><span class="pre">[r0,</span> <span class="pre">k]</span></code> with the second ID
 on the first bead. The harmonic interaction ignores <code class="docutils literal notranslate"><span class="pre">rmax</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">angle</span> <span class="pre">angle</span> <span class="pre">i</span> <span class="pre">j</span> <span class="pre">k</span> <span class="pre">theta0</span> <span class="pre">K</span></code> restrains the angle at bead j.
@@ -293,7 +306,7 @@ parameter order and the two different phase conventions.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 8c079722).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 3833b756).
       </span></p>
   </div>
 

@@ -50,6 +50,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_gauss.html">Lennard-Jones–Gauss</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/colloid.html">Colloidal spheres</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/debye_huckel.html">Debye–Hückel electrostatics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
@@ -153,10 +154,11 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">elementary_charge</span><span class="p">,</span> <span class="n">epsilon_0</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">_positions</span><span class="p">,</span> <span class="n">_dihedral_geometry</span><span class="p">,</span> <span class="n">angle_pbc</span><span class="p">,</span> <span class="n">get_bead_with_id</span><span class="p">,</span> <span class="n">pointer_pbc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.colloid</span><span class="w"> </span><span class="kn">import</span> <span class="n">sphere_terms</span> <span class="k">as</span> <span class="n">_sphere_terms</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">colloid_options</span><span class="p">,</span> <span class="n">lj_cutoff_options</span><span class="p">,</span> <span class="n">lj_gauss_options</span><span class="p">,</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">colloid_options</span><span class="p">,</span> <span class="n">debye_huckel_options</span><span class="p">,</span> <span class="n">lj_cutoff_options</span><span class="p">,</span> <span class="n">lj_gauss_options</span><span class="p">,</span>
                            <span class="n">validate_lj_cutoff</span><span class="p">,</span> <span class="n">verlet_skin</span><span class="p">,</span> <span class="n">wca_prefactor</span><span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.neighbor_list</span><span class="w"> </span><span class="kn">import</span> <span class="n">VerletList</span>
 
@@ -546,8 +548,8 @@
 <span class="sd">	    custom-interaction switches and their required parameters.</span>
 <span class="sd">	:param beads: All beads, including fixed participants and their connectivity.</span>
 <span class="sd">	:returns: A list of :class:`Interactions` instances. The optional WCA, LJ,</span>
-<span class="sd">	    LJ-Gauss or colloid term precedes bonds, angles, dihedrals and</span>
-<span class="sd">	    custom potentials.</span>
+<span class="sd">	    LJ-Gauss or colloid term can be combined with :ref:`debye-huckel`.</span>
+<span class="sd">	    Both precede bonds, angles, dihedrals and custom potentials.</span>
 <span class="sd">	:raises ValueError: The nonbonded configuration is invalid.</span>
 <span class="sd">	"""</span>
 
@@ -575,9 +577,22 @@
 		<span class="n">six</span><span class="p">,</span> <span class="n">twelve</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">cutoff</span> <span class="o">=</span> <span class="n">finite_lj</span>
 		<span class="n">_check_pair_range</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">input_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"box_length"</span><span class="p">),</span> <span class="n">cutoff</span><span class="p">,</span> <span class="n">_lj_sites</span><span class="p">(</span><span class="n">beads</span><span class="p">),</span> <span class="s2">"LJ"</span><span class="p">)</span>
 		<span class="n">interactions_for_simulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_LJCutoffInteractions</span><span class="p">(</span><span class="n">six</span><span class="p">,</span> <span class="n">twelve</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">))</span>
-	<span class="k">elif</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"lennard_jones_6"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"lennard_jones_12"</span><span class="p">]:</span>
+	<span class="k">elif</span> <span class="n">input_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lennard_jones_6"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">input_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lennard_jones_12"</span><span class="p">):</span>
 
 		<span class="n">_set_lennard_jones_interactions</span><span class="p">(</span><span class="n">input_data</span><span class="p">,</span> <span class="n">interactions_for_simulation</span><span class="p">)</span>
+
+	<span class="c1"># Electrostatic forces add independently of the short-range model.</span>
+	<span class="n">dh</span> <span class="o">=</span> <span class="n">debye_huckel_options</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">dh</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+		<span class="n">unit</span><span class="p">,</span> <span class="n">model</span> <span class="o">=</span> <span class="n">dh</span>
+		<span class="n">charges</span> <span class="o">=</span> <span class="n">_charges</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>
+		<span class="k">if</span> <span class="p">(</span><span class="s2">"cutoff"</span> <span class="ow">in</span> <span class="n">model</span> <span class="ow">and</span> <span class="s2">"box_length"</span> <span class="ow">in</span> <span class="n">input_data</span>
+		        <span class="ow">and</span> <span class="n">model</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">][</span><span class="s2">"distance"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"box_length"</span><span class="p">]</span><span class="o">/</span><span class="mi">2</span>
+		        <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">charges</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span>
+		        <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">mobile</span> <span class="ow">and</span> <span class="n">b</span><span class="o">.</span><span class="n">charge</span> <span class="o">!=</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">)):</span>
+			<span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">"Debye-Huckel cutoff exceeds half the box length. "</span>
+			              <span class="s2">"Only the nearest periodic image contributes."</span><span class="p">,</span> <span class="ne">RuntimeWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+		<span class="n">interactions_for_simulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_DebyeHuckelInteractions</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">model</span><span class="p">))</span>
 
 	<span class="k">if</span> <span class="s2">"verlet_skin"</span> <span class="ow">in</span> <span class="n">input_data</span><span class="p">:</span>
 		<span class="n">configure_verlet</span><span class="p">(</span><span class="n">interactions_for_simulation</span><span class="p">,</span> <span class="n">input_data</span><span class="p">)</span>
@@ -596,7 +611,7 @@
 	<span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">bead</span><span class="o">.</span><span class="n">dihedrals</span> <span class="k">for</span> <span class="n">bead</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">):</span>
 		<span class="n">interactions_for_simulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_DihedralInteractions</span><span class="p">(</span><span class="n">input_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"box_length"</span><span class="p">)))</span>
 
-	<span class="k">if</span> <span class="n">input_data</span><span class="p">[</span><span class="s2">"custom_interactions"</span><span class="p">]:</span>
+	<span class="k">if</span> <span class="n">input_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"custom_interactions"</span><span class="p">):</span>
 
 		<span class="n">_set_custom_interactions</span><span class="p">(</span><span class="n">input_data</span><span class="p">,</span> <span class="n">interactions_for_simulation</span><span class="p">)</span>
 
@@ -1079,12 +1094,13 @@
 
 <span class="sd">	The skin is an absolute distance in Å, independent of the cutoff units.</span>
 <span class="sd">	The box manages its own hard-sphere list, even without pair forces.</span>
-<span class="sd">	Other interactions and HI retain their original geometry. See :ref:`verlet`.</span>
+<span class="sd">	Each finite-range term has a separate list and physical cutoff.</span>
+<span class="sd">	Untruncated interactions and HI retain their original geometry. See :ref:`verlet`.</span>
 <span class="sd">	"""</span>
 	<span class="n">skin</span> <span class="o">=</span> <span class="n">verlet_skin</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
 	<span class="n">finite</span> <span class="o">=</span> <span class="p">[</span><span class="n">term</span> <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">interactions</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">term</span><span class="p">,</span> <span class="n">_PairInteractions</span><span class="p">)</span> <span class="ow">and</span> <span class="n">term</span><span class="o">.</span><span class="n">finite_range</span><span class="p">]</span>
 	<span class="k">if</span> <span class="n">skin</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">finite</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"check_overlaps"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"verlet_skin requires overlap checks, WCA or a finite LJ, LJ-Gauss or colloid cutoff"</span><span class="p">)</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"verlet_skin requires overlap checks or a finite-range pair interaction"</span><span class="p">)</span>
 	<span class="k">if</span> <span class="n">skin</span> <span class="ow">and</span> <span class="s2">"box_length"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
 		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"verlet_skin requires box_length"</span><span class="p">)</span>
 	<span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">finite</span><span class="p">:</span>
@@ -1093,9 +1109,9 @@
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">_PairInteractions</span><span class="p">(</span><span class="n">Interactions</span><span class="p">):</span>
-<span class="w">	</span><span class="sd">"""Share the block traversal of WCA, cutoff LJ, LJ-Gauss and colloidal spheres.</span>
+<span class="w">	</span><span class="sd">"""Share the dense and buffered traversal of nonbonded pair forces.</span>
 
-<span class="sd">	Subclasses supply the pair radius and a joint energy and force kernel.</span>
+<span class="sd">	Subclasses supply site data, pair eligibility and a joint energy and force kernel.</span>
 <span class="sd">	Both searches pass active pairs in the same order to the same kernel.</span>
 <span class="sd">	"""</span>
 
@@ -1115,6 +1131,16 @@
 			<span class="n">fixed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sites</span><span class="p">(</span><span class="n">immobile_beads</span><span class="p">)</span>
 			<span class="n">energy</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accumulate</span><span class="p">(</span><span class="n">pointers_mobile_immobile</span><span class="p">,</span> <span class="n">forces</span><span class="p">,</span> <span class="n">mobile</span><span class="p">,</span> <span class="n">fixed</span><span class="p">)</span>
 		<span class="k">return</span> <span class="n">energy</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_reach</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sites</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Per-site share of an additive cutoff, negative for inactive sites."""</span>
+		<span class="n">radii</span><span class="p">,</span> <span class="n">eps</span> <span class="o">=</span> <span class="n">sites</span>
+		<span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">eps</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_radius</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">radii</span><span class="p">),</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_active_pairs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist2</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Filter either a dense block or candidate pairs from the Verlet list."""</span>
+		<span class="n">sigma</span> <span class="o">=</span> <span class="n">first</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">second</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+		<span class="k">return</span> <span class="n">_within_cutoff</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">first</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">i</span><span class="p">],</span> <span class="n">second</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">_radius</span><span class="p">(</span><span class="n">sigma</span><span class="p">))</span>
 
 	<span class="k">def</span><span class="w"> </span><span class="nf">_pair_terms</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist2</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">):</span>
 <span class="w">		</span><span class="sd">"""Mix LJ sites only for pairs that passed the distance test."""</span>
@@ -1136,16 +1162,12 @@
 <span class="w">		</span><span class="sd">"""Recheck the exact cutoff on current vectors, including on frozen HI steps."""</span>
 		<span class="n">beads</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">mobile</span><span class="p">)</span> <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="n">fixed</span><span class="p">)</span>
 		<span class="n">sites</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sites</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>
-		<span class="n">radii</span><span class="p">,</span> <span class="n">eps</span> <span class="o">=</span> <span class="n">sites</span>
-		<span class="c1"># All supported cutoff laws are additive, including a constant</span>
-		<span class="c1"># cutoff in Å. A zero well depth disables this site for the search.</span>
-		<span class="n">reach</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">eps</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_radius</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">radii</span><span class="p">),</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
+		<span class="n">reach</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reach</span><span class="p">(</span><span class="n">sites</span><span class="p">)</span>
 		<span class="n">blocks</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">verlet</span><span class="o">.</span><span class="n">_current_blocks</span><span class="p">(</span><span class="n">_positions</span><span class="p">(</span><span class="n">beads</span><span class="p">),</span> <span class="n">reach</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">mobile</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">)</span>
 		<span class="n">energy</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>
 		<span class="k">for</span> <span class="n">is_fixed</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">:</span>
 			<span class="n">dist2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s1">'ij,ij-&gt;i'</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
-			<span class="n">sigma</span> <span class="o">=</span> <span class="n">radii</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">radii</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
-			<span class="n">active</span> <span class="o">=</span> <span class="n">_within_cutoff</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">eps</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">eps</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">_radius</span><span class="p">(</span><span class="n">sigma</span><span class="p">))</span>
+			<span class="n">active</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_active_pairs</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span>
 			<span class="k">if</span> <span class="ow">not</span> <span class="n">active</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
 				<span class="k">continue</span>
 			<span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="o">=</span> <span class="n">i</span><span class="p">[</span><span class="n">active</span><span class="p">],</span> <span class="n">j</span><span class="p">[</span><span class="n">active</span><span class="p">]</span>
@@ -1155,20 +1177,16 @@
 
 	<span class="k">def</span><span class="w"> </span><span class="nf">_accumulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pointers</span><span class="p">,</span> <span class="n">forces</span><span class="p">,</span> <span class="n">mobile</span><span class="p">,</span> <span class="n">fixed</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">		</span><span class="sd">"""Visit only j &lt; i for mobile pairs and all columns for mobile–fixed pairs."""</span>
-		<span class="n">radii</span><span class="p">,</span> <span class="n">eps</span> <span class="o">=</span> <span class="n">mobile</span>
 		<span class="n">other</span> <span class="o">=</span> <span class="n">mobile</span> <span class="k">if</span> <span class="n">fixed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">fixed</span>
-		<span class="n">other_radii</span><span class="p">,</span> <span class="n">other_eps</span> <span class="o">=</span> <span class="n">other</span>
 		<span class="n">energy</span> <span class="o">=</span> <span class="mf">0.0</span>
 		<span class="c1"># Bound temporary storage to a strip of the existing displacement matrix.</span>
 		<span class="n">rows</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span>
-		<span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">radii</span><span class="p">),</span> <span class="n">rows</span><span class="p">):</span>
+		<span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">forces</span><span class="p">),</span> <span class="n">rows</span><span class="p">):</span>
 			<span class="n">block</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="n">rows</span><span class="p">)</span>
-			<span class="n">stop</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">rows</span> <span class="k">if</span> <span class="n">fixed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">len</span><span class="p">(</span><span class="n">other_radii</span><span class="p">)</span>
+			<span class="n">stop</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">rows</span> <span class="k">if</span> <span class="n">fixed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">pointers</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 			<span class="n">p</span> <span class="o">=</span> <span class="n">pointers</span><span class="p">[</span><span class="n">block</span><span class="p">,</span> <span class="p">:</span><span class="n">stop</span><span class="p">]</span>
 			<span class="n">dist2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s1">'ijk,ijk-&gt;ij'</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
-			<span class="n">sigma</span> <span class="o">=</span> <span class="n">radii</span><span class="p">[</span><span class="n">block</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">other_radii</span><span class="p">[:</span><span class="n">stop</span><span class="p">]</span>
-			<span class="n">active</span> <span class="o">=</span> <span class="n">_within_cutoff</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">eps</span><span class="p">[</span><span class="n">block</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">other_eps</span><span class="p">[:</span><span class="n">stop</span><span class="p">],</span>
-			                        <span class="bp">self</span><span class="o">.</span><span class="n">_radius</span><span class="p">(</span><span class="n">sigma</span><span class="p">))</span>
+			<span class="n">active</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_active_pairs</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">mobile</span><span class="p">,</span> <span class="n">other</span><span class="p">,</span> <span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">stop</span><span class="p">))</span>
 			<span class="k">if</span> <span class="n">fixed</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
 				<span class="c1"># Local row i has global index start + i.</span>
 				<span class="n">active</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tril</span><span class="p">(</span><span class="n">active</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="n">start</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
@@ -1289,6 +1307,127 @@
 	<span class="n">coeff</span> <span class="o">=</span> <span class="n">switch</span> <span class="o">*</span> <span class="n">coeff</span> <span class="o">+</span> <span class="n">slope</span> <span class="o">*</span> <span class="n">energy</span> <span class="o">/</span> <span class="n">r</span>
 	<span class="n">energy</span> <span class="o">=</span> <span class="n">switch</span> <span class="o">*</span> <span class="n">energy</span>
 	<span class="k">return</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span>
+
+
+<span class="c1"># e²/(4π ε0) in J Å. Charges in the structure file are signed multiples of e.</span>
+<span class="n">_COULOMB_J_ANGSTROM</span> <span class="o">=</span> <span class="n">elementary_charge</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="mf">1.e10</span> <span class="o">/</span> <span class="p">(</span><span class="mf">4.0</span><span class="o">*</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="o">*</span><span class="n">epsilon_0</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dh_prefactor</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">permittivity</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Use the inverse of the box's force conversion for each output unit."""</span>
+	<span class="n">scale</span> <span class="o">=</span> <span class="n">_COULOMB_J_ANGSTROM</span> <span class="o">/</span> <span class="n">permittivity</span>
+	<span class="k">if</span> <span class="n">unit</span> <span class="o">==</span> <span class="s2">"kcal/mol"</span><span class="p">:</span>
+		<span class="k">return</span> <span class="n">joule_to_kcal_per_mole</span><span class="p">(</span><span class="n">scale</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">unit</span> <span class="o">==</span> <span class="s2">"eV"</span><span class="p">:</span>
+		<span class="k">return</span> <span class="n">joule_to_eV</span><span class="p">(</span><span class="n">scale</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">scale</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_charges</span><span class="p">(</span><span class="n">beads</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Read current signed valences, independently of LJ parameters."""</span>
+	<span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="n">b</span><span class="o">.</span><span class="n">charge</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">q</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">beads</span><span class="p">),)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">q</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"debye_huckel requires finite scalar bead charges"</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">q</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_charged_pairs</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">qi</span><span class="p">,</span> <span class="n">qj</span><span class="p">,</span> <span class="n">rc</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Skip neutral endpoints before checking the origin or dividing by r."""</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">dist2</span><span class="p">)):</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Debye-Huckel requires finite pair distances"</span><span class="p">)</span>
+	<span class="k">return</span> <span class="p">(</span><span class="n">qi</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">qj</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">dist2</span> <span class="o">&lt;</span> <span class="n">rc</span><span class="o">*</span><span class="n">rc</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dh_terms</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">charge_product</span><span class="p">,</span> <span class="n">scale</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return U'(r)/r and U for each charged pair inside the cutoff."""</span>
+	<span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">dist2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">):</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Undefined Debye-Huckel force for coincident charged beads"</span><span class="p">)</span>
+	<span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2</span><span class="p">)</span>
+	<span class="n">kappa</span> <span class="o">=</span> <span class="n">model</span><span class="p">[</span><span class="s2">"kappa"</span><span class="p">]</span>
+	<span class="c1"># Beyond 750 screening lengths the exponential is zero in float64.</span>
+	<span class="c1"># Keep its derivative finite even when kappa*r overflows.</span>
+	<span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">over</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">under</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+		<span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">kappa</span><span class="o">*</span><span class="n">r</span><span class="p">,</span> <span class="mf">750.</span><span class="p">)</span>
+		<span class="n">energy</span> <span class="o">=</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">charge_product</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">t</span><span class="p">)</span> <span class="o">/</span> <span class="n">r</span>
+		<span class="n">coeff</span> <span class="o">=</span> <span class="o">-</span><span class="n">energy</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span><span class="o">+</span><span class="n">t</span><span class="p">)</span> <span class="o">/</span> <span class="n">dist2</span>
+	<span class="n">cutoff</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cutoff"</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">cutoff</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+		<span class="n">rc</span> <span class="o">=</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"distance"</span><span class="p">]</span>
+		<span class="k">if</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"method"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"shift"</span><span class="p">:</span>
+			<span class="c1"># U(r) - U(rc) = U(r) [1 - (r/rc) exp(-kappa (rc-r))].</span>
+			<span class="c1"># Keep the small difference accurate just below rc.</span>
+			<span class="n">gap</span> <span class="o">=</span> <span class="n">rc</span><span class="o">-</span><span class="n">r</span>
+			<span class="n">energy</span> <span class="o">=</span> <span class="n">energy</span> <span class="o">*</span> <span class="p">(</span><span class="n">gap</span> <span class="o">-</span> <span class="n">r</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">expm1</span><span class="p">(</span><span class="o">-</span><span class="n">kappa</span><span class="o">*</span><span class="n">gap</span><span class="p">))</span> <span class="o">/</span> <span class="n">rc</span>
+		<span class="k">elif</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"method"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"switch"</span><span class="p">:</span>
+			<span class="k">return</span> <span class="n">_switch_terms</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"switch_from"</span><span class="p">],</span> <span class="n">rc</span><span class="p">,</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dh_pair</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">unit</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Share parameter validation, charge selection and the batched kernel."""</span>
+	<span class="n">unit</span><span class="p">,</span> <span class="n">model</span> <span class="o">=</span> <span class="n">debye_huckel_options</span><span class="p">({</span><span class="s2">"debye_huckel"</span><span class="p">:</span> <span class="n">model</span><span class="p">,</span> <span class="s2">"energy_unit"</span><span class="p">:</span> <span class="n">unit</span><span class="p">})</span>
+	<span class="n">qi</span><span class="p">,</span> <span class="n">qj</span> <span class="o">=</span> <span class="n">_charges</span><span class="p">((</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">))</span>
+	<span class="n">dist2</span> <span class="o">=</span> <span class="n">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer</span><span class="p">)</span>
+	<span class="n">rc</span> <span class="o">=</span> <span class="n">model</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">][</span><span class="s2">"distance"</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"cutoff"</span> <span class="ow">in</span> <span class="n">model</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">_charged_pairs</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">qi</span><span class="p">,</span> <span class="n">qj</span><span class="p">,</span> <span class="n">rc</span><span class="p">):</span>
+		<span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="mf">0.</span>
+	<span class="n">scale</span> <span class="o">=</span> <span class="n">_dh_prefactor</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">model</span><span class="p">[</span><span class="s2">"relative_permittivity"</span><span class="p">])</span>
+	<span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span> <span class="o">=</span> <span class="n">_dh_terms</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">qi</span><span class="o">*</span><span class="n">qj</span><span class="p">,</span> <span class="n">scale</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">coeff</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">pointer</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">energy</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="debye_huckel_energy">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.debye_huckel_energy">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">debye_huckel_energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">debye_huckel</span><span class="p">,</span> <span class="n">energy_unit</span><span class="o">=</span><span class="s2">"joule"</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the screened Coulomb energy of two point charges at the bead centers.</span>
+
+<span class="sd">	:param bead1: First bead, with signed ``charge`` in elementary charge units.</span>
+<span class="sd">	:param bead2: Second bead, with the same charge convention.</span>
+<span class="sd">	:param pointer: Minimum-image vector from bead 1 to bead 2 in Å.</span>
+<span class="sd">	:param dict debye_huckel: Inner :ref:`debye-huckel` settings, with</span>
+<span class="sd">	    ``relative_permittivity``, one of ``debye_length`` or ``kappa``,</span>
+<span class="sd">	    and an optional independent cutoff.</span>
+<span class="sd">	:param str energy_unit: ``joule`` per molecule, ``kcal/mol`` or ``eV``.</span>
+<span class="sd">	:returns: Signed pair energy, zero if either bead is neutral.</span>
+<span class="sd">	:raises ValueError: Invalid parameters or coincident charged centers.</span>
+<span class="sd">	"""</span>
+	<span class="k">return</span> <span class="n">_dh_pair</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">debye_huckel</span><span class="p">,</span> <span class="n">energy_unit</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="debye_huckel_force">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.debye_huckel_force">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">debye_huckel_force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">debye_huckel</span><span class="p">,</span> <span class="n">energy_unit</span><span class="o">=</span><span class="s2">"joule"</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the force on bead 1 in the specified energy unit per Å.</span>
+
+<span class="sd">	Arguments follow :func:`debye_huckel_energy`. Opposite charges attract</span>
+<span class="sd">	and like charges repel. A switch contributes its own derivative.</span>
+<span class="sd">	"""</span>
+	<span class="k">return</span> <span class="n">_dh_pair</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">debye_huckel</span><span class="p">,</span> <span class="n">energy_unit</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_DebyeHuckelInteractions</span><span class="p">(</span><span class="n">_PairInteractions</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Search charged sites only, even when they have zero LJ well depth."""</span>
+
+	<span class="n">_sites</span> <span class="o">=</span> <span class="nb">staticmethod</span><span class="p">(</span><span class="n">_charges</span><span class="p">)</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">unit</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
+		<span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">debye_huckel_force</span><span class="p">,</span> <span class="n">debye_huckel_energy</span><span class="p">,</span>
+		                 <span class="p">{</span><span class="s2">"debye_huckel"</span><span class="p">:</span> <span class="n">model</span><span class="p">,</span> <span class="s2">"energy_unit"</span><span class="p">:</span> <span class="n">unit</span><span class="p">})</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">scale</span> <span class="o">=</span> <span class="n">_dh_prefactor</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">model</span><span class="p">[</span><span class="s2">"relative_permittivity"</span><span class="p">])</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">finite_range</span> <span class="o">=</span> <span class="s2">"cutoff"</span> <span class="ow">in</span> <span class="n">model</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">rc</span> <span class="o">=</span> <span class="n">model</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">][</span><span class="s2">"distance"</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">finite_range</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_reach</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">charges</span><span class="p">):</span>
+		<span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">charges</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">rc</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_active_pairs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist2</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">):</span>
+		<span class="k">return</span> <span class="n">_charged_pairs</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">first</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">second</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">rc</span><span class="p">)</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_pair_terms</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist2</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">):</span>
+		<span class="k">return</span> <span class="n">_dh_terms</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">first</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">*</span><span class="n">second</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale</span><span class="p">,</span>
+		                 <span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">[</span><span class="s2">"debye_huckel"</span><span class="p">])</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_colloid_sites</span><span class="p">(</span><span class="n">beads</span><span class="p">):</span>
@@ -1731,7 +1870,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 8c079722).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 3833b756).
       </span></p>
   </div>
 
