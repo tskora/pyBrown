@@ -486,7 +486,11 @@ def build_connection_matrix(beads):
 	    mobility or connectivity changes.
 	"""
 
-	connection_matrix = np.zeros((len(beads), len(beads)), dtype = np.int32)
+	connection_matrix = np.zeros((len(beads), len(beads)), dtype=np.intc)
+	# Independent mobile spheres have no exclusions. Avoid a quadratic
+	# Python loop at startup while retaining the same writable C mask.
+	if all(b.mobile and not b.bonded_with for b in beads):
+		return connection_matrix
 
 	for i in range(len(beads)):
 
@@ -500,7 +504,14 @@ def build_connection_matrix(beads):
 
 #-------------------------------------------------------------------------------
 
-def check_overlaps(beads, box_length, overlap_treshold, connection_matrix):
+def _overlaps_at(q, radii, length, gap, connections, overlap_list):
+	"""Use the same endpoint test for resampling and post-reflection checks."""
+	if overlap_list is not None:
+		return overlap_list._search(q, radii, length, gap, connections) == 1
+	return lib.check_overlaps(q, radii, len(q), length, gap, connections) == 1
+
+
+def check_overlaps(beads, box_length, overlap_treshold, connection_matrix, overlap_list=None):
 	"""Stop at the first non-excluded pair at or inside the contact cutoff.
 
 	:param beads: All beads in the same order used to build the mask.
@@ -508,6 +519,8 @@ def check_overlaps(beads, box_length, overlap_treshold, connection_matrix):
 	:param float overlap_treshold: Signed surface gap in Å. This spelling
 	    matches the input keyword. The cutoff is inclusive.
 	:param connection_matrix: C-int mask from :func:`build_connection_matrix`.
+	:param overlap_list: Optional :class:`~pyBrown.neighbor_list.OverlapList`
+	    validated at the current coordinates on every attempt.
 	:returns: Whether any eligible pair satisfies the :func:`overlap_pbc` test.
 	:raises ValueError: The mask does not contain ``N*N`` values.
 	:raises TypeError: Its dtype differs from ``numpy.intc``.
@@ -523,7 +536,7 @@ def check_overlaps(beads, box_length, overlap_treshold, connection_matrix):
 		raise TypeError("connection_matrix must have the dtype of C int (np.intc)")
 	# Usually the existing matrix already satisfies these requirements (no copy).
 	connections = np.require(connections, requirements=['C', 'A'])
-	return lib.check_overlaps(r, a, N, box_length, overlap_treshold, connections) == 1
+	return _overlaps_at(r, a, box_length, overlap_treshold, connections, overlap_list)
 
 #-------------------------------------------------------------------------------
 
@@ -599,7 +612,7 @@ def _reflect_remaining(step, diffusion, mobile, i, j, normal):
 
 
 def reflect_sphere_step(beads, mobile_indices, connections, box_length, gap,
-                        displacement, diffusion, max_events):
+                        displacement, diffusion, max_events, overlap_list=None):
 	"""Trace a proposed step through sequential hard-sphere contacts under PBC.
 
 	:param beads: Full list of beads at the start of the proposal.
@@ -611,6 +624,9 @@ def reflect_sphere_step(beads, mobile_indices, connections, box_length, gap,
 	:param diffusion: Length-``3M`` diagonal or dense ``(3M, 3M)`` diffusion
 	    matrix frozen at the start of the move.
 	:param int max_events: Maximum number of contacts to resolve in this call.
+	:param overlap_list: Optional :class:`~pyBrown.neighbor_list.OverlapList`.
+	    Each segment is bounded separately, including after a reflection.
+	    A long segment can fall back to a full scan without a new draw.
 	:returns: New unwrapped mobile coordinates of shape ``(M, 3)`` in Å.
 	    The input coordinates and proposed displacement stay unchanged.
 	:raises ValueError: Dimensions or numerical inputs are invalid, a segment
@@ -653,7 +669,11 @@ def reflect_sphere_step(beads, mobile_indices, connections, box_length, gap,
 		if fraction < 1.e-6:
 			raise ValueError("Excessive displacement during reflection, reduce the time step")
 		step[indices] = (remaining*fraction).reshape(-1, 3)
-		if _first_contact(q, step, radii, connections, n, box_length, gap, hit):
+		if overlap_list is None:
+			found = _first_contact(q, step, radii, connections, n, box_length, gap, hit)
+		else:
+			found = overlap_list._search(q, radii, box_length, gap, connections, step, hit)
+		if found:
 			if events >= max_events:
 				raise RuntimeError("Maximum number of sphere reflections exceeded")
 			q += hit[0]*step
@@ -665,6 +685,6 @@ def reflect_sphere_step(beads, mobile_indices, connections, box_length, gap,
 			if fraction == 1.:
 				break
 			remaining *= 1. - fraction
-	if events and lib.check_overlaps(q, radii, n, box_length, gap, connections):
+	if events and _overlaps_at(q, radii, box_length, gap, connections, overlap_list):
 		raise RuntimeError("Unresolved overlap after sphere reflection")
 	return q[indices]

@@ -920,13 +920,13 @@ def configure_verlet(interactions, data):
 	"""Configure the search for WCA or cutoff LJ on initialization and restart.
 
 	The skin is an absolute distance in Å, independent of the cutoff units.
-	Other interactions and the hydrodynamic model retain their original
-	geometry. See :ref:`verlet` for the rebuild rule.
+	The box manages its own hard-sphere list, even without pair forces.
+	Other interactions and HI retain their original geometry. See :ref:`verlet`.
 	"""
 	skin = verlet_skin(data)
 	finite = [term for term in interactions if isinstance(term, _FiniteRangeInteractions)]
-	if skin and not finite:
-		raise ValueError("verlet_skin requires WCA or an enabled Lennard-Jones cutoff")
+	if skin and not finite and not data.get("check_overlaps", False):
+		raise ValueError("verlet_skin requires overlap checks, WCA or an enabled Lennard-Jones cutoff")
 	if skin and "box_length" not in data:
 		raise ValueError("verlet_skin requires box_length")
 	for term in finite:

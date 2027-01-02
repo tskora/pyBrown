@@ -15,10 +15,12 @@
 # along with this program.  If not, see https://www.gnu.org/licenses.
 
 
-"""Periodic candidate pairs for short-range potentials.
+"""Periodic candidate pairs for short-range potentials and hard spheres.
 
 The physical cutoff remains in :mod:`pyBrown.interactions`. A Verlet list
 only limits the pairs presented to the same energy and force kernels.
+Hard spheres have an independent list built from hydrodynamic radii.
+Both the full and buffered searches use the same native contact tests.
 See :ref:`verlet` for the input setting and rebuild criterion.
 """
 
@@ -42,18 +44,18 @@ if _build is not None and _vectors is not None:
     _vectors.restype = None
 
 
-class VerletList:
-    """Cache indices of nearby pairs in a cubic periodic cell.
+_overlaps = getattr(lib, "check_verlet_overlaps", None)
+_contact = getattr(lib, "first_verlet_contact", None)
+if _overlaps is not None and _contact is not None:
+    _buffer_args = [_int_input, ctypes.c_size_t, _double_input, _double_input, ctypes.c_double]
+    _overlaps.argtypes = lib.check_overlaps.argtypes + _buffer_args
+    _overlaps.restype = ctypes.c_int
+    _contact.argtypes = lib.first_sphere_contact.argtypes + _buffer_args
+    _contact.restype = ctypes.c_int
 
-    :param float box_length: Cell edge in Å.
-    :param float skin: Positive extra search distance in Å.
-    :raises RuntimeError: The loaded native library lacks the neighbor kernels.
 
-    Each finite-range interaction owns its list. The attributes ``rebuilds``
-    and ``pair_count`` count builds since initialization and stored candidate
-    pairs, respectively. A restart restores only the configuration so the
-    first force evaluation builds the list from the restored positions.
-    """
+class _PeriodicPairs:
+    """Share the linked-cell builder and reference geometry between searches."""
 
     def __init__(self, box_length, skin):
         if _build is None or _vectors is None:
@@ -68,18 +70,6 @@ class VerletList:
     def __reduce__(self):
         """Keep scratch arrays and derived indices out of checkpoints."""
         return type(self), (self.box_length, self.skin)
-
-    def _needs_build(self, positions, reach, mobile):
-        """Bound the relative change of every distance by twice the largest move."""
-        if (self._reference is None or mobile != self._mobile
-                or not np.array_equal(reach, self._reach)):
-            return True
-        # The torus distance between endpoints is sufficient for a force
-        # evaluated at discrete configurations, even across a periodic face.
-        delta = positions - self._reference
-        delta -= self.box_length * np.rint(delta / self.box_length)
-        half = 0.5 * self.skin
-        return np.any(np.einsum('ij,ij->i', delta, delta) >= half * half)
 
     def _build_pairs(self, positions, reach, mobile):
         """Bound the cell grid by O(N) space and grow the output on overflow."""
@@ -105,6 +95,40 @@ class VerletList:
                 return pairs[:count]
             capacity = count
 
+    def _remember(self, positions, reach, mobile, count):
+        """Own the reference independently of mutable trial positions."""
+        self._mobile = mobile
+        self._reference = positions.copy()
+        self._reach = reach.copy()
+        self.pair_count = count
+        self.rebuilds += 1
+
+
+class VerletList(_PeriodicPairs):
+    """Cache indices of nearby pairs in a cubic periodic cell.
+
+    :param float box_length: Cell edge in Å.
+    :param float skin: Positive extra search distance in Å.
+    :raises RuntimeError: The loaded native library lacks the neighbor kernels.
+
+    Each finite-range interaction owns its list. The attributes ``rebuilds``
+    and ``pair_count`` count builds since initialization and stored candidate
+    pairs, respectively. A restart restores only the configuration so the
+    first force evaluation builds the list from the restored positions.
+    """
+
+    def _needs_build(self, positions, reach, mobile):
+        """Bound the relative change of every distance by twice the largest move."""
+        if (self._reference is None or mobile != self._mobile
+                or not np.array_equal(reach, self._reach)):
+            return True
+        # The torus distance between endpoints is sufficient for a force
+        # evaluated at discrete configurations, even across a periodic face.
+        delta = positions - self._reference
+        delta -= self.box_length * np.rint(delta / self.box_length)
+        half = 0.5 * self.skin
+        return np.any(np.einsum('ij,ij->i', delta, delta) >= half * half)
+
     def _rebuild(self, positions, reach, mobile, rows):
         """Match the dense traversal order, including its energy reduction blocks."""
         pairs = self._build_pairs(positions, reach, mobile)
@@ -120,11 +144,7 @@ class VerletList:
             cuts = np.flatnonzero(row_block[1:] != row_block[:-1]) + 1
             blocks.extend((is_fixed, part) for part in np.split(group, cuts))
         self._blocks = blocks
-        self._mobile = mobile
-        self._reference = positions.copy()
-        self._reach = reach.copy()
-        self.pair_count = len(pairs)
-        self.rebuilds += 1
+        self._remember(positions, reach, mobile, len(pairs))
 
     def _current_blocks(self, positions, reach, mobile, rows):
         """Yield indices and fresh minimum-image vectors for each candidate block.
@@ -144,3 +164,78 @@ class VerletList:
             p = np.empty((len(pairs), 3))
             _vectors(positions, pairs, len(pairs), mobile, self.box_length, p)
             yield fixed, pairs[:, 0], pairs[:, 1], p
+
+
+class OverlapList(_PeriodicPairs):
+    """Buffer possible hard-sphere contacts in original bead order.
+
+    :param float box_length: Cubic box length in Å.
+    :param float skin: Positive search buffer in Å.
+    :raises RuntimeError: The native library lacks buffered contact searches.
+
+    Use this object with :func:`pyBrown.bead.check_overlaps` or
+    :func:`pyBrown.bead.reflect_sphere_step`. The current exclusion mask
+    is applied during every test. Candidate indices include all sites,
+    regardless of LJ parameters. The counters ``rebuilds``, ``pair_count``
+    and ``fallbacks`` record builds, current candidates and queries that
+    required a full scan since initialization or restart.
+    """
+
+    def __init__(self, box_length, skin):
+        super().__init__(box_length, skin)
+        if _overlaps is None or _contact is None:
+            raise RuntimeError("Rebuild and reinstall libpyBrown for hard-sphere Verlet lists")
+        self.fallbacks = 0
+
+    def _search(self, q, radii, length, gap, excluded, step=None, hit=None):
+        """Check a trial endpoint or an entire segment in one native call.
+
+        A negative result means the previous build cannot guarantee coverage.
+        Neither a rejected proposal nor a reflected segment has to be undone
+        in the cache. Every query is validated against its own coordinates.
+        """
+        n = len(q)
+        if (length != self.box_length or q.shape != (n, 3) or radii.shape != (n,)
+                or n > np.iinfo(np.intc).max or not math.isfinite(gap) or excluded.size != n*n
+                or (step is not None and (step.shape != q.shape or hit is None or hit.shape != (6,)))):
+            raise ValueError("Invalid box length, gap or hard-sphere array dimensions")
+        if step is None:
+            buffered, full = _overlaps, lib.check_overlaps
+            args = (q, radii, n, length, gap, excluded)
+        else:
+            buffered, full = _contact, lib.first_sphere_contact
+            args = (q, step, radii, excluded, n, length, gap, hit)
+
+        if self._reference is not None and n == self._mobile:
+            result = buffered(*args, self._pairs, len(self._pairs), self._reference,
+                              self._reach, self.skin)
+            if result >= 0:
+                return result
+
+        # A negative gap may exceed a small bead's diameter. Never let it
+        # turn that site into a disabled (negative) search radius.
+        reach = radii if gap <= 0. else radii + 0.5 * gap
+        if not np.isfinite(q).all() or not np.isfinite(reach).all() or (radii < 0.).any():
+            raise ValueError("Hard-sphere lists require finite coordinates and nonnegative finite radii")
+        origin = q
+        if step is not None:
+            # Short segments fit in a half-skin ball about their midpoint.
+            # Longer segments use the full search, with the same noise draw.
+            if np.any(np.einsum('ij,ij->i', step, step) >= self.skin * self.skin):
+                self.fallbacks += 1
+                return full(*args)
+            origin = q + 0.5 * step
+        # Treat all centers as mobile here to retain original bead indices.
+        # The native mask excludes fixed-fixed and bonded pairs on each call.
+        pairs = self._build_pairs(origin, reach, n)
+        # Lower-triangle pairs arrive by increasing larger index. A stable
+        # sort by smaller index restores the full scan's contact tie order.
+        order = np.argsort(pairs[:, 1], kind='stable')
+        self._pairs = np.ascontiguousarray(pairs[order, ::-1])
+        self._remember(origin, reach, n, len(pairs))
+        result = buffered(*args, self._pairs, len(self._pairs), self._reference,
+                          self._reach, self.skin)
+        if result < 0:  # roundoff at the exact half-skin boundary
+            self.fallbacks += 1
+            return full(*args)
+        return result

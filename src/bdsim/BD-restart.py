@@ -115,8 +115,11 @@ def main(restart_filename, json_filename):
 		skin = verlet_skin(input_data)
 		if (skin or previous_skin) and input_data["box_length"] != box_rst.box_length:
 			raise ValueError("Start a fresh run to change the box length with Verlet lists")
+		if (skin or previous_skin) and input_data["check_overlaps"] != box_rst.overlaps:
+			raise ValueError("Start a fresh run to change check_overlaps with Verlet lists")
 		if skin != previous_skin:
 			configure_verlet(box_rst.interactions, input_data)
+			box_rst._configure_overlap_list()
 		if input_data.get("collision_method") == "reflect":
 			if not box_rst.overlaps or box_rst.is_wall:
 				raise ValueError("This restart does not support sphere reflections")

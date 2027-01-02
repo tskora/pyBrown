@@ -48,7 +48,8 @@ from pyBrown.bead import (compute_pointer_pbc_matrix, compute_pointer_immobile_p
                           check_overlaps, build_connection_matrix, reflect_sphere_step)
 from pyBrown.diffusion import (RPY_M_matrix, RPY_Smith_M_matrix, RPY_Beenakker_M_matrix,
                                JO_R_lubrication_correction_matrix, validate_beenakker_parameters)
-from pyBrown.input import BEENAKKER_MODES, normalize_simulation_options
+from pyBrown.input import BEENAKKER_MODES, normalize_simulation_options, verlet_skin
+from pyBrown.neighbor_list import OverlapList
 from pyBrown.interactions import set_interactions, kcal_per_mole_to_joule, eV_to_joule
 from pyBrown.output import timing
 from pyBrown.plane import Plane
@@ -130,6 +131,7 @@ class Box():
 
 		self.overlaps = self.inp["check_overlaps"]
 
+		self._configure_overlap_list()
 		if self.overlaps:
 			self.connection_matrix = build_connection_matrix(self.beads)
 			if self._check_overlaps():
@@ -181,6 +183,8 @@ class Box():
 			                 "Use the previous pyBrown version to resume this restart.")
 		self.__dict__.update(state)
 		self.inp = normalize_simulation_options(self.inp)
+		# Old checkpoints may contain a force list but no hard-sphere list.
+		self._configure_overlap_list()
 		# Old inactive measurement flags did not add records to the restart stream.
 		self.__dict__.pop("is_flux", None)
 		self.__dict__.pop("is_concentration", None)
@@ -214,6 +218,7 @@ class Box():
 			self._compute_Dff_matrix()
 			self._decompose_D_matrix()
 
+		self._configure_overlap_list()
 		if self.overlaps:
 			self.connection_matrix = build_connection_matrix(self.beads)
 			if self._check_overlaps():
@@ -526,7 +531,7 @@ class Box():
 			return reflect_sphere_step(
 				self.beads, self.mobile_bead_indices, self.connection_matrix,
 				self.box_length, self.inp["overlap_treshold"], displacement,
-				self.D, self.inp["max_move_attempts"])
+				self.D, self.inp["max_move_attempts"], self.overlap_list)
 
 		if self.propagation_scheme == "midpoint" and update_diffusion:
 			# Never evaluate lubrication inside a hard core. The predictor
@@ -752,11 +757,15 @@ class Box():
 
 	#-------------------------------------------------------------------------------
 
-	# @timing
-	def _check_overlaps(self):
-		"""Test all non-excluded pairs using the configured surface gap in Å."""
+	def _configure_overlap_list(self):
+		"""Use hydrodynamic sizes and input bead order independently of LJ forces."""
+		skin = verlet_skin(self.inp)
+		self.overlap_list = OverlapList(self.box_length, skin) if self.overlaps and skin else None
 
-		return check_overlaps(self.beads, self.box_length, self.inp["overlap_treshold"], self.connection_matrix)
+	def _check_overlaps(self):
+		"""Check each attempted position, including the predictor and retries."""
+		return check_overlaps(self.beads, self.box_length, self.inp["overlap_treshold"],
+		                      self.connection_matrix, self.overlap_list)
 
 	#-------------------------------------------------------------------------------
 

@@ -33,10 +33,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pyBrown.bead import Bead, compute_pointer_immobile_pbc_matrix, compute_pointer_pbc_matrix
+from pyBrown.bead import (Bead, build_connection_matrix, check_overlaps, reflect_sphere_step,
+                          compute_pointer_immobile_pbc_matrix, compute_pointer_pbc_matrix)
 from pyBrown.box import Box
 from pyBrown.interactions import set_interactions
-from pyBrown.neighbor_list import VerletList
+from pyBrown.neighbor_list import OverlapList, VerletList
 
 
 def settings(**overrides):
@@ -237,10 +238,11 @@ class TestVerlet(unittest.TestCase):
             self.assertEqual(sparse.rik.shape, (3, 1, 3))
 
     def test_freeze_changes_list_and_hydrodynamic_rows(self):
-        cfg = settings(hydrodynamics='rpy')
+        cfg = settings(hydrodynamics='rpy', check_overlaps=True)
         dense = Box(beads(), dict(cfg, verlet_skin=0.))
         sparse = Box(beads(), cfg)
         cache = sparse.interactions[0].verlet
+        contacts = sparse.overlap_list
         for box in (dense, sparse):
             box.propagate(.0001)
             box.inp['reaction_configuration_strings'] = ['freeze | A+B->C | dist A B < 2.5 | freeze']
@@ -249,6 +251,7 @@ class TestVerlet(unittest.TestCase):
             self.assertEqual(box.mobile_bead_indices, [2, 3])
             self.assertGreater(box.E, 0.)  # B-C has become a fixed-mobile pair.
         self.assertIsNot(sparse.interactions[0].verlet, cache)
+        self.assertIsNot(sparse.overlap_list, contacts)
         self.assert_same_step(dense, sparse)
         np.testing.assert_array_equal(dense.D, sparse.D)
 
@@ -264,14 +267,15 @@ class TestVerlet(unittest.TestCase):
             data = dict(input_str_filename=str(st), output_xyz_filename=str(xyz),
                         box_length=20., T=298., viscosity=0.01, dt=0.001, seed=13,
                         wca=True, energy_unit='kcal/mol', verlet_skin=.5)
-            for original in (0., .5):
+            for original, wca in product((0., .5), (False, True)):
                 cfg.write_text(json.dumps(dict(data, output_enr_filename=str(enr),
                                                output_rst_filename=str(rst), enr_write_freq=1,
-                                               number_of_steps=8, rst_write_freq=5, verlet_skin=original)))
+                                               number_of_steps=8, rst_write_freq=5, verlet_skin=original, wca=wca)))
                 result = runner.invoke(run, [str(cfg)])
                 self.assertEqual(result.exit_code, 0, repr(result.exception))
                 expected = xyz.read_bytes(), enr.read_bytes()
-                for bad in (dict(verlet_skin=-1.), dict(verlet_skin=.7, box_length=21.)):
+                for bad in (dict(verlet_skin=-1.), dict(verlet_skin=.7, box_length=21.),
+                            dict(verlet_skin=.7, check_overlaps=False)):
                     cfg.write_text(json.dumps(bad))
                     result = runner.invoke(restart, [str(rst), '-j', str(cfg)])
                     self.assertIsInstance(result.exception, ValueError)
@@ -286,6 +290,158 @@ class TestVerlet(unittest.TestCase):
             result = runner.invoke(nam, [str(cfg)])
             self.assertEqual(result.exit_code, 0, repr(result.exception))
             self.assertIn("'capture': 1", result.output)
+
+
+class TestOverlapList(unittest.TestCase):
+
+    def test_exact_contact_signed_gaps_and_mask(self):
+        # The small sphere would have negative search radius if the negative
+        # gap were split in half. Its zero LJ well depth is irrelevant.
+        a = Bead([0., 0., 0.], .125, hard_core_radius=.02, bead_id=1)
+        b = Bead([3., 0., 0.], 2., mobile=False, bead_id=2)
+        pair = [a, b]
+        cache = OverlapList(16., .5)
+        for gap in (-.5, 0., .125):
+            limit = a.a + b.a + gap
+            mask = build_connection_matrix(pair)
+            for x, expected in ((limit, True), (np.nextafter(limit, np.inf), False),
+                                (np.nextafter(limit, 0.), True)):
+                b.r[0] = x
+                for candidate in (None, cache):
+                    self.assertEqual(check_overlaps(pair, 16., gap, mask, candidate), expected)
+            before = cache.rebuilds
+            b.bonded_with.append(1)
+            self.assertFalse(check_overlaps(pair, 16., gap, build_connection_matrix(pair), cache))
+            b.bonded_with.clear()
+            a.mobile = False
+            self.assertFalse(check_overlaps(pair, 16., gap, build_connection_matrix(pair), cache))
+            a.mobile = True
+            self.assertEqual(cache.rebuilds, before)
+        b.r[0] = 4.
+        self.assertFalse(check_overlaps(pair, 16., 0., mask, cache))
+        b.a = 4.
+        self.assertTrue(check_overlaps(pair, 16., 0., mask, cache))
+
+    def test_periodic_motion_and_hydrodynamic_radii(self):
+        sites = [Bead([9.875, 0., 0.], 1., hard_core_radius=.01, epsilon_LJ=.2),
+                 Bead([-8., 0., 0.], 1., hard_core_radius=.01, epsilon_LJ=0., mobile=False)]
+        b = Box(sites, settings(check_overlaps=True))
+        self.assertEqual(b.overlap_list.pair_count, 1)
+        self.assertEqual(evaluate(b.interactions[0], sites[:1], sites[1:], 20.)[0], 0.)
+        sites[0].r[0] = -9.9375
+        self.assertTrue(b._check_overlaps())
+        self.assertEqual(b.overlap_list.rebuilds, 1)
+        sites[0].r[0] = -9.875
+        self.assertTrue(b._check_overlaps())
+        self.assertEqual(b.overlap_list.rebuilds, 2)
+        with self.assertRaisesRegex(AssertionError, 'starting configuration'):
+            Box(sites, settings(check_overlaps=True, wca=False))
+
+    def test_mixed_order_many_cells_and_small_grids(self):
+        rng = np.random.default_rng(1347)
+        for n, length in ((0, 10.), (1, 10.), (9, 6.), (100, 25.), (287, 36.)):
+            sites = [Bead(r, rng.uniform(.25, .95), mobile=i % 3 != 0, bead_id=i)
+                     for i, r in enumerate(rng.uniform(-length/2, length/2, (n, 3)))]
+            cache = OverlapList(length, .9)
+            mask = build_connection_matrix(sites)
+            for trial in range(25):
+                gap = [-.1, 0., .2][trial//10]
+                for b in sites:
+                    b.r += rng.uniform(-.05, .05, 3)
+                if n >= 2 and trial % 5 == 0:
+                    sites[1].r[:] = sites[0].r + [length+.1, 0., 0.]
+                expected = check_overlaps(sites, length, gap, mask)
+                self.assertEqual(check_overlaps(sites, length, gap, mask, cache), expected)
+                # Compare the actual candidate set at its build reference,
+                # so an unrelated overlapping pair cannot mask a missing one.
+                ii, jj = np.triu_indices(n, 1)
+                delta = cache._reference[ii] - cache._reference[jj]
+                delta -= length*np.rint(delta/length)
+                keep = np.linalg.norm(delta, axis=1) <= cache._reach[ii] + cache._reach[jj] + cache.skin
+                np.testing.assert_array_equal(cache._pairs, np.stack((ii[keep], jj[keep]), axis=1))
+
+    def test_rejected_trial_predictor_and_rollback(self):
+        for scheme in ('ermak', 'midpoint'):
+            # Both sites start outside the list. The first draw puts the
+            # predictor inside the sphere, the second fails only at the end.
+            # The last draw must be checked after undoing the rejected move.
+            for skin in (0., .25):
+                sites = [Bead([0., 0., 0.], 1., mobile=False), Bead([-3., 0., 0.], 1.)]
+                box = Box(sites, settings(wca=False, check_overlaps=True, verlet_skin=skin,
+                                          propagation_scheme=scheme, m_midpoint=2))
+                if skin:
+                    self.assertEqual(box.overlap_list.pair_count, 0)
+                draws = [np.array([x, 0., 0.]) for x in (3., 1.25, -.5)]
+                with patch.object(box, '_stochastic_product', side_effect=draws), \
+                        patch.object(box, '_check_overlaps', wraps=box._check_overlaps) as checks:
+                    box.propagate(.5)
+                self.assertEqual(checks.call_count, 3 if scheme == 'ermak' else 5)
+                self.assertEqual(box.draw_count, 9)
+                np.testing.assert_array_equal(box.mobile_beads[0].r, [-3.5, 0., 0.])
+
+    def test_reflection_swept_path_and_long_segment_fallback(self):
+        # Initial and final positions alone miss a pass through a sphere.
+        # Cover the buffered path, a full scan, a periodic image, and bounces.
+        for points, step, skin, end in (((-3., 0.), 6., 8., -7.),
+                                         ((-3., 0.), 6., .3, -7.),
+                                         ((-4., 4.), -15., .3, -9.),
+                                         ((0., -3., 3.), 4.5, 5., .5)):
+            sites = [Bead([x, 0., 0.], 1., mobile=i == 0) for i, x in enumerate(points)]
+            cache = OverlapList(20., skin)
+            args = (sites, [0], build_connection_matrix(sites), 20., 0.,
+                    [step, 0., 0.], np.ones(3), 10)
+            reference = reflect_sphere_step(*args)
+            actual = reflect_sphere_step(*args, overlap_list=cache)
+            np.testing.assert_array_equal(actual, reference)
+            self.assertAlmostEqual(actual[0, 0], end, places=11)
+            self.assertEqual(cache.fallbacks > 0, skin < 1.)
+
+    def test_reflection_tie_order_and_changed_direction(self):
+        # (0, 3) must win over (1, 2) even though (1, 2) is emitted first
+        # by a lower-triangle traversal. Both contacts have the same time.
+        q = np.array([[0., 0., 0.], [0., 8., 0.], [2.25, 8., 0.], [2.25, 0., 0.]])
+        v = np.zeros_like(q)
+        v[:2, 0] = .5
+        mask = np.zeros((4, 4), dtype=np.intc)
+        cache = OverlapList(24., 1.)
+        hit = np.empty(6)
+        self.assertTrue(cache._search(q, np.ones(4), 24., 0., mask, v, hit))
+        np.testing.assert_array_equal(hit[1:3], [0., 3.])
+        mask[0, 3] = mask[3, 0] = 1
+        self.assertTrue(cache._search(q, np.ones(4), 24., 0., mask, v, hit))
+        np.testing.assert_array_equal(hit[1:3], [1., 2.])
+
+    def test_seeded_hard_spheres_with_contacts_and_restart(self):
+        for hydro, scheme, method in product(('nohi', 'rpy'), ('ermak', 'midpoint'),
+                                              ('reflect', 'resample')):
+            sites = [Bead([x, 0., 0.], 1., mobile=i != 1) for i, x in enumerate([-2.03, 0., 2.03])]
+            cfg = settings(wca=False, hydrodynamics=hydro, check_overlaps=True,
+                           propagation_scheme=scheme, collision_method=method, overlap_treshold=.001)
+            dense = Box(copy.deepcopy(sites), dict(cfg, verlet_skin=0.))
+            sparse = Box(sites, cfg)
+            for k in range(32):
+                if k == 13:
+                    sparse = pickle.loads(pickle.dumps(sparse))
+                    self.assertEqual(sparse.overlap_list.rebuilds, 0)
+                for box in (dense, sparse):
+                    box.propagate(.003, k % 4 == 0, False, False)
+                self.assertEqual(sparse.draw_count, dense.draw_count)
+                np.testing.assert_array_equal([b.r for b in dense.beads], [b.r for b in sparse.beads])
+            if method == 'resample':
+                self.assertGreater(dense.draw_count, 32*6)
+            else:
+                self.assertEqual(dense.draw_count, 32*6)
+
+    def test_hard_sphere_list_configuration(self):
+        self.assertIsNone(Box(beads(), settings()).overlap_list)
+        with patch('pyBrown.neighbor_list._overlaps', None):
+            with self.assertRaisesRegex(RuntimeError, 'libpyBrown'):
+                Box(beads(), settings(wca=False, check_overlaps=True))
+            self.assertIsNone(Box(beads(), settings(check_overlaps=True, verlet_skin=0.)).overlap_list)
+        b = Box(beads(), settings(wca=False, check_overlaps=True))
+        self.assertEqual(b.interactions, [])
+        with self.assertRaisesRegex(ValueError, 'box length'):
+            check_overlaps(b.beads, 21., 0., b.connection_matrix, b.overlap_list)
 
 
 if __name__ == '__main__':
