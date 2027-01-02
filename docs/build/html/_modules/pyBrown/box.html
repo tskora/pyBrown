@@ -148,7 +148,8 @@
                           <span class="n">check_overlaps</span><span class="p">,</span> <span class="n">build_connection_matrix</span><span class="p">,</span> <span class="n">reflect_sphere_step</span><span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.diffusion</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">RPY_M_matrix</span><span class="p">,</span> <span class="n">RPY_Smith_M_matrix</span><span class="p">,</span> <span class="n">RPY_Beenakker_M_matrix</span><span class="p">,</span>
                                <span class="n">JO_R_lubrication_correction_matrix</span><span class="p">,</span> <span class="n">validate_beenakker_parameters</span><span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="n">BEENAKKER_MODES</span><span class="p">,</span> <span class="n">normalize_simulation_options</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="n">BEENAKKER_MODES</span><span class="p">,</span> <span class="n">normalize_simulation_options</span><span class="p">,</span> <span class="n">verlet_skin</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.neighbor_list</span><span class="w"> </span><span class="kn">import</span> <span class="n">OverlapList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.interactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_interactions</span><span class="p">,</span> <span class="n">kcal_per_mole_to_joule</span><span class="p">,</span> <span class="n">eV_to_joule</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.output</span><span class="w"> </span><span class="kn">import</span> <span class="n">timing</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.plane</span><span class="w"> </span><span class="kn">import</span> <span class="n">Plane</span>
@@ -232,6 +233,7 @@
 
 		<span class="bp">self</span><span class="o">.</span><span class="n">overlaps</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"check_overlaps"</span><span class="p">]</span>
 
+		<span class="bp">self</span><span class="o">.</span><span class="n">_configure_overlap_list</span><span class="p">()</span>
 		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">overlaps</span><span class="p">:</span>
 			<span class="bp">self</span><span class="o">.</span><span class="n">connection_matrix</span> <span class="o">=</span> <span class="n">build_connection_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">beads</span><span class="p">)</span>
 			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_overlaps</span><span class="p">():</span>
@@ -285,6 +287,8 @@
 			                 <span class="s2">"Use the previous pyBrown version to resume this restart."</span><span class="p">)</span>
 		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
 		<span class="bp">self</span><span class="o">.</span><span class="n">inp</span> <span class="o">=</span> <span class="n">normalize_simulation_options</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">)</span>
+		<span class="c1"># Old checkpoints may contain a force list but no hard-sphere list.</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">_configure_overlap_list</span><span class="p">()</span>
 		<span class="c1"># Old inactive measurement flags did not add records to the restart stream.</span>
 		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"is_flux"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
 		<span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"is_concentration"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
@@ -321,6 +325,7 @@
 			<span class="bp">self</span><span class="o">.</span><span class="n">_compute_Dff_matrix</span><span class="p">()</span>
 			<span class="bp">self</span><span class="o">.</span><span class="n">_decompose_D_matrix</span><span class="p">()</span>
 
+		<span class="bp">self</span><span class="o">.</span><span class="n">_configure_overlap_list</span><span class="p">()</span>
 		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">overlaps</span><span class="p">:</span>
 			<span class="bp">self</span><span class="o">.</span><span class="n">connection_matrix</span> <span class="o">=</span> <span class="n">build_connection_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">beads</span><span class="p">)</span>
 			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_overlaps</span><span class="p">():</span>
@@ -645,7 +650,7 @@
 			<span class="k">return</span> <span class="n">reflect_sphere_step</span><span class="p">(</span>
 				<span class="bp">self</span><span class="o">.</span><span class="n">beads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">mobile_bead_indices</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">connection_matrix</span><span class="p">,</span>
 				<span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"overlap_treshold"</span><span class="p">],</span> <span class="n">displacement</span><span class="p">,</span>
-				<span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"max_move_attempts"</span><span class="p">])</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"max_move_attempts"</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">overlap_list</span><span class="p">)</span>
 
 		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">propagation_scheme</span> <span class="o">==</span> <span class="s2">"midpoint"</span> <span class="ow">and</span> <span class="n">update_diffusion</span><span class="p">:</span>
 			<span class="c1"># Never evaluate lubrication inside a hard core. The predictor</span>
@@ -881,11 +886,15 @@
 
 	<span class="c1">#-------------------------------------------------------------------------------</span>
 
-	<span class="c1"># @timing</span>
-	<span class="k">def</span><span class="w"> </span><span class="nf">_check_overlaps</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">		</span><span class="sd">"""Test all non-excluded pairs using the configured surface gap in Å."""</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_configure_overlap_list</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Use hydrodynamic sizes and input bead order independently of LJ forces."""</span>
+		<span class="n">skin</span> <span class="o">=</span> <span class="n">verlet_skin</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">overlap_list</span> <span class="o">=</span> <span class="n">OverlapList</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">,</span> <span class="n">skin</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">overlaps</span> <span class="ow">and</span> <span class="n">skin</span> <span class="k">else</span> <span class="kc">None</span>
 
-		<span class="k">return</span> <span class="n">check_overlaps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">beads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"overlap_treshold"</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">connection_matrix</span><span class="p">)</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_check_overlaps</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Check each attempted position, including the predictor and retries."""</span>
+		<span class="k">return</span> <span class="n">check_overlaps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">beads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">[</span><span class="s2">"overlap_treshold"</span><span class="p">],</span>
+		                      <span class="bp">self</span><span class="o">.</span><span class="n">connection_matrix</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">overlap_list</span><span class="p">)</span>
 
 	<span class="c1">#-------------------------------------------------------------------------------</span>
 
@@ -1225,7 +1234,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit c11c43f7).
       </span></p>
   </div>
 

@@ -14,7 +14,7 @@ hydrodynamic matrices.
 * For a first simulation, follow :ref:`preparing-input` and
   :ref:`running-simulation`. The :ref:`beenakker` guide includes runnable inputs.
 * To limit the range of pair forces, see :ref:`lj-cutoffs`.
-* To reuse nearby pairs for WCA and cutoff LJ, see :ref:`verlet`.
+* To reuse nearby pairs for hard spheres, WCA or cutoff LJ, see :ref:`verlet`.
 * For short-range repulsion, try the two-bead example in :ref:`wca`.
 * To model a flexible chain, try the examples in :ref:`cosine-angle` and
   :ref:`dihedrals`.

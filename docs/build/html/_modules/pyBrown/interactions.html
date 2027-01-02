@@ -1061,13 +1061,13 @@
 <span class="w">	</span><span class="sd">"""Configure the search for WCA or cutoff LJ on initialization and restart.</span>
 
 <span class="sd">	The skin is an absolute distance in Å, independent of the cutoff units.</span>
-<span class="sd">	Other interactions and the hydrodynamic model retain their original</span>
-<span class="sd">	geometry. See :ref:`verlet` for the rebuild rule.</span>
+<span class="sd">	The box manages its own hard-sphere list, even without pair forces.</span>
+<span class="sd">	Other interactions and HI retain their original geometry. See :ref:`verlet`.</span>
 <span class="sd">	"""</span>
 	<span class="n">skin</span> <span class="o">=</span> <span class="n">verlet_skin</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
 	<span class="n">finite</span> <span class="o">=</span> <span class="p">[</span><span class="n">term</span> <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">interactions</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">term</span><span class="p">,</span> <span class="n">_FiniteRangeInteractions</span><span class="p">)]</span>
-	<span class="k">if</span> <span class="n">skin</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">finite</span><span class="p">:</span>
-		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"verlet_skin requires WCA or an enabled Lennard-Jones cutoff"</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">skin</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">finite</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"check_overlaps"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"verlet_skin requires overlap checks, WCA or an enabled Lennard-Jones cutoff"</span><span class="p">)</span>
 	<span class="k">if</span> <span class="n">skin</span> <span class="ow">and</span> <span class="s2">"box_length"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
 		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"verlet_skin requires box_length"</span><span class="p">)</span>
 	<span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">finite</span><span class="p">:</span>
@@ -1531,7 +1531,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit c11c43f7).
       </span></p>
   </div>
 

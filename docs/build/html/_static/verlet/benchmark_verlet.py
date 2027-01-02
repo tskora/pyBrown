@@ -18,9 +18,10 @@
 """Compare full pyBrown steps with and without a Verlet list on one CPU.
 
 Run from the repository root with the local Python and native libraries
-on the search paths. Timings include the first list build, overlap checks,
-any scheduled hydrodynamic updates and coordinate wrapping. Setup, output
-files and the final correctness comparison are outside the timed interval.
+on the search paths. Timings include overlap checks, scheduled hydrodynamic
+updates and coordinate wrapping. Setup (including initial validation), output
+files and correctness checks are outside the timed interval. Use --only-contacts
+to keep the force lists enabled in both runs and isolate the collision search.
 """
 
 import argparse
@@ -34,7 +35,7 @@ from pyBrown.bead import Bead
 from pyBrown.box import Box
 
 
-def setup(n, model, skin, hydro):
+def setup(n, model, skin, hydro, collision="resample", scheme="ermak"):
     """Populate a periodic box with separated pairs at fixed number density."""
     length = 14. * n**(1/3)
     side = math.ceil(n**(1/3) - 1.e-10)
@@ -49,10 +50,14 @@ def setup(n, model, skin, hydro):
     xyz[::2, 0] += 5.25
     xyz[1::2, 0] -= 5.25
     xyz += rng.uniform(-.08, .08, xyz.shape)
-    beads = [Bead(r, 4.5, hard_core_radius=5., epsilon_LJ=.35, bead_id=i)
+    # For pure hard spheres the smaller initial surface gap gives contact
+    # events even on short runs. Preserve the original WCA/LJ benchmark.
+    radius = 4.9 if model == 'hs' else 4.5
+    beads = [Bead(r, radius, hard_core_radius=5., epsilon_LJ=.35, bead_id=i)
              for i, r in enumerate(xyz)]
     settings = dict(box_length=length, T=298.15, viscosity=.01, seed=1138,
-                    immobile_labels=[], hydrodynamics=hydro, propagation_scheme='ermak',
+                    immobile_labels=[], hydrodynamics=hydro, propagation_scheme=scheme,
+                    m_midpoint=100, collision_method=collision,
                     check_overlaps=True, overlap_treshold=0., max_move_attempts=1000,
                     external_force=[0., 0., 0.], energy_unit='kcal/mol', debug=False,
                     verbose=False, custom_interactions=False, wca=model == 'wca',
@@ -69,38 +74,60 @@ def compare(n, model, args):
     """Alternate run order and verify each repetition before reporting medians."""
     times = np.zeros((args.repeats, 2))
     for rep in range(args.repeats):
-        boxes = [setup(n, model, skin, args.hydro) for skin in (0., args.skin)]
+        control = args.skin if args.only_contacts else 0.
+        boxes = [setup(n, model, skin, args.hydro, args.collision, args.scheme)
+                 for skin in (control, args.skin)]
+        if args.only_contacts:
+            # Switch only the contact search to its full scan in the control.
+            # Both boxes retain the same force evaluator throughout this run.
+            boxes[0].overlap_list = None
         energies = np.empty((2, args.steps))
-        for k in (rep % 2, 1 - rep % 2):
-            box = boxes[k]
-            start = perf_counter()
-            for step in range(args.steps):
-                update = step % args.diff_freq == 0
-                box.propagate(.01, build_Dff=update, build_Dnf=True, cholesky=update)
-                energies[k, step] = box.E
-            times[rep, k] = 1000.*(perf_counter() - start) / args.steps
+        # Alternate short blocks so temporary changes in CPU load affect
+        # both simulations. Step indices and HI refreshes remain continuous.
+        for start in range(0, args.steps, 10):
+            first = (rep + start//10) % 2
+            stop = min(start + 10, args.steps)
+            for k in (first, 1-first):
+                box = boxes[k]
+                t0 = perf_counter()
+                for step in range(start, stop):
+                    update = step % args.diff_freq == 0
+                    box.propagate(.01, build_Dff=update, build_Dnf=True, cholesky=update)
+                    energies[k, step] = box.E
+                times[rep, k] += 1000.*(perf_counter() - t0) / args.steps
         np.testing.assert_array_equal(energies[0], energies[1])
         np.testing.assert_array_equal([b.r for b in boxes[0].beads], [b.r for b in boxes[1].beads])
         np.testing.assert_array_equal(boxes[0].F, boxes[1].F)
         np.testing.assert_equal(boxes[0].draw_count, boxes[1].draw_count)
-        builds = boxes[1].interactions[0].verlet.rebuilds
+        force_builds = boxes[1].interactions[0].verlet.rebuilds if model != 'hs' else 0
+        contacts = boxes[1].overlap_list
+        draws = boxes[1].draw_count // (3*n)
         del boxes, box
     dense, sparse = np.median(times, axis=0)
-    print(f'{args.hydro} {model} {n} {dense:.4f} {sparse:.4f} {dense/sparse:.2f} {builds}', flush=True)
+    print(f'{args.hydro} {args.scheme} {args.collision} {model} {n} '
+          f'{dense:.4f} {sparse:.4f} {dense/sparse:.2f} {force_builds} '
+          f'{contacts.rebuilds} {contacts.fallbacks} {draws}', flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sizes', type=int, nargs='+', default=[50, 100, 200, 500])
-    parser.add_argument('--models', nargs='+', choices=['wca', 'lj'], default=['wca', 'lj'])
+    parser.add_argument('--models', nargs='+', choices=['hs', 'wca', 'lj'], default=['hs', 'wca', 'lj'])
     parser.add_argument('--skin', type=float, default=1.)
     parser.add_argument('--steps', type=int, default=100)
     parser.add_argument('--repeats', type=int, default=5)
     parser.add_argument('--hydro', choices=['nohi', 'rpy_beenakker'], default='nohi')
     parser.add_argument('--diff-freq', type=int, default=100)
+    parser.add_argument('--scheme', choices=['ermak', 'midpoint'], default='ermak')
+    parser.add_argument('--collision', choices=['resample', 'reflect'], default='resample')
+    parser.add_argument('--only-contacts', action='store_true',
+                        help='Use force lists in both runs and change only the contact search')
     args = parser.parse_args()
     if min(args.steps, args.repeats, args.diff_freq, *args.sizes) <= 0 or not args.skin > 0.:
         parser.error('Sizes, skin, steps, repeats and diff-freq must be positive')
-    print('hydro model N dense_ms/step verlet_ms/step speedup builds')
+    print('Control uses a full contact scan and ' +
+          ('buffered forces' if args.only_contacts else 'a full force scan'))
+    print('hydro scheme collision model N control_ms/step verlet_ms/step speedup '
+          'force_builds contact_builds fallbacks noise_vectors')
     for model, n in product(args.models, args.sizes):
         compare(n, model, args)

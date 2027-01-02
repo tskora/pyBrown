@@ -55,6 +55,7 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Verlet neighbor lists</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#enabling-a-list">Enabling a list</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#when-the-list-changes">When the list changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#hard-sphere-checks">Hard-sphere checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#checking-a-boundary-crossing">Checking a boundary crossing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#measuring-the-benefit">Measuring the benefit</a></li>
 </ul>
@@ -109,19 +110,26 @@
              
   <section id="verlet-neighbor-lists">
 <span id="verlet"></span><h1>Verlet neighbor lists<a class="headerlink" href="#verlet-neighbor-lists" title="Link to this heading"></a></h1>
-<p>For <a class="reference internal" href="wca.html#wca"><span class="std std-ref">Weeks–Chandler–Andersen repulsion</span></a> or <a class="reference internal" href="lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones with a cutoff</span></a>, pyBrown
-can reuse a list of nearby pairs across steps. This saves the most time
-when only a small fraction of pairs are within range. The list stores pair
-indices. Each force evaluation still uses the <strong>current</strong> separation
-and the original physical cutoff.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">verlet_skin</span></code> to reuse nearby pairs for <a class="reference internal" href="preparing_input.html#sphere-reflections"><span class="std std-ref">hard spheres</span></a>, <a class="reference internal" href="wca.html#wca"><span class="std std-ref">Weeks–Chandler–Andersen repulsion</span></a> and <a class="reference internal" href="lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones with a cutoff</span></a>. Each list stores indices. The simulation tests the current
+geometry and the original physical cutoff on every query. This saves the
+most time when a small fraction of all pairs are within range.</p>
 <section id="enabling-a-list">
 <h2>Enabling a list<a class="headerlink" href="#enabling-a-list" title="Link to this heading"></a></h2>
 <p>After upgrading an existing installation, rebuild and reinstall both the
 Python package and <code class="docutils literal notranslate"><span class="pre">libpyBrown</span></code>. In a configured source tree run
 <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">&amp;&amp;</span> <span class="pre">make</span> <span class="pre">install</span></code>. See <a class="reference internal" href="installation.html#installation"><span class="std std-ref">Installation</span></a> for a new build.</p>
 <p>Add <code class="docutils literal notranslate"><span class="pre">verlet_skin</span></code> to the top level of the JSON file for <code class="docutils literal notranslate"><span class="pre">BD.py</span></code> or
-<code class="docutils literal notranslate"><span class="pre">BD-NAM.py</span></code>. For the <a class="reference internal" href="wca.html#wca"><span class="std std-ref">WCA example</span></a> the interaction settings
-can be as short as</p>
+<code class="docutils literal notranslate"><span class="pre">BD-NAM.py</span></code>. For hard spheres alone, merge these settings into a
+simulation input. The default collision method is <code class="docutils literal notranslate"><span class="pre">resample</span></code>.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"check_overlaps"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"verlet_skin"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>To trace collisions along the proposed path, also set
+<code class="docutils literal notranslate"><span class="pre">&quot;collision_method&quot;:</span> <span class="pre">&quot;reflect&quot;</span></code>. Both methods work without any pair
+potential. For the <a class="reference internal" href="wca.html#wca"><span class="std std-ref">WCA example</span></a> use</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">    </span><span class="nt">"wca"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"verlet_skin"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span>
@@ -142,12 +150,15 @@ and add the buffer alongside it.</p>
 </pre></div>
 </div>
 <p>The skin is a finite distance in <strong>Å</strong>, even for a cutoff expressed in
-multiples of <span class="math notranslate nohighlight">\(\sigma_{ij}\)</span>. With <span class="math notranslate nohighlight">\(\sigma_{ij}=3\)</span> Å, the second
+multiples of <span class="math notranslate nohighlight">\(\sigma_{ij}\)</span>. With <span class="math notranslate nohighlight">\(\sigma_{ij}=3\)</span> Å, the LJ
 example gives a physical cutoff of 7.5 Å and a search radius of 8.5 Å.
 Between these distances the pair can be on the list and still contribute
 zero force and energy.</p>
 <p>Omit <code class="docutils literal notranslate"><span class="pre">verlet_skin</span></code> or set it to zero for the default full pair scan.
-A positive skin requires WCA or a finite LJ cutoff. All three LJ methods
+A positive skin requires overlap checks, WCA or a finite LJ cutoff.
+With <code class="docutils literal notranslate"><span class="pre">check_overlaps</span></code> enabled, a separate hard-sphere list uses the
+same skin even when a force list is present. An untruncated LJ force
+still visits all pairs. All three LJ methods
 (<code class="docutils literal notranslate"><span class="pre">truncate</span></code>, <code class="docutils literal notranslate"><span class="pre">shift</span></code> and <code class="docutils literal notranslate"><span class="pre">switch</span></code>) support lists, including runs with
 only the attractive or repulsive term enabled.</p>
 </section>
@@ -169,7 +180,56 @@ when a bead wraps across a periodic face.</p>
 A reaction that rebuilds the bead groups also resets the list. A checkpoint
 stores the settings and discards the cached pairs. <code class="docutils literal notranslate"><span class="pre">BD-restart.py</span></code>
 rebuilds them on demand. You can change the skin alone in the JSON patch,
-including setting it to zero. Keep the saved box length and pair law.</p>
+including setting it to zero. Keep the saved box length, overlap checking
+setting and pair law.</p>
+</section>
+<section id="hard-sphere-checks">
+<h2>Hard-sphere checks<a class="headerlink" href="#hard-sphere-checks" title="Link to this heading"></a></h2>
+<p>The contact list uses the <strong>hydrodynamic</strong> radii <span class="math notranslate nohighlight">\(a_i\)</span>, including
+beads with zero LJ well depth. With <code class="docutils literal notranslate"><span class="pre">overlap_treshold</span></code> equal to
+<span class="math notranslate nohighlight">\(g\)</span>, the search and physical conditions are</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}r_\mathrm{search} &amp;= a_i+a_j+\max(g,0)+s,\\
+\mathrm{overlap} &amp;\iff r_{ij} \le a_i+a_j+g.\end{split}\]</div>
+<p>Keeping the full radii for a negative gap safely covers unequal spheres.
+The exact test still uses the signed gap. The stored indices refer to
+the original bead order. Both searches consult the same exclusion mask
+for bonds and fixed–fixed pairs.</p>
+<ul class="simple">
+<li><p><strong>Resampling.</strong> The initial configuration, midpoint predictor and every
+attempted endpoint are checked against the list reference. A rejected
+trial can trigger a rebuild. The next trial is validated against that
+new reference, including the displacement from undoing the rejected move.</p></li>
+<li><p><strong>Reflection.</strong> Endpoints alone can miss a passage through a sphere.
+For each straight segment, both endpoints of each bead must stay
+within the same unwrapped ball of radius <span class="math notranslate nohighlight">\(s/2\)</span> around one image
+of its reference center. By convexity the entire segment stays there.
+If the bound fails, pyBrown can center a new list on the segment
+midpoints. If any bead travels at least <span class="math notranslate nohighlight">\(s\)</span> along the segment,
+a full scan resolves that segment with the same random draw. After a
+reflection, the next segment is checked again for all beads, including
+those moved by hydrodynamic coupling. Ties keep the full scan’s order.</p></li>
+</ul>
+<p>For example, the following proposal starts and ends 3 Å from a fixed
+sphere, with a collision in between. The first 1 Å brings the centers
+to contact. Reflection reverses the remaining 5 Å.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span><span class="p">,</span> <span class="n">build_connection_matrix</span><span class="p">,</span> <span class="n">reflect_sphere_step</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.neighbor_list</span><span class="w"> </span><span class="kn">import</span> <span class="n">OverlapList</span>
+
+<span class="n">sites</span> <span class="o">=</span> <span class="p">[</span><span class="n">Bead</span><span class="p">([</span><span class="o">-</span><span class="mf">3.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">1.</span><span class="p">),</span> <span class="n">Bead</span><span class="p">([</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">1.</span><span class="p">,</span> <span class="n">mobile</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span>
+<span class="n">mask</span> <span class="o">=</span> <span class="n">build_connection_matrix</span><span class="p">(</span><span class="n">sites</span><span class="p">)</span>
+<span class="n">contacts</span> <span class="o">=</span> <span class="n">OverlapList</span><span class="p">(</span><span class="mf">20.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">)</span>
+<span class="n">final</span> <span class="o">=</span> <span class="n">reflect_sphere_step</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">mask</span><span class="p">,</span> <span class="mf">20.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="p">[</span><span class="mf">6.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span>
+                            <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="mi">10</span><span class="p">,</span> <span class="n">overlap_list</span><span class="o">=</span><span class="n">contacts</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">final</span><span class="p">,</span> <span class="p">[[</span><span class="o">-</span><span class="mf">7.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">]],</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">contacts</span><span class="o">.</span><span class="n">fallbacks</span> <span class="o">&gt;</span> <span class="mi">0</span>
+</pre></div>
+</div>
+<p>During a simulation, inspect <code class="docutils literal notranslate"><span class="pre">box.overlap_list.rebuilds</span></code>,
+<code class="docutils literal notranslate"><span class="pre">box.overlap_list.pair_count</span></code> and <code class="docutils literal notranslate"><span class="pre">box.overlap_list.fallbacks</span></code> to
+count builds, current candidates and full scans. The counters reset
+on restart and after a reaction rebuilds the box.</p>
 </section>
 <section id="checking-a-boundary-crossing">
 <h2>Checking a boundary crossing<a class="headerlink" href="#checking-a-boundary-crossing" title="Link to this heading"></a></h2>
@@ -205,26 +265,35 @@ timestep and density you plan to use. Small systems or frequent rebuilds
 can make the full scan faster.</p>
 <p>Bonded forces, custom interactions and reactions still receive full
 displacement matrices. Hydrodynamic updates still use all mobile pairs.
-Overlap tests and <a class="reference internal" href="preparing_input.html#sphere-reflections"><span class="std std-ref">sphere reflections</span></a> keep
-their own collision checks. These costs can dominate the time per step.</p>
+The hard-sphere exclusion mask still has shape <span class="math notranslate nohighlight">\(N\times N\)</span>.
+The neighbor list reduces work during propagation. It does not remove
+the memory cost of this mask, or change the physics of either collision
+method.</p>
 <p>Download <a class="reference download internal" download="" href="../_downloads/fd0d9e6ec4e6e3f0d48873ccc6e339a3/benchmark_verlet.py"><code class="xref download docutils literal notranslate"><span class="pre">benchmark_verlet.py</span></code></a>
 and run it with the installed package and library on the search paths.
 For a single-thread comparison use</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">OPENBLAS_NUM_THREADS</span><span class="o">=</span><span class="m">1</span>
-<span class="gp">$ </span>python<span class="w"> </span>benchmark_verlet.py<span class="w"> </span>--sizes<span class="w"> </span><span class="m">50</span><span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="m">200</span><span class="w"> </span><span class="m">500</span><span class="w"> </span><span class="m">1000</span>
-<span class="gp">$ </span>python<span class="w"> </span>benchmark_verlet.py<span class="w"> </span>--hydro<span class="w"> </span>rpy_beenakker<span class="w"> </span>--sizes<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="m">500</span><span class="w"> </span>--repeats<span class="w"> </span><span class="m">3</span>
+<span class="gp">$ </span>python<span class="w"> </span>benchmark_verlet.py<span class="w"> </span>--models<span class="w"> </span>hs<span class="w"> </span>--sizes<span class="w"> </span><span class="m">50</span><span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="m">200</span><span class="w"> </span><span class="m">500</span>
+<span class="gp">$ </span>python<span class="w"> </span>benchmark_verlet.py<span class="w"> </span>--models<span class="w"> </span>hs<span class="w"> </span>--collision<span class="w"> </span>reflect
+<span class="gp">$ </span>python<span class="w"> </span>benchmark_verlet.py<span class="w"> </span>--models<span class="w"> </span>wca<span class="w"> </span>lj<span class="w"> </span>--only-contacts
+<span class="gp">$ </span>python<span class="w"> </span>benchmark_verlet.py<span class="w"> </span>--models<span class="w"> </span>hs<span class="w"> </span>--hydro<span class="w"> </span>rpy_beenakker<span class="w"> </span>--repeats<span class="w"> </span><span class="m">3</span>
 </pre></div>
 </div>
-<p>The script compares the same seeded Ermak trajectories with and without
-the list. It starts with separated pairs on a grid, a 10 Å LJ diameter,
-a 10.5 Å distance within each pair before jitter, and a 0.01 ps step.
-It includes overlap checks and the first build. By default it measures
-100 steps per run, with any HI updates every 100 steps. Change
-<code class="docutils literal notranslate"><span class="pre">--diff-freq</span></code> to vary that interval.</p>
-<p>Each row reports median milliseconds per step, the ratio of the two
-medians and the number of list builds. The script checks every energy,
-the final coordinates and forces, and the number of random draws.
-File output and these comparisons are outside the timed interval.</p>
+<p>The script compares the same seeded trajectories with full and buffered
+searches. Use <code class="docutils literal notranslate"><span class="pre">--only-contacts</span></code> to keep WCA or LJ force lists active
+in both runs and isolate the effect of speeding up collision checks.</p>
+<p>The benchmark places pairs on a grid with a 10.5 Å separation before
+jitter. The hard-sphere case (<code class="docutils literal notranslate"><span class="pre">hs</span></code>) uses a hydrodynamic radius of
+4.9 Å to sample collisions. WCA and switched LJ use a 4.5 Å hydrodynamic
+radius and a 10 Å LJ diameter. The timestep is 0.01 ps. By default the
+script measures 100 Ermak steps per run, with any HI updates every 100
+steps. Use <code class="docutils literal notranslate"><span class="pre">--scheme</span> <span class="pre">midpoint</span></code> or set <code class="docutils literal notranslate"><span class="pre">--diff-freq</span></code> to change these.</p>
+<p>The timed blocks alternate between runs every ten steps. Each row gives
+median milliseconds per step, the ratio of the two medians, force and
+contact build counts, full-scan fallbacks, and the number of noise vectors
+drawn. Contact builds include the initial configuration check during
+setup. Only propagation is timed. The script compares all step energies,
+final coordinates, final forces and draw counts outside the timed blocks.</p>
 </section>
 </section>
 
@@ -240,7 +309,7 @@ File output and these comparisons are outside the timed interval.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit c11c43f7).
       </span></p>
   </div>
 

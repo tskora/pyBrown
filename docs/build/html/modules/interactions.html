@@ -389,8 +389,8 @@ the force below the cutoff is <span class="math notranslate nohighlight">\(-12\a
 <span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">configure_verlet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interactions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#configure_verlet"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.configure_verlet" title="Link to this definition"></a></dt>
 <dd><p>Configure the search for WCA or cutoff LJ on initialization and restart.</p>
 <p>The skin is an absolute distance in Å, independent of the cutoff units.
-Other interactions and the hydrodynamic model retain their original
-geometry. See <a class="reference internal" href="../getting_started/verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a> for the rebuild rule.</p>
+The box manages its own hard-sphere list, even without pair forces.
+Other interactions and HI retain their original geometry. See <a class="reference internal" href="../getting_started/verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a>.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -504,7 +504,7 @@ derivative of the switching function.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit c11c43f7).
       </span></p>
   </div>
 

@@ -464,7 +464,7 @@ mobility or connectivity changes.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.bead.check_overlaps">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">check_overlaps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap_treshold</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connection_matrix</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#check_overlaps"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.check_overlaps" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">check_overlaps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap_treshold</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connection_matrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap_list</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#check_overlaps"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.check_overlaps" title="Link to this definition"></a></dt>
 <dd><p>Stop at the first non-excluded pair at or inside the contact cutoff.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -474,6 +474,8 @@ mobility or connectivity changes.</p>
 <li><p><strong>overlap_treshold</strong> (<em>float</em>) – Signed surface gap in Å. This spelling
 matches the input keyword. The cutoff is inclusive.</p></li>
 <li><p><strong>connection_matrix</strong> – C-int mask from <a class="reference internal" href="#pyBrown.bead.build_connection_matrix" title="pyBrown.bead.build_connection_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_connection_matrix()</span></code></a>.</p></li>
+<li><p><strong>overlap_list</strong> – Optional <a class="reference internal" href="native.html#pyBrown.neighbor_list.OverlapList" title="pyBrown.neighbor_list.OverlapList"><code class="xref py py-class docutils literal notranslate"><span class="pre">OverlapList</span></code></a>
+validated at the current coordinates on every attempt.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -510,7 +512,7 @@ not be consecutive or coincide with indices in a mobile subset.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.bead.reflect_sphere_step">
-<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">reflect_sphere_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mobile_indices</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connections</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">displacement</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">diffusion</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_events</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#reflect_sphere_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.reflect_sphere_step" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">pyBrown.bead.</span></span><span class="sig-name descname"><span class="pre">reflect_sphere_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mobile_indices</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connections</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">displacement</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">diffusion</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_events</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap_list</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/bead.html#reflect_sphere_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.bead.reflect_sphere_step" title="Link to this definition"></a></dt>
 <dd><p>Trace a proposed step through sequential hard-sphere contacts under PBC.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -524,6 +526,9 @@ not be consecutive or coincide with indices in a mobile subset.</p>
 <li><p><strong>diffusion</strong> – Length-<code class="docutils literal notranslate"><span class="pre">3M</span></code> diagonal or dense <code class="docutils literal notranslate"><span class="pre">(3M,</span> <span class="pre">3M)</span></code> diffusion
 matrix frozen at the start of the move.</p></li>
 <li><p><strong>max_events</strong> (<em>int</em>) – Maximum number of contacts to resolve in this call.</p></li>
+<li><p><strong>overlap_list</strong> – Optional <a class="reference internal" href="native.html#pyBrown.neighbor_list.OverlapList" title="pyBrown.neighbor_list.OverlapList"><code class="xref py py-class docutils literal notranslate"><span class="pre">OverlapList</span></code></a>.
+Each segment is bounded separately, including after a reflection.
+A long segment can fall back to a full scan without a new draw.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -560,7 +565,7 @@ finite-step limitations.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit c11c43f7).
       </span></p>
   </div>
 
