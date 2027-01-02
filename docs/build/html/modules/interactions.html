@@ -52,6 +52,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
@@ -81,6 +82,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.dihedral_energy"><code class="docutils literal notranslate"><span class="pre">dihedral_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.WCA_energy"><code class="docutils literal notranslate"><span class="pre">WCA_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.WCA_force"><code class="docutils literal notranslate"><span class="pre">WCA_force()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.configure_verlet"><code class="docutils literal notranslate"><span class="pre">configure_verlet()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_force"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_energy"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_12_repulsive_force"><code class="docutils literal notranslate"><span class="pre">LJ_12_repulsive_force()</span></code></a></li>
@@ -205,7 +207,9 @@ involving only fixed beads are omitted.</p>
 <dd class="field-odd"><p><strong>AssertionError</strong> – The force vector length differs from <code class="docutils literal notranslate"><span class="pre">3M</span></code>.</p>
 </dd>
 </dl>
-<p>A nonbonded pair is counted once. Cosine angles and dihedrals
+<p>With <a class="reference internal" href="../getting_started/verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a>, WCA and finite-range LJ use current bead positions
+directly. The two pointer matrices may be <code class="docutils literal notranslate"><span class="pre">None</span></code> for these terms.
+A nonbonded pair is counted once. Cosine angles and dihedrals
 sum all terms on each ordered triplet or quartet in one visit.</p>
 </dd></dl>
 
@@ -381,6 +385,15 @@ the force below the cutoff is <span class="math notranslate nohighlight">\(-12\a
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.configure_verlet">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">configure_verlet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interactions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#configure_verlet"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.configure_verlet" title="Link to this definition"></a></dt>
+<dd><p>Configure the search for WCA or cutoff LJ on initialization and restart.</p>
+<p>The skin is an absolute distance in Å, independent of the cutoff units.
+Other interactions and the hydrodynamic model retain their original
+geometry. See <a class="reference internal" href="../getting_started/verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a> for the rebuild rule.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.LJ_6_attractive_force">
 <span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_attractive_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_attractive_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_attractive_force" title="Link to this definition"></a></dt>
 <dd><p>Return the attractive force <span class="math notranslate nohighlight">\(6\alpha\epsilon(\sigma/r)^6\hat r_{12}/r\)</span> on bead 1.</p>
@@ -491,7 +504,7 @@ derivative of the switching function.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2e9fb165).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
       </span></p>
   </div>
 

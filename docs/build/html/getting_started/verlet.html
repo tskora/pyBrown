@@ -1,0 +1,264 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verlet neighbor lists &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Cosine angles" href="cosine_angle.html" />
+    <link rel="prev" title="Weeks–Chandler–Andersen repulsion" href="wca.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lj_cutoff.html">Lennard-Jones cutoffs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Verlet neighbor lists</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#enabling-a-list">Enabling a list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#when-the-list-changes">When the list changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#checking-a-boundary-crossing">Checking a boundary crossing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#measuring-the-benefit">Measuring the benefit</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cosine_angle.html">Cosine angles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dihedrals.html">Harmonic and periodic dihedrals</a></li>
+<li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Verlet neighbor lists</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/getting_started/verlet.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="verlet-neighbor-lists">
+<span id="verlet"></span><h1>Verlet neighbor lists<a class="headerlink" href="#verlet-neighbor-lists" title="Link to this heading"></a></h1>
+<p>For <a class="reference internal" href="wca.html#wca"><span class="std std-ref">Weeks–Chandler–Andersen repulsion</span></a> or <a class="reference internal" href="lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones with a cutoff</span></a>, pyBrown
+can reuse a list of nearby pairs across steps. This saves the most time
+when only a small fraction of pairs are within range. The list stores pair
+indices. Each force evaluation still uses the <strong>current</strong> separation
+and the original physical cutoff.</p>
+<section id="enabling-a-list">
+<h2>Enabling a list<a class="headerlink" href="#enabling-a-list" title="Link to this heading"></a></h2>
+<p>After upgrading an existing installation, rebuild and reinstall both the
+Python package and <code class="docutils literal notranslate"><span class="pre">libpyBrown</span></code>. In a configured source tree run
+<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">&amp;&amp;</span> <span class="pre">make</span> <span class="pre">install</span></code>. See <a class="reference internal" href="installation.html#installation"><span class="std std-ref">Installation</span></a> for a new build.</p>
+<p>Add <code class="docutils literal notranslate"><span class="pre">verlet_skin</span></code> to the top level of the JSON file for <code class="docutils literal notranslate"><span class="pre">BD.py</span></code> or
+<code class="docutils literal notranslate"><span class="pre">BD-NAM.py</span></code>. For the <a class="reference internal" href="wca.html#wca"><span class="std std-ref">WCA example</span></a> the interaction settings
+can be as short as</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"wca"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"verlet_skin"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>For the <a class="reference internal" href="lj_cutoff.html#lj-cutoffs"><span class="std std-ref">switched LJ example</span></a> keep the cutoff object
+and add the buffer alongside it.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"lennard_jones_6"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"lennard_jones_12"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"lennard_jones_cutoff"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sigma"</span><span class="p">,</span><span class="w"> </span><span class="nt">"distance"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.5</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"switch"</span><span class="p">,</span><span class="w"> </span><span class="nt">"switch_from"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.0</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"verlet_skin"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The skin is a finite distance in <strong>Å</strong>, even for a cutoff expressed in
+multiples of <span class="math notranslate nohighlight">\(\sigma_{ij}\)</span>. With <span class="math notranslate nohighlight">\(\sigma_{ij}=3\)</span> Å, the second
+example gives a physical cutoff of 7.5 Å and a search radius of 8.5 Å.
+Between these distances the pair can be on the list and still contribute
+zero force and energy.</p>
+<p>Omit <code class="docutils literal notranslate"><span class="pre">verlet_skin</span></code> or set it to zero for the default full pair scan.
+A positive skin requires WCA or a finite LJ cutoff. All three LJ methods
+(<code class="docutils literal notranslate"><span class="pre">truncate</span></code>, <code class="docutils literal notranslate"><span class="pre">shift</span></code> and <code class="docutils literal notranslate"><span class="pre">switch</span></code>) support lists, including runs with
+only the attractive or repulsive term enabled.</p>
+</section>
+<section id="when-the-list-changes">
+<h2>When the list changes<a class="headerlink" href="#when-the-list-changes" title="Link to this heading"></a></h2>
+<p>At the first force evaluation, the native code partitions the periodic
+box into cells and collects all eligible pairs within
+<span class="math notranslate nohighlight">\(r_{c,ij}+s\)</span>, where <span class="math notranslate nohighlight">\(s\)</span> is the skin. Each mobile–mobile
+pair appears once. A mobile bead can also interact with a fixed bead.
+Fixed–fixed pairs are omitted.</p>
+<p>Before each later force evaluation, pyBrown measures each center’s
+minimum-image displacement from its position <strong>at the last build</strong>.
+It rebuilds when any displacement reaches <span class="math notranslate nohighlight">\(s/2\)</span>. With a 1 Å
+skin this happens at 0.5 Å. Below the threshold the two endpoints
+together can close the gap by less than <span class="math notranslate nohighlight">\(s\)</span>, so a pair left out
+of the list cannot enter the physical cutoff. This bound also applies
+when a bead wraps across a periodic face.</p>
+<p>The search accounts for changes in interaction radii and enabled sites.
+A reaction that rebuilds the bead groups also resets the list. A checkpoint
+stores the settings and discards the cached pairs. <code class="docutils literal notranslate"><span class="pre">BD-restart.py</span></code>
+rebuilds them on demand. You can change the skin alone in the JSON patch,
+including setting it to zero. Keep the saved box length and pair law.</p>
+</section>
+<section id="checking-a-boundary-crossing">
+<h2>Checking a boundary crossing<a class="headerlink" href="#checking-a-boundary-crossing" title="Link to this heading"></a></h2>
+<p>Here the initial separation is 2.125 Å. When bead A moves by 0.1875 Å
+through a face of the box, the distance falls to 1.9375 Å. The pair
+starts contributing without a second list build.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.interactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_interactions</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">Bead</span><span class="p">([</span><span class="mf">9.875</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">0.7</span><span class="p">,</span> <span class="n">hard_core_radius</span><span class="o">=</span><span class="mf">1.</span><span class="p">,</span> <span class="n">epsilon_LJ</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">Bead</span><span class="p">([</span><span class="o">-</span><span class="mf">8.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">0.7</span><span class="p">,</span> <span class="n">hard_core_radius</span><span class="o">=</span><span class="mf">1.</span><span class="p">,</span> <span class="n">epsilon_LJ</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="n">settings</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">box_length</span><span class="o">=</span><span class="mf">20.</span><span class="p">,</span> <span class="n">custom_interactions</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">verlet_skin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+                <span class="n">lennard_jones_6</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">lennard_jones_12</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                <span class="n">lennard_jones_cutoff</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">unit</span><span class="o">=</span><span class="s2">"angstrom"</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mf">2.</span><span class="p">,</span>
+                                          <span class="n">method</span><span class="o">=</span><span class="s2">"truncate"</span><span class="p">))</span>
+<span class="n">term</span><span class="p">,</span> <span class="o">=</span> <span class="n">set_interactions</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">])</span>
+<span class="n">force</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">term</span><span class="o">.</span><span class="n">compute_forces_and_energy</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">],</span> <span class="kc">None</span><span class="p">,</span> <span class="n">force</span><span class="p">)</span> <span class="o">==</span> <span class="mf">0.</span>
+<span class="k">assert</span> <span class="n">term</span><span class="o">.</span><span class="n">verlet</span><span class="o">.</span><span class="n">pair_count</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="n">a</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">9.9375</span>
+<span class="k">assert</span> <span class="n">term</span><span class="o">.</span><span class="n">compute_forces_and_energy</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">],</span> <span class="kc">None</span><span class="p">,</span> <span class="n">force</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">force</span><span class="p">[:</span><span class="mi">3</span><span class="p">],</span> <span class="o">-</span><span class="n">force</span><span class="p">[</span><span class="mi">3</span><span class="p">:])</span>
+<span class="k">assert</span> <span class="n">term</span><span class="o">.</span><span class="n">verlet</span><span class="o">.</span><span class="n">rebuilds</span> <span class="o">==</span> <span class="mi">1</span>
+</pre></div>
+</div>
+</section>
+<section id="measuring-the-benefit">
+<h2>Measuring the benefit<a class="headerlink" href="#measuring-the-benefit" title="Link to this heading"></a></h2>
+<p>A larger skin reduces the number of builds and increases the number of
+candidate pairs checked on every step. Compare several skins at the
+timestep and density you plan to use. Small systems or frequent rebuilds
+can make the full scan faster.</p>
+<p>Bonded forces, custom interactions and reactions still receive full
+displacement matrices. Hydrodynamic updates still use all mobile pairs.
+Overlap tests and <a class="reference internal" href="preparing_input.html#sphere-reflections"><span class="std std-ref">sphere reflections</span></a> keep
+their own collision checks. These costs can dominate the time per step.</p>
+<p>Download <a class="reference download internal" download="" href="../_downloads/fd0d9e6ec4e6e3f0d48873ccc6e339a3/benchmark_verlet.py"><code class="xref download docutils literal notranslate"><span class="pre">benchmark_verlet.py</span></code></a>
+and run it with the installed package and library on the search paths.
+For a single-thread comparison use</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">OPENBLAS_NUM_THREADS</span><span class="o">=</span><span class="m">1</span>
+<span class="gp">$ </span>python<span class="w"> </span>benchmark_verlet.py<span class="w"> </span>--sizes<span class="w"> </span><span class="m">50</span><span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="m">200</span><span class="w"> </span><span class="m">500</span><span class="w"> </span><span class="m">1000</span>
+<span class="gp">$ </span>python<span class="w"> </span>benchmark_verlet.py<span class="w"> </span>--hydro<span class="w"> </span>rpy_beenakker<span class="w"> </span>--sizes<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="m">500</span><span class="w"> </span>--repeats<span class="w"> </span><span class="m">3</span>
+</pre></div>
+</div>
+<p>The script compares the same seeded Ermak trajectories with and without
+the list. It starts with separated pairs on a grid, a 10 Å LJ diameter,
+a 10.5 Å distance within each pair before jitter, and a 0.01 ps step.
+It includes overlap checks and the first build. By default it measures
+100 steps per run, with any HI updates every 100 steps. Change
+<code class="docutils literal notranslate"><span class="pre">--diff-freq</span></code> to vary that interval.</p>
+<p>Each row reports median milliseconds per step, the ratio of the two
+medians and the number of list builds. The script checks every energy,
+the final coordinates and forces, and the number of random draws.
+File output and these comparisons are outside the timed interval.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="wca.html" class="btn btn-neutral float-left" title="Weeks–Chandler–Andersen repulsion" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="cosine_angle.html" class="btn btn-neutral float-right" title="Cosine angles" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

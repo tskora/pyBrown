@@ -57,6 +57,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
@@ -286,9 +287,9 @@ so <span class="math notranslate nohighlight">\(S=1/2\)</span> at the initial po
 the cutoff, selected powers or prefactor. <code class="docutils literal notranslate"><span class="pre">BD-restart.py</span></code> rejects
 such changes to a finite-range model before trimming the output files.</p>
 <p>The cutoff acts on current displacements at every step, even when the
-far-field mobility is reused. Pair selection scans the displacement
-matrices in blocks and still takes quadratic time. No long-range energy
-correction is added.</p>
+far-field mobility is reused. By default the pair scan takes quadratic
+time. Enable <a class="reference internal" href="verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a> to reuse nearby pairs between steps. Neither
+search adds a long-range energy correction.</p>
 </section>
 </section>
 
@@ -304,7 +305,7 @@ correction is added.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2e9fb165).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
       </span></p>
   </div>
 

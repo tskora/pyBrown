@@ -48,6 +48,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
@@ -131,6 +132,22 @@
 <span class="c1">#-------------------------------------------------------------------------------</span>
 
 <span class="n">BEENAKKER_MODES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"rpy_beenakker"</span><span class="p">,</span> <span class="s2">"rpy_beenakker_lub"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="verlet_skin">
+<a class="viewcode-back" href="../../modules/input.html#pyBrown.input.verlet_skin">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">verlet_skin</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the neighbor-list buffer in Å. Zero or omission disables the list.</span>
+
+<span class="sd">    Check the value independently of the interaction so a restart patch</span>
+<span class="sd">    can adjust the buffer without repeating the stored physical model.</span>
+<span class="sd">    """</span>
+    <span class="n">skin</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"verlet_skin"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">skin</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">skin</span><span class="p">,</span> <span class="n">Real</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">skin</span><span class="p">)</span> <span class="ow">or</span> <span class="n">skin</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"verlet_skin must be a finite nonnegative distance in angstroms"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">skin</span><span class="p">)</span></div>
+
 
 
 <div class="viewcode-block" id="validate_lj_cutoff">
@@ -244,6 +261,7 @@
 <span class="sd">    (4, 3)</span>
 <span class="sd">    """</span>
     <span class="n">wca_prefactor</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">verlet_skin</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="k">if</span> <span class="s2">"lennard_jones_cutoff"</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
         <span class="n">validate_lj_cutoff</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"lennard_jones_cutoff"</span><span class="p">])</span>
     <span class="n">collision</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"collision_method"</span><span class="p">,</span> <span class="s2">"resample"</span><span class="p">)</span>
@@ -515,7 +533,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2e9fb165).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
       </span></p>
   </div>
 

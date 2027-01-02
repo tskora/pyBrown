@@ -48,6 +48,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
@@ -342,8 +343,9 @@
 			<span class="bp">self</span><span class="o">.</span><span class="n">rij_is_needed</span> <span class="o">=</span> <span class="kc">False</span>
 			<span class="bp">self</span><span class="o">.</span><span class="n">rik_is_needed</span> <span class="o">=</span> <span class="kc">False</span>
 
-		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij_is_needed</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_rij_matrix</span><span class="p">()</span>
-		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rik_is_needed</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_rik_matrix</span><span class="p">()</span></div>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dense_force_geometry</span><span class="p">()</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span> <span class="o">!=</span> <span class="s2">"nohi"</span><span class="p">:</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij_is_needed</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_rij_matrix</span><span class="p">()</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rik_is_needed</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_rik_matrix</span><span class="p">()</span></div>
 
 
 	<span class="c1">#-------------------------------------------------------------------------------</span>
@@ -403,8 +405,12 @@
 		<span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">):</span>
 			<span class="n">build_Dff</span> <span class="o">=</span> <span class="n">build_Dnf</span> <span class="o">=</span> <span class="kc">True</span>
 
-		<span class="c1"># Forces and reactions need current geometry even when hydrodynamics is frozen.</span>
-		<span class="n">geometry_for_interactions</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">interactions</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">reactions</span><span class="p">)</span>
+		<span class="c1"># Finite-range forces with a Verlet list read current positions directly.</span>
+		<span class="c1"># Other forces and reactions always need current dense geometry, even</span>
+		<span class="c1"># on steps when hydrodynamic matrices are reused.</span>
+		<span class="n">geometry_for_interactions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dense_force_geometry</span><span class="p">()</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">geometry_for_interactions</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">interactions</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">rij</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rik</span> <span class="o">=</span> <span class="kc">None</span>
 		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rij_is_needed</span> <span class="ow">and</span> <span class="p">(</span><span class="n">geometry_for_interactions</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_hydrodynamic_geometry_needed</span><span class="p">(</span><span class="n">build_Dff</span><span class="p">,</span> <span class="n">build_Dnf</span><span class="p">)):</span>
 			<span class="bp">self</span><span class="o">.</span><span class="n">_compute_rij_matrix</span><span class="p">()</span>
 		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rik_is_needed</span> <span class="ow">and</span> <span class="n">geometry_for_interactions</span><span class="p">:</span>
@@ -883,6 +889,11 @@
 
 	<span class="c1">#-------------------------------------------------------------------------------</span>
 
+	<span class="k">def</span><span class="w"> </span><span class="nf">_dense_force_geometry</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Keep pointer matrices for every consumer without a neighbor list."""</span>
+		<span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">reactions</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span>
+			<span class="nb">getattr</span><span class="p">(</span><span class="n">term</span><span class="p">,</span> <span class="s2">"verlet"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">interactions</span><span class="p">)</span>
+
 <div class="viewcode-block" id="Box._hydrodynamic_geometry_needed">
 <a class="viewcode-back" href="../../modules/box.html#pyBrown.box.Box._hydrodynamic_geometry_needed">[docs]</a>
 	<span class="k">def</span><span class="w"> </span><span class="nf">_hydrodynamic_geometry_needed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">build_Dff</span><span class="p">,</span> <span class="n">build_Dnf</span><span class="p">):</span>
@@ -1214,7 +1225,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2e9fb165).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
       </span></p>
   </div>
 

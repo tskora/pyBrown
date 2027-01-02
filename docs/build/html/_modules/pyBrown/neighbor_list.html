@@ -1,0 +1,281 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyBrown.neighbor_list &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/verlet.html">Verlet neighbor lists</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/cosine_angle.html">Cosine angles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyBrown.neighbor_list</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyBrown.neighbor_list</h1><div class="highlight"><pre>
+<span></span><span class="c1"># pyBrown is a Brownian and Stokesian dynamics simulation tool</span>
+<span class="c1"># Copyright (C) 2021  Tomasz Skora (tskora@ichf.edu.pl)</span>
+<span class="c1">#</span>
+<span class="c1"># This program is free software: you can redistribute it and/or modify</span>
+<span class="c1"># it under the terms of the GNU General Public License as published by</span>
+<span class="c1"># the Free Software Foundation, either version 3 of the License, or</span>
+<span class="c1"># (at your option) any later version.</span>
+<span class="c1">#</span>
+<span class="c1"># This program is distributed in the hope that it will be useful,</span>
+<span class="c1"># but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="c1"># MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="c1"># GNU General Public License for more details.</span>
+<span class="c1">#</span>
+<span class="c1"># You should have received a copy of the GNU General Public License</span>
+<span class="c1"># along with this program.  If not, see https://www.gnu.org/licenses.</span>
+
+
+<span class="sd">"""Periodic candidate pairs for short-range potentials.</span>
+
+<span class="sd">The physical cutoff remains in :mod:`pyBrown.interactions`. A Verlet list</span>
+<span class="sd">only limits the pairs presented to the same energy and force kernels.</span>
+<span class="sd">See :ref:`verlet` for the input setting and rebuild criterion.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">ctypes</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">lib</span><span class="p">,</span> <span class="n">_double_input</span><span class="p">,</span> <span class="n">_double_output</span><span class="p">,</span> <span class="n">_int_input</span>
+
+
+<span class="n">_int_output</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ctypeslib</span><span class="o">.</span><span class="n">ndpointer</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">intc</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="p">(</span><span class="s1">'C_CONTIGUOUS'</span><span class="p">,</span> <span class="s1">'ALIGNED'</span><span class="p">,</span> <span class="s1">'WRITEABLE'</span><span class="p">))</span>
+<span class="n">_build</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">lib</span><span class="p">,</span> <span class="s2">"build_verlet_pairs"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="n">_vectors</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">lib</span><span class="p">,</span> <span class="s2">"verlet_vectors"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">_build</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">_vectors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">_build</span><span class="o">.</span><span class="n">argtypes</span> <span class="o">=</span> <span class="p">[</span><span class="n">_double_input</span><span class="p">,</span> <span class="n">_double_input</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int</span><span class="p">,</span>
+                       <span class="n">ctypes</span><span class="o">.</span><span class="n">c_double</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_double</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int</span><span class="p">,</span> <span class="n">_int_output</span><span class="p">,</span>
+                       <span class="n">_int_output</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_size_t</span><span class="p">]</span>
+    <span class="n">_build</span><span class="o">.</span><span class="n">restype</span> <span class="o">=</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_size_t</span>
+    <span class="n">_vectors</span><span class="o">.</span><span class="n">argtypes</span> <span class="o">=</span> <span class="p">[</span><span class="n">_double_input</span><span class="p">,</span> <span class="n">_int_input</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_size_t</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int</span><span class="p">,</span>
+                         <span class="n">ctypes</span><span class="o">.</span><span class="n">c_double</span><span class="p">,</span> <span class="n">_double_output</span><span class="p">]</span>
+    <span class="n">_vectors</span><span class="o">.</span><span class="n">restype</span> <span class="o">=</span> <span class="kc">None</span>
+
+
+<div class="viewcode-block" id="VerletList">
+<a class="viewcode-back" href="../../modules/native.html#pyBrown.neighbor_list.VerletList">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">VerletList</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Cache indices of nearby pairs in a cubic periodic cell.</span>
+
+<span class="sd">    :param float box_length: Cell edge in Å.</span>
+<span class="sd">    :param float skin: Positive extra search distance in Å.</span>
+<span class="sd">    :raises RuntimeError: The loaded native library lacks the neighbor kernels.</span>
+
+<span class="sd">    Each finite-range interaction owns its list. The attributes ``rebuilds``</span>
+<span class="sd">    and ``pair_count`` count builds since initialization and stored candidate</span>
+<span class="sd">    pairs, respectively. A restart restores only the configuration so the</span>
+<span class="sd">    first force evaluation builds the list from the restored positions.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">box_length</span><span class="p">,</span> <span class="n">skin</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">_build</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">_vectors</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Rebuild and reinstall libpyBrown to enable verlet_skin"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">box_length</span><span class="p">)</span> <span class="ow">or</span> <span class="n">box_length</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">skin</span><span class="p">)</span> <span class="ow">or</span> <span class="n">skin</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Verlet lists require positive finite box_length and verlet_skin"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">box_length</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">skin</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">skin</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rebuilds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pair_count</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_reference</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__reduce__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Keep scratch arrays and derived indices out of checkpoints."""</span>
+        <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">),</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">skin</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_needs_build</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">reach</span><span class="p">,</span> <span class="n">mobile</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Bound the relative change of every distance by twice the largest move."""</span>
+        <span class="k">if</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_reference</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">mobile</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mobile</span>
+                <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">reach</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reach</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="c1"># The torus distance between endpoints is sufficient for a force</span>
+        <span class="c1"># evaluated at discrete configurations, even across a periodic face.</span>
+        <span class="n">delta</span> <span class="o">=</span> <span class="n">positions</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reference</span>
+        <span class="n">delta</span> <span class="o">-=</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">delta</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">)</span>
+        <span class="n">half</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">skin</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s1">'ij,ij-&gt;i'</span><span class="p">,</span> <span class="n">delta</span><span class="p">,</span> <span class="n">delta</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">half</span> <span class="o">*</span> <span class="n">half</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_build_pairs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">reach</span><span class="p">,</span> <span class="n">mobile</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Bound the cell grid by O(N) space and grow the output on overflow."""</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">mobile</span> <span class="ow">or</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">intc</span><span class="p">)</span>
+        <span class="c1"># Pad only the search. The exact physical cutoff is tested separately.</span>
+        <span class="c1"># This covers rounding when the sum of two scaled radii is formed.</span>
+        <span class="n">skin</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">skin</span> <span class="o">+</span> <span class="mf">32.</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span>
+        <span class="n">span</span> <span class="o">=</span> <span class="mf">2.</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="n">reach</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="o">+</span> <span class="n">skin</span>
+        <span class="n">max_cells</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mi">8</span><span class="o">*</span><span class="n">n</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">intc</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">)</span>
+        <span class="n">side</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cbrt</span><span class="p">(</span><span class="n">max_cells</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span> <span class="o">/</span> <span class="n">span</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">side</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="n">side</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># With one or two cells per axis every cell is adjacent.</span>
+        <span class="n">scratch</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="n">side</span><span class="o">**</span><span class="mi">3</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">intc</span><span class="p">)</span>
+        <span class="n">possible</span> <span class="o">=</span> <span class="n">mobile</span><span class="o">*</span><span class="p">(</span><span class="n">mobile</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">//</span><span class="mi">2</span> <span class="o">+</span> <span class="n">mobile</span><span class="o">*</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="n">mobile</span><span class="p">)</span>
+        <span class="n">capacity</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">possible</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="mi">8</span><span class="o">*</span><span class="n">n</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pair_count</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">pair_count</span><span class="o">//</span><span class="mi">4</span><span class="p">))</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">pairs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="n">capacity</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">intc</span><span class="p">)</span>
+            <span class="n">count</span> <span class="o">=</span> <span class="n">_build</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">reach</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">mobile</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">,</span> <span class="n">skin</span><span class="p">,</span>
+                           <span class="n">side</span><span class="p">,</span> <span class="n">scratch</span><span class="p">,</span> <span class="n">pairs</span><span class="p">,</span> <span class="n">capacity</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">count</span> <span class="o">&lt;=</span> <span class="n">capacity</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">pairs</span><span class="p">[:</span><span class="n">count</span><span class="p">]</span>
+            <span class="n">capacity</span> <span class="o">=</span> <span class="n">count</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_rebuild</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">reach</span><span class="p">,</span> <span class="n">mobile</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Match the dense traversal order, including its energy reduction blocks."""</span>
+        <span class="n">pairs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_pairs</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">reach</span><span class="p">,</span> <span class="n">mobile</span><span class="p">)</span>
+        <span class="n">fixed</span> <span class="o">=</span> <span class="n">pairs</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">mobile</span>
+        <span class="n">blocks</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">is_fixed</span><span class="p">,</span> <span class="n">mask</span> <span class="ow">in</span> <span class="p">((</span><span class="kc">False</span><span class="p">,</span> <span class="o">~</span><span class="n">fixed</span><span class="p">),</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">fixed</span><span class="p">)):</span>
+            <span class="n">group</span> <span class="o">=</span> <span class="n">pairs</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="c1"># Reuse the same row boundaries even when inactive neighbors move</span>
+            <span class="c1"># through the physical cutoff between two list rebuilds.</span>
+            <span class="n">row_block</span> <span class="o">=</span> <span class="n">group</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">//</span> <span class="n">rows</span>
+            <span class="n">cuts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">row_block</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">!=</span> <span class="n">row_block</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="n">blocks</span><span class="o">.</span><span class="n">extend</span><span class="p">((</span><span class="n">is_fixed</span><span class="p">,</span> <span class="n">part</span><span class="p">)</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="n">cuts</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_blocks</span> <span class="o">=</span> <span class="n">blocks</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_mobile</span> <span class="o">=</span> <span class="n">mobile</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_reference</span> <span class="o">=</span> <span class="n">positions</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_reach</span> <span class="o">=</span> <span class="n">reach</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pair_count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rebuilds</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_current_blocks</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">reach</span><span class="p">,</span> <span class="n">mobile</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Yield indices and fresh minimum-image vectors for each candidate block.</span>
+
+<span class="sd">        Mobile centers precede fixed centers. Each site's search radius is</span>
+<span class="sd">        half its same-species cutoff. Negative radii mark disabled sites.</span>
+<span class="sd">        """</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">positions</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="ow">or</span> <span class="n">reach</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">n</span><span class="p">,)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">mobile</span> <span class="o">&lt;=</span> <span class="n">n</span>
+                <span class="ow">or</span> <span class="n">n</span> <span class="o">&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">intc</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid Verlet input dimensions"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">reach</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Verlet positions and interaction radii must be finite"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_needs_build</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">reach</span><span class="p">,</span> <span class="n">mobile</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_rebuild</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">reach</span><span class="p">,</span> <span class="n">mobile</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">fixed</span><span class="p">,</span> <span class="n">pairs</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_blocks</span><span class="p">:</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>
+            <span class="n">_vectors</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">pairs</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">),</span> <span class="n">mobile</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_length</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+            <span class="k">yield</span> <span class="n">fixed</span><span class="p">,</span> <span class="n">pairs</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">pairs</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">p</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

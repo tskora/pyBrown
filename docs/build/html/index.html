@@ -50,6 +50,7 @@
 <li class="toctree-l1"><a class="reference internal" href="getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
@@ -113,6 +114,7 @@ hydrodynamic matrices.</p>
 <li><p>For a first simulation, follow <a class="reference internal" href="getting_started/preparing_input.html#preparing-input"><span class="std std-ref">Preparing input</span></a> and
 <a class="reference internal" href="getting_started/running_simulation.html#running-simulation"><span class="std std-ref">Running simulations</span></a>. The <a class="reference internal" href="getting_started/beenakker.html#beenakker"><span class="std std-ref">Periodic RPY with Beenakker summation</span></a> guide includes runnable inputs.</p></li>
 <li><p>To limit the range of pair forces, see <a class="reference internal" href="getting_started/lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones cutoffs</span></a>.</p></li>
+<li><p>To reuse nearby pairs for WCA and cutoff LJ, see <a class="reference internal" href="getting_started/verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a>.</p></li>
 <li><p>For short-range repulsion, try the two-bead example in <a class="reference internal" href="getting_started/wca.html#wca"><span class="std std-ref">Weeks–Chandler–Andersen repulsion</span></a>.</p></li>
 <li><p>To model a flexible chain, try the examples in <a class="reference internal" href="getting_started/cosine_angle.html#cosine-angle"><span class="std std-ref">Cosine angles</span></a> and
 <a class="reference internal" href="getting_started/dihedrals.html#dihedrals"><span class="std std-ref">Harmonic and periodic dihedrals</span></a>.</p></li>
@@ -191,6 +193,7 @@ To generate the PDF with XeLaTeX and latexmk, run <code class="docutils literal 
 <li class="toctree-l1"><a class="reference internal" href="getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
@@ -238,7 +241,7 @@ To generate the PDF with XeLaTeX and latexmk, run <code class="docutils literal 
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2e9fb165).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
       </span></p>
   </div>
 

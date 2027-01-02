@@ -23,7 +23,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Cosine angles" href="cosine_angle.html" />
+    <link rel="next" title="Verlet neighbor lists" href="verlet.html" />
     <link rel="prev" title="Lennard-Jones cutoffs" href="lj_cutoff.html" /> 
 </head>
 
@@ -57,6 +57,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#checking-a-single-pair-in-python">Checking a single pair in Python</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
@@ -216,10 +217,10 @@ rejects incompatible patches before trimming the trajectory.</p>
 <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">WCA_force</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="n">rc</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">]),</span> <span class="mf">0.</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>During propagation pyBrown tests squared distances in blocks of the
-existing displacement matrices. Only pairs inside their cutoff enter
-the shared force and energy calculation. The scan still scales
-quadratically with the number of beads.</p>
+<p>By default pyBrown scans squared distances in blocks of the displacement
+matrices. The scan scales quadratically with the number of beads. To reuse
+a smaller set of nearby pairs, enable <a class="reference internal" href="verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a>. Both searches apply
+the WCA cutoff at every step.</p>
 <p class="rubric">Reference</p>
 <p>J. D. Weeks, D. Chandler and H. C. Andersen, <em>J. Chem. Phys.</em> <strong>54</strong>,
 5237 (1971), <a class="reference external" href="https://doi.org/10.1063/1.1674820">doi:10.1063/1.1674820</a>.</p>
@@ -231,14 +232,14 @@ quadratically with the number of beads.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="lj_cutoff.html" class="btn btn-neutral float-left" title="Lennard-Jones cutoffs" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="cosine_angle.html" class="btn btn-neutral float-right" title="Cosine angles" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="verlet.html" class="btn btn-neutral float-right" title="Verlet neighbor lists" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2e9fb165).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
       </span></p>
   </div>
 

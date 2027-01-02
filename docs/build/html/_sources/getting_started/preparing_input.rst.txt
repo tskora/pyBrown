@@ -164,6 +164,9 @@ Forces
   mixed LJ diameter. Omit this option for LJ without a cutoff.
 - ``"wca": bool`` -- enable :ref:`wca` with its automatic pair cutoff.
   Leave both LJ switches off when using WCA. The default is ``false``.
+- ``"verlet_skin": float`` -- optional buffer in Å for :ref:`verlet`.
+  A positive value enables lists for WCA or LJ with a cutoff. Zero
+  (the default) keeps the full pair scan.
 - ``"lennard_jones_alpha": float`` -- common prefactor for LJ and WCA.
   At the default ``4.0``, the mixed well depth equals the depth of the
   full LJ potential or the WCA energy at the mixed LJ diameter.

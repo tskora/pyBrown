@@ -52,6 +52,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
@@ -70,6 +71,10 @@
 <li class="toctree-l1"><a class="reference internal" href="reactions.html">Reactions</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Python–C interface</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#pair-geometry">Pair geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-pyBrown.neighbor_list">Verlet neighbor search</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pyBrown.neighbor_list.VerletList"><code class="docutils literal notranslate"><span class="pre">VerletList</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#exclusions-and-contact-search">Exclusions and contact search</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#pyBrown.bead._reflect_remaining"><code class="docutils literal notranslate"><span class="pre">_reflect_remaining()</span></code></a></li>
 </ul>
@@ -114,7 +119,8 @@
              
   <section id="pythonc-interface">
 <span id="native-kernels"></span><h1>Python–C interface<a class="headerlink" href="#pythonc-interface" title="Link to this heading"></a></h1>
-<p><a class="reference internal" href="bead.html#module-pyBrown.bead" title="pyBrown.bead"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyBrown.bead</span></code></a> and <a class="reference internal" href="diffusion.html#module-pyBrown.diffusion" title="pyBrown.diffusion"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyBrown.diffusion</span></code></a> call <code class="docutils literal notranslate"><span class="pre">libpyBrown</span></code>
+<p><a class="reference internal" href="bead.html#module-pyBrown.bead" title="pyBrown.bead"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyBrown.bead</span></code></a>, <a class="reference internal" href="#module-pyBrown.neighbor_list" title="pyBrown.neighbor_list"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyBrown.neighbor_list</span></code></a> and
+<a class="reference internal" href="diffusion.html#module-pyBrown.diffusion" title="pyBrown.diffusion"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyBrown.diffusion</span></code></a> call <code class="docutils literal notranslate"><span class="pre">libpyBrown</span></code>
 through <code class="docutils literal notranslate"><span class="pre">ctypes</span></code>. NumPy owns the arrays, and the pointers stay valid
 for the duration of a call. Each wrapper supplies aligned, C-contiguous
 buffers of type <code class="docutils literal notranslate"><span class="pre">float64</span></code> for real values or <code class="docutils literal notranslate"><span class="pre">intc</span></code> for C integers.
@@ -133,6 +139,45 @@ even when two periodic images are equally close. The diagonal stays zero.</p>
 <p><code class="docutils literal notranslate"><span class="pre">pointer_immobile_pbc_matrix</span></code> instead fills the entire rectangular array
 of shape <code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">K,</span> <span class="pre">3)</span></code>. Its first index selects a mobile center and its
 second a fixed center. No reverse entries are stored.</p>
+</section>
+<section id="module-pyBrown.neighbor_list">
+<span id="verlet-neighbor-search"></span><h2>Verlet neighbor search<a class="headerlink" href="#module-pyBrown.neighbor_list" title="Link to this heading"></a></h2>
+<p>Periodic candidate pairs for short-range potentials.</p>
+<p>The physical cutoff remains in <a class="reference internal" href="interactions.html#module-pyBrown.interactions" title="pyBrown.interactions"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyBrown.interactions</span></code></a>. A Verlet list
+only limits the pairs presented to the same energy and force kernels.
+See <a class="reference internal" href="../getting_started/verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a> for the input setting and rebuild criterion.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="pyBrown.neighbor_list.VerletList">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyBrown.neighbor_list.</span></span><span class="sig-name descname"><span class="pre">VerletList</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">box_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/neighbor_list.html#VerletList"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.neighbor_list.VerletList" title="Link to this definition"></a></dt>
+<dd><p>Cache indices of nearby pairs in a cubic periodic cell.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>box_length</strong> (<em>float</em>) – Cell edge in Å.</p></li>
+<li><p><strong>skin</strong> (<em>float</em>) – Positive extra search distance in Å.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>RuntimeError</strong> – The loaded native library lacks the neighbor kernels.</p>
+</dd>
+</dl>
+<p>Each finite-range interaction owns its list. The attributes <code class="docutils literal notranslate"><span class="pre">rebuilds</span></code>
+and <code class="docutils literal notranslate"><span class="pre">pair_count</span></code> count builds since initialization and stored candidate
+pairs, respectively. A restart restores only the configuration so the
+first force evaluation builds the list from the restored positions.</p>
+</dd></dl>
+
+<p>The linked cells in <code class="docutils literal notranslate"><span class="pre">build_verlet_pairs</span></code> group mobile centers followed by
+fixed centers. A pair is stored if its distance is at most the sum of its
+two interaction radii plus the skin. A negative radius disables a site.
+The cell edge is at least the largest search radius. Grids with fewer
+than three cells per axis use one cell, so periodic neighbors are unique.</p>
+<p>The integer scratch buffer holds one head per cell and one link per
+center. Each row of the pair buffer contains two C integers. The return
+value is the required number of pairs, even if it exceeds the capacity.
+The caller then retries with a larger buffer. <code class="docutils literal notranslate"><span class="pre">verlet_vectors</span></code> recomputes
+three displacement components per stored pair at the current positions.
+Neither function retains any caller-owned pointers.</p>
 </section>
 <section id="exclusions-and-contact-search">
 <h2>Exclusions and contact search<a class="headerlink" href="#exclusions-and-contact-search" title="Link to this heading"></a></h2>
@@ -236,7 +281,7 @@ loop directly.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2e9fb165).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
       </span></p>
   </div>
 

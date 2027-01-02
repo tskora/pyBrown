@@ -51,6 +51,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/verlet.html">Verlet neighbor lists</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/cosine_angle.html">Cosine angles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/dihedrals.html">Harmonic and periodic dihedrals</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/beenakker.html">Periodic RPY with Beenakker summation</a></li>
@@ -64,6 +65,7 @@
 <li class="toctree-l1"><a class="reference internal" href="plane.html">Plane</a></li>
 <li class="toctree-l1"><a class="reference internal" href="diffusion.html">Diffusion</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Input</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.verlet_skin"><code class="docutils literal notranslate"><span class="pre">verlet_skin()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.validate_lj_cutoff"><code class="docutils literal notranslate"><span class="pre">validate_lj_cutoff()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.lj_cutoff_options"><code class="docutils literal notranslate"><span class="pre">lj_cutoff_options()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.input.wca_prefactor"><code class="docutils literal notranslate"><span class="pre">wca_prefactor()</span></code></a></li>
@@ -114,6 +116,14 @@
 <code class="docutils literal notranslate"><span class="pre">.str</span></code> file supplies positions, radii, identifiers and connectivity.
 The command-line drivers provide required keys, defaults and allowed
 keys to <a class="reference internal" href="#pyBrown.input.InputData" title="pyBrown.input.InputData"><code class="xref py py-class docutils literal notranslate"><span class="pre">InputData</span></code></a>. See <a class="reference internal" href="../getting_started/preparing_input.html#preparing-input"><span class="std std-ref">Preparing input</span></a> for file formats.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.input.verlet_skin">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">verlet_skin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/input.html#verlet_skin"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.input.verlet_skin" title="Link to this definition"></a></dt>
+<dd><p>Return the neighbor-list buffer in Å. Zero or omission disables the list.</p>
+<p>Check the value independently of the interaction so a restart patch
+can adjust the buffer without repeating the stored physical model.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.input.validate_lj_cutoff">
 <span class="sig-prename descclassname"><span class="pre">pyBrown.input.</span></span><span class="sig-name descname"><span class="pre">validate_lj_cutoff</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cutoff</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/input.html#validate_lj_cutoff"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.input.validate_lj_cutoff" title="Link to this definition"></a></dt>
@@ -259,7 +269,7 @@ parameter order and the two different phase conventions.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-01 (commit 2e9fb165).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 1cba9f51).
       </span></p>
   </div>
 
