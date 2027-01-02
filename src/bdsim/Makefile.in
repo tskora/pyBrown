@@ -347,6 +347,7 @@ dist_bin_SCRIPTS = BD.py  BD-restart.py BD-NAM.py BD-NAM-restart.py
 PYTHON_LIB_DIR = pyBrown
 PYTHON_LIB = $(PYTHON_LIB_DIR)/bead.py\
 	$(PYTHON_LIB_DIR)/box.py\
+	$(PYTHON_LIB_DIR)/colloid.py\
 	$(PYTHON_LIB_DIR)/diffusion.py\
 	$(PYTHON_LIB_DIR)/input.py\
 	$(PYTHON_LIB_DIR)/interactions.py\

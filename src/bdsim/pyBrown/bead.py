@@ -72,8 +72,8 @@ class Bead():
 	:param float hydrodynamic_radius: Radius in Å used for mobility, hard-sphere
 	    contacts and wall tests. Stored as ``a``.
 	:param str label: Species name used by reaction and immobilization rules.
-	:param hard_core_radius: Radius in Å used in the Lennard-Jones mixing rule.
-	    Defaults to the hydrodynamic radius.
+	:param hard_core_radius: Radius in Å used in the Lennard-Jones mixing rule
+	    and as the material radius in :ref:`colloid`. Defaults to the hydrodynamic radius.
 	:param float epsilon_LJ: Lennard-Jones energy parameter in the selected energy unit.
 	:param bool mobile: Whether the bead can move under translation.
 	:param bead_id: Identifier used by structure records to refer to this bead.

@@ -53,7 +53,8 @@ import sys
 import warnings
 
 from pyBrown.bead import _positions, _dihedral_geometry, angle_pbc, get_bead_with_id, pointer_pbc
-from pyBrown.input import lj_cutoff_options, validate_lj_cutoff, verlet_skin, wca_prefactor
+from pyBrown.colloid import sphere_terms as _sphere_terms
+from pyBrown.input import colloid_options, lj_cutoff_options, validate_lj_cutoff, verlet_skin, wca_prefactor
 from pyBrown.neighbor_list import VerletList
 
 #-------------------------------------------------------------------------------
@@ -107,7 +108,7 @@ class Interactions():
 		    involving only fixed beads are omitted.
 		:raises AssertionError: The force vector length differs from ``3M``.
 
-		With :ref:`verlet`, WCA and finite-range LJ use current bead positions
+		With :ref:`verlet`, finite-range pairs use current bead positions
 		directly. The two pointer matrices may be ``None`` for these terms.
 		A nonbonded pair is counted once. Cosine angles and dihedrals
 		sum all terms on each ordered triplet or quartet in one visit.
@@ -433,22 +434,28 @@ def set_interactions(input_data, beads):
 	:param dict input_data: Completed settings with Lennard-Jones and
 	    custom-interaction switches and their required parameters.
 	:param beads: All beads, including fixed participants and their connectivity.
-	:returns: A list of :class:`Interactions` instances. The optional WCA or
-	    Lennard-Jones interaction precedes bonds, angles, dihedrals and custom
+	:returns: A list of :class:`Interactions` instances. The optional WCA,
+	    colloid or Lennard-Jones term precedes bonds, angles, dihedrals and custom
 	    potentials.
-	:raises ValueError: The WCA or LJ cutoff configuration is invalid.
+	:raises ValueError: The nonbonded configuration is invalid.
 	"""
 
 	interactions_for_simulation = []
 
 	alpha = wca_prefactor(input_data)
 	finite_lj = lj_cutoff_options(input_data)
-	if alpha is not None:
+	colloid = colloid_options(input_data)
+	if colloid is not None:
+		sites = _colloid_sites(beads)
+		if "cutoff" in colloid:
+			_check_pair_range(beads, input_data.get("box_length"), colloid["cutoff"], sites, "colloid")
+		interactions_for_simulation.append(_ColloidInteractions(colloid))
+	elif alpha is not None:
 		_lj_sites(beads)  # Reject invalid sites before the first step.
 		interactions_for_simulation.append(_WCAInteractions(alpha))
 	elif finite_lj is not None:
 		six, twelve, alpha, cutoff = finite_lj
-		_check_lj_range(beads, input_data.get("box_length"), cutoff)
+		_check_pair_range(beads, input_data.get("box_length"), cutoff, _lj_sites(beads), "LJ")
 		interactions_for_simulation.append(_LJCutoffInteractions(six, twelve, alpha, cutoff))
 	elif input_data["lennard_jones_6"] or input_data["lennard_jones_12"]:
 
@@ -859,7 +866,7 @@ def _lj_sites(beads):
 def _within_cutoff(dist2, sigma, eps1, eps2, radius):
 	"""Test the strict pair cutoff before taking any reciprocal distances."""
 	if not np.all(np.isfinite(dist2)):
-		raise ValueError("WCA and cutoff LJ require finite pair distances")
+		raise ValueError("Nonbonded interactions require finite pair distances")
 	return (dist2 < radius * radius) & (sigma > 0) & (eps1 > 0) & (eps2 > 0)
 
 
@@ -917,24 +924,24 @@ def WCA_force(bead1, bead2, pointer, lennard_jones_alpha=4.0):
 
 
 def configure_verlet(interactions, data):
-	"""Configure the search for WCA or cutoff LJ on initialization and restart.
+	"""Configure the search for finite-range pair terms on initialization and restart.
 
 	The skin is an absolute distance in Å, independent of the cutoff units.
 	The box manages its own hard-sphere list, even without pair forces.
 	Other interactions and HI retain their original geometry. See :ref:`verlet`.
 	"""
 	skin = verlet_skin(data)
-	finite = [term for term in interactions if isinstance(term, _FiniteRangeInteractions)]
+	finite = [term for term in interactions if isinstance(term, _PairInteractions) and term.finite_range]
 	if skin and not finite and not data.get("check_overlaps", False):
-		raise ValueError("verlet_skin requires overlap checks, WCA or an enabled Lennard-Jones cutoff")
+		raise ValueError("verlet_skin requires overlap checks, WCA or a finite LJ or colloid cutoff")
 	if skin and "box_length" not in data:
 		raise ValueError("verlet_skin requires box_length")
 	for term in finite:
 		term.verlet = VerletList(data["box_length"], skin) if skin else None
 
 
-class _FiniteRangeInteractions(Interactions):
-	"""Share the block traversal of WCA and LJ with a physical cutoff.
+class _PairInteractions(Interactions):
+	"""Share the block traversal of WCA, cutoff LJ and colloidal spheres.
 
 	Subclasses supply the pair radius and a joint energy and force kernel.
 	Both searches pass active pairs in the same order to the same kernel.
@@ -942,23 +949,31 @@ class _FiniteRangeInteractions(Interactions):
 
 	verlet = None  # Also applies to checkpoints written before this option.
 	_rows = 128
+	finite_range = True
+	_sites = staticmethod(_lj_sites)
 
 	def _compute_2B_nonbonded_force_and_energy(self, mobile_beads, immobile_beads,
 	                                           pointers_mobile, pointers_mobile_immobile, F):
 		forces = F.reshape(-1, 3)
 		if self.verlet is not None:
 			return self._accumulate_verlet(mobile_beads, immobile_beads, forces)
-		mobile = _lj_sites(mobile_beads)
+		mobile = self._sites(mobile_beads)
 		energy = self._accumulate(pointers_mobile, forces, mobile)
 		if len(immobile_beads):
-			fixed = _lj_sites(immobile_beads)
+			fixed = self._sites(immobile_beads)
 			energy += self._accumulate(pointers_mobile_immobile, forces, mobile, fixed)
 		return energy
 
-	def _apply_pairs(self, forces, i, j, p, dist2, sigma, epsilon, fixed):
-		"""Accumulate repeated row indices in the order of the dense reference."""
+	def _pair_terms(self, dist2, first, second, i, j):
+		"""Mix LJ sites only for pairs that passed the distance test."""
+		sigma = first[0][i] + second[0][j]
+		epsilon = np.sqrt(first[1][i] * second[1][j])
 		alpha = self.auxiliary_force_parameters["lennard_jones_alpha"]
-		coeff, u = self._terms(dist2, sigma, epsilon, alpha)
+		return self._terms(dist2, sigma, epsilon, alpha)
+
+	def _apply_pairs(self, forces, i, j, p, dist2, first, second, fixed):
+		"""Accumulate repeated row indices in the order of the dense reference."""
+		coeff, u = self._pair_terms(dist2, first, second, i, j)
 		force = coeff[:, None] * p
 		np.add.at(forces, i, force)
 		if not fixed:
@@ -968,7 +983,8 @@ class _FiniteRangeInteractions(Interactions):
 	def _accumulate_verlet(self, mobile, fixed, forces):
 		"""Recheck the exact cutoff on current vectors, including on frozen HI steps."""
 		beads = list(mobile) + list(fixed)
-		radii, eps = _lj_sites(beads)
+		sites = self._sites(beads)
+		radii, eps = sites
 		# All supported cutoff laws are additive, including a constant
 		# cutoff in Å. A zero well depth disables this site for the search.
 		reach = np.where(eps > 0, 0.5 * self._radius(2.0 * radii), -1.0)
@@ -981,15 +997,15 @@ class _FiniteRangeInteractions(Interactions):
 			if not active.any():
 				continue
 			i, j = i[active], j[active]
-			epsilon = np.sqrt(eps[i] * eps[j])
 			energy[is_fixed] += self._apply_pairs(
-				forces, i, j, p[active], dist2[active], sigma[active], epsilon, is_fixed)
+				forces, i, j, p[active], dist2[active], sites, sites, is_fixed)
 		return energy[0] + energy[1]
 
 	def _accumulate(self, pointers, forces, mobile, fixed=None):
 		"""Visit only j < i for mobile pairs and all columns for mobile–fixed pairs."""
 		radii, eps = mobile
-		other_radii, other_eps = mobile if fixed is None else fixed
+		other = mobile if fixed is None else fixed
+		other_radii, other_eps = other
 		energy = 0.0
 		# Bound temporary storage to a strip of the existing displacement matrix.
 		rows = self._rows
@@ -1007,13 +1023,12 @@ class _FiniteRangeInteractions(Interactions):
 			i, j = np.nonzero(active)
 			if not len(i):
 				continue
-			epsilon = np.sqrt(eps[start + i] * other_eps[j])
 			energy += self._apply_pairs(forces, start + i, j, p[i, j], dist2[i, j],
-			                            sigma[i, j], epsilon, fixed is not None)
+			                            mobile, other, fixed is not None)
 		return energy
 
 
-class _WCAInteractions(_FiniteRangeInteractions):
+class _WCAInteractions(_PairInteractions):
 	"""Keep the LJ minimum as the intrinsic WCA cutoff, including on restart."""
 
 	def __init__(self, alpha):
@@ -1032,11 +1047,9 @@ def _lj_length(sigma, cutoff, key="distance"):
 	return length * sigma if cutoff["unit"] == "sigma" else length
 
 
-def _check_lj_range(beads, box_length, cutoff):
-	"""Warn if two images of an interacting site could be within range."""
-	radii, eps = _lj_sites(beads)
-	if box_length is None:
-		return
+def _check_pair_range(beads, box_length, cutoff, sites, label):
+	"""Check the cutoff for the largest pair with a mobile endpoint."""
+	radii, eps = sites
 	# Only pairs with a mobile endpoint can contribute. A site with zero
 	# well depth must not set the largest required minimum-image distance.
 	mobile = [i for i, b in enumerate(beads) if b.mobile and eps[i] > 0]
@@ -1047,8 +1060,10 @@ def _check_lj_range(beads, box_length, cutoff):
 	if partner is None:
 		return
 	sigma = radii[i] + partner
-	if sigma > 0 and _lj_length(sigma, cutoff) > box_length / 2:
-		warnings.warn("LJ cutoff exceeds half the box length for at least one pair. "
+	if label == "colloid" and cutoff["distance"] <= sigma:
+		raise ValueError("colloid cutoff must exceed the sum of material radii for every interacting pair")
+	if box_length is not None and sigma > 0 and _lj_length(sigma, cutoff) > box_length / 2:
+		warnings.warn(f"{label} cutoff exceeds half the box length for at least one pair. "
 		              "Only the nearest periodic image contributes.", RuntimeWarning, stacklevel=3)
 
 
@@ -1081,20 +1096,109 @@ def _lj_cutoff_terms(dist2, sigma, epsilon, alpha, six, twelve, cutoff):
 	elif method == "switch":
 		rc = _lj_length(sigma, cutoff)
 		start = _lj_length(sigma, cutoff, "switch_from")
-		width = rc - start
-		if np.any(width <= 0):
-			raise ValueError("LJ switching endpoints coincide at this pair's precision")
-		r = np.sqrt(dist2)
-		# Compute both endpoint distances directly. Factoring the quintic
-		# in powers of (rc - r) preserves the small energy near the cutoff.
-		x = np.clip((r - start) / width, 0.0, 1.0)
-		y = np.clip((rc - r) / width, 0.0, 1.0)
-		switch = y**3 * (1.0 + 3.0*x + 6.0*x*x)
-		slope = -30.0 * x*x * y*y / width
-		# The pointer points from bead 1 to 2, so F1 = (S U)' * pointer / r.
-		coeff = switch * coeff + slope * energy / r
-		energy = switch * energy
+		return _switch_terms(np.sqrt(dist2), start, rc, coeff, energy)
 	return coeff, energy
+
+
+def _switch_terms(r, start, rc, coeff, energy):
+	"""Apply the quintic potential switch and its product-rule derivative."""
+	width = rc - start
+	if np.any(width <= 0):
+		raise ValueError("The switching endpoints coincide at this pair's precision")
+	# Compute both endpoint distances directly. Factoring the quintic
+	# in powers of (rc - r) preserves the small energy near the cutoff.
+	x = np.clip((r - start) / width, 0.0, 1.0)
+	y = np.clip((rc - r) / width, 0.0, 1.0)
+	switch = y**3 * (1.0 + 3.0*x + 6.0*x*x)
+	slope = -30.0 * x*x * y*y / width
+	# The pointer points from bead 1 to 2, so F1 = (S U)' * pointer / r.
+	coeff = switch * coeff + slope * energy / r
+	energy = switch * energy
+	return coeff, energy
+
+
+def _colloid_sites(beads):
+	"""Use the material radii. All sites participate, even for zero epsilon_LJ."""
+	radii = np.asarray([b.hard_core_radius for b in beads], dtype=float)
+	if not np.isfinite(radii).all() or np.any(radii <= 0):
+		raise ValueError("colloid requires finite positive material radii (half the LJ diameters)")
+	return radii, np.ones_like(radii)
+
+
+def _colloid_terms(dist2, a, b, model):
+	"""Apply one common cutoff to the sum of the active sphere integrals."""
+	r = np.sqrt(dist2)
+	coeff, energy = _sphere_terms(r, a, b, model)
+	cutoff = model.get("cutoff")
+	if cutoff is not None:
+		rc = cutoff["distance"]
+		if cutoff["method"] == "shift":
+			_, offset = _sphere_terms(rc, a, b, model)
+			energy = energy - offset
+		elif cutoff["method"] == "switch":
+			return _switch_terms(r, cutoff["switch_from"], rc, coeff, energy)
+	return coeff, energy
+
+
+def _colloid_pair(bead1, bead2, pointer, colloid):
+	"""Use the batched kernel for a single pair, including its domain checks."""
+	model = colloid_options({"colloid": colloid})
+	radii, _ = _colloid_sites([bead1, bead2])
+	dist2 = _dist2_from_pointer(pointer)
+	rc = model["cutoff"]["distance"] if "cutoff" in model else math.inf
+	if rc <= radii.sum():
+		raise ValueError("colloid cutoff must exceed the sum of material radii")
+	if not _within_cutoff(dist2, radii.sum(), 1., 1., rc):
+		return np.zeros(3), 0.
+	coeff, u = _colloid_terms(np.array([dist2]), radii[:1], radii[1:], model)
+	return coeff[0] * np.asarray(pointer, dtype=float), float(u[0])
+
+
+def colloid_energy(bead1, bead2, pointer, colloid):
+	"""Return the selected volume-integrated LJ energy of two solid spheres.
+
+	:param bead1: First bead. Its material radius is ``hard_core_radius`` in Å.
+	:param bead2: Second bead, with an independent material radius.
+	:param pointer: Minimum-image vector from bead 1 to bead 2 in Å.
+	:param dict colloid: The :ref:`colloid` settings, including the Hamaker
+	    constant in the simulation's energy unit. Repulsion requires the
+	    microscopic LJ length ``sigma`` in Å.
+	:raises ValueError: The model is invalid or the surface gap is nonpositive.
+
+	The default combines exact Hamaker attraction with the leading small-gap
+	repulsion. Set ``repulsion`` to ``"exact"`` for the full integral or
+	``"none"`` for attraction alone. Neither term depends on ``epsilon_LJ``.
+	"""
+	return _colloid_pair(bead1, bead2, pointer, colloid)[1]
+
+
+def colloid_force(bead1, bead2, pointer, colloid):
+	"""Return the force on bead 1 in energy units per Å.
+
+	Arguments follow :func:`colloid_energy`. The vector points along
+	``pointer`` for attraction and opposite to it for repulsion. The
+	derivative includes the potential switch when one is requested.
+	"""
+	return _colloid_pair(bead1, bead2, pointer, colloid)[0]
+
+
+class _ColloidInteractions(_PairInteractions):
+	"""Pass the two individual radii to the same kernel for both searches."""
+
+	_sites = staticmethod(_colloid_sites)
+
+	def __init__(self, model):
+		super().__init__(colloid_force, colloid_energy, {"colloid": model})
+		self.finite_range = "cutoff" in model
+
+	def _radius(self, sigma):
+		if self.finite_range:
+			return self.auxiliary_force_parameters["colloid"]["cutoff"]["distance"]
+		return math.inf
+
+	def _pair_terms(self, dist2, first, second, i, j):
+		return _colloid_terms(dist2, first[0][i], second[0][j],
+		                      self.auxiliary_force_parameters["colloid"])
 
 
 def _lj_cutoff_pair(bead1, bead2, pointer, alpha, six, twelve, cutoff):
@@ -1111,7 +1215,7 @@ def _lj_cutoff_pair(bead1, bead2, pointer, alpha, six, twelve, cutoff):
 	return coeff * np.asarray(pointer, dtype=float), u
 
 
-class _LJCutoffInteractions(_FiniteRangeInteractions):
+class _LJCutoffInteractions(_PairInteractions):
 	"""Use the same selected LJ powers for the two callbacks and the block evaluator."""
 
 	def __init__(self, six, twelve, alpha, cutoff):

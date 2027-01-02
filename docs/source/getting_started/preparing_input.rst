@@ -31,7 +31,8 @@ Only the ``sub`` string has to be identical in every bead-defining line. All the
 - ``x y z`` -- ``x``, ``y`` and ``z`` cartesian coordinates of the bead center (``float``, *Å*)
 - ``a`` -- the hydrodynamic radius of the bead (``float``, *Å*)
 - ``q`` -- the electric charge of the bead (``float``, *e*)
-- ``2r`` -- double the hard-core (Lennard-Jones) radius (``float``, *Å*)
+- ``2r`` -- double the hard-core (Lennard-Jones) radius (``float``, *Å*).
+  This is also the material diameter for :ref:`colloid`.
 - ``ε`` -- Lennard-Jones energy parameter in the selected energy unit
 - ``m`` -- mass field, parsed as a number and unused by the integrator
 
@@ -164,9 +165,12 @@ Forces
   mixed LJ diameter. Omit this option for LJ without a cutoff.
 - ``"wca": bool`` -- enable :ref:`wca` with its automatic pair cutoff.
   Leave both LJ switches off when using WCA. The default is ``false``.
+- ``"colloid": object`` -- enable :ref:`colloid` for solid spheres with a
+  common Hamaker constant and optional repulsion. Omit for ordinary runs.
+  Use ``colloid.cutoff`` for a finite center distance in Å.
 - ``"verlet_skin": float`` -- optional buffer in Å for :ref:`verlet`.
   A positive value enables lists for hard-sphere checks, WCA and
-  LJ with a cutoff. Zero (the default) keeps the full pair scan.
+  LJ or colloids with a cutoff. Zero (the default) keeps the full pair scan.
 - ``"lennard_jones_alpha": float`` -- common prefactor for LJ and WCA.
   At the default ``4.0``, the mixed well depth equals the depth of the
   full LJ potential or the WCA energy at the mixed LJ diameter.

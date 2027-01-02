@@ -72,7 +72,7 @@ def main(input_filename):
 				"overlap_treshold": 0.0, "max_move_attempts": 1000000}
 
 	all_keywords = required_keywords + list(defaults.keys()) +\
-				   [ "output_rst_filename", "rst_write_freq", "lennard_jones_cutoff", "verlet_skin",
+				   [ "output_rst_filename", "rst_write_freq", "lennard_jones_cutoff", "colloid", "verlet_skin",
 				     "output_enr_filename", "enr_write_freq",
 				     "filename_range", "custom_interactions_filename",
 				     "auxiliary_custom_interactions_keywords",

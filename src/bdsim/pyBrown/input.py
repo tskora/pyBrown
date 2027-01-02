@@ -56,27 +56,72 @@ def validate_lj_cutoff(cutoff):
     The switch starts and ends in the same units. The physical distances
     for the ``sigma`` convention are resolved separately for each pair.
     """
+    _validate_cutoff(cutoff, "lennard_jones_cutoff", ("sigma", "angstrom"))
+
+
+def _validate_cutoff(cutoff, name, units):
+    """Check a pair cutoff before resolving the lengths for individual pairs."""
+    allowed_units = " or ".join(units)
     if not isinstance(cutoff, dict):
-        raise ValueError("lennard_jones_cutoff must be an object")
+        raise ValueError(f"{name} must be an object")
     method = cutoff.get("method")
     if method not in ("truncate", "shift", "switch"):
-        raise ValueError("lennard_jones_cutoff.method must be truncate, shift or switch")
-    if cutoff.get("unit") not in ("sigma", "angstrom"):
-        raise ValueError("lennard_jones_cutoff.unit must be sigma or angstrom")
+        raise ValueError(f"{name}.method must be truncate, shift or switch")
+    if cutoff.get("unit") not in units:
+        raise ValueError(f"{name}.unit must be {allowed_units}")
     keys = {"distance", "unit", "method"}
     if method == "switch":
         keys.add("switch_from")
     if set(cutoff) != keys:
-        raise ValueError(f"lennard_jones_cutoff for {method} requires exactly {sorted(keys)}")
+        raise ValueError(f"{name} for {method} requires exactly {sorted(keys)}")
     for key in ("distance", "switch_from"):
         if key in cutoff:
             value = cutoff[key]
             if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value):
-                raise ValueError(f"lennard_jones_cutoff.{key} must be a finite number")
+                raise ValueError(f"{name}.{key} must be a finite number")
     if cutoff["distance"] <= 0:
-        raise ValueError("lennard_jones_cutoff.distance must be positive")
+        raise ValueError(f"{name}.distance must be positive")
     if method == "switch" and not 0 <= cutoff["switch_from"] < cutoff["distance"]:
-        raise ValueError("lennard_jones_cutoff requires 0 <= switch_from < distance")
+        raise ValueError(f"{name} requires 0 <= switch_from < distance")
+
+
+def colloid_options(data):
+    """Resolve the opt-in :ref:`colloid` model or return None for an ordinary run.
+
+    The effective Hamaker constant is common to all pairs. Repulsion
+    requires a separate microscopic LJ length. Return a fresh normalized
+    dictionary so restart checks can compare explicit and default settings.
+    """
+    if "colloid" not in data:
+        return None
+    if any(data.get(k) for k in ("wca", "lennard_jones_6", "lennard_jones_12")) or "lennard_jones_cutoff" in data:
+        raise ValueError("colloid cannot be combined with WCA or standard Lennard-Jones terms")
+    opts = data["colloid"]
+    if not isinstance(opts, dict):
+        raise ValueError("colloid must be an object")
+    extra = set(opts) - {"hamaker", "sigma", "attraction", "repulsion", "cutoff"}
+    if extra:
+        raise ValueError(f"Unknown colloid settings: {sorted(extra)}")
+    attraction = opts.get("attraction", True)
+    repulsion = opts.get("repulsion", "leading")
+    if not isinstance(attraction, bool):
+        raise ValueError("colloid.attraction must be true or false")
+    if repulsion not in ("none", "leading", "exact"):
+        raise ValueError("colloid.repulsion must be none, leading or exact")
+    if not attraction and repulsion == "none":
+        raise ValueError("colloid requires attraction or repulsion")
+    model = dict(attraction=attraction, repulsion=repulsion)
+    for name in ("hamaker", "sigma"):
+        if name == "sigma" and repulsion == "none" and name not in opts:
+            continue
+        value = opts.get(name)
+        if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value) or value <= 0:
+            raise ValueError(f"colloid.{name} must be a finite positive number")
+        model[name] = float(value)
+    if "cutoff" in opts:
+        _validate_cutoff(opts["cutoff"], "colloid.cutoff", ("angstrom",))
+        model["cutoff"] = dict(opts["cutoff"])
+    return model
 
 
 def lj_cutoff_options(data):
@@ -147,6 +192,7 @@ def normalize_simulation_options(data):
     (4, 3)
     """
     wca_prefactor(data)
+    colloid_options(data)
     verlet_skin(data)
     if "lennard_jones_cutoff" in data:
         validate_lj_cutoff(data["lennard_jones_cutoff"])
