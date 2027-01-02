@@ -118,10 +118,10 @@ Set ``sample_dir`` to a ``pathlib.Path`` containing the two input files.
    assert WCA_energy(a, b, [rc, 0., 0.]) == 0.
    np.testing.assert_array_equal(WCA_force(a, b, [rc, 0., 0.]), 0.)
 
-During propagation pyBrown tests squared distances in blocks of the
-existing displacement matrices. Only pairs inside their cutoff enter
-the shared force and energy calculation. The scan still scales
-quadratically with the number of beads.
+By default pyBrown scans squared distances in blocks of the displacement
+matrices. The scan scales quadratically with the number of beads. To reuse
+a smaller set of nearby pairs, enable :ref:`verlet`. Both searches apply
+the WCA cutoff at every step.
 
 .. rubric:: Reference
 

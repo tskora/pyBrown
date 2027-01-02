@@ -3,7 +3,8 @@
 Python–C interface
 ==================
 
-:mod:`pyBrown.bead` and :mod:`pyBrown.diffusion` call ``libpyBrown``
+:mod:`pyBrown.bead`, :mod:`pyBrown.neighbor_list` and
+:mod:`pyBrown.diffusion` call ``libpyBrown``
 through ``ctypes``. NumPy owns the arrays, and the pointers stay valid
 for the duration of a call. Each wrapper supplies aligned, C-contiguous
 buffers of type ``float64`` for real values or ``intc`` for C integers.
@@ -19,6 +20,16 @@ Pair geometry
 
 .. include:: ../../../src/bdsim/clib/bead.c
    :start-after: /* sphinx:pair-geometry
+   :end-before: */
+
+Verlet neighbor search
+----------------------
+
+.. automodule:: pyBrown.neighbor_list
+   :members:
+
+.. include:: ../../../src/bdsim/clib/bead.c
+   :start-after: /* sphinx:verlet
    :end-before: */
 
 Exclusions and contact search

@@ -169,6 +169,6 @@ the cutoff, selected powers or prefactor. ``BD-restart.py`` rejects
 such changes to a finite-range model before trimming the output files.
 
 The cutoff acts on current displacements at every step, even when the
-far-field mobility is reused. Pair selection scans the displacement
-matrices in blocks and still takes quadratic time. No long-range energy
-correction is added.
+far-field mobility is reused. By default the pair scan takes quadratic
+time. Enable :ref:`verlet` to reuse nearby pairs between steps. Neither
+search adds a long-range energy correction.

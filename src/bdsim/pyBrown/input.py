@@ -34,6 +34,19 @@ from pyBrown.bead import Bead, require_reflection_library
 BEENAKKER_MODES = ("rpy_beenakker", "rpy_beenakker_lub")
 
 
+def verlet_skin(data):
+    """Return the neighbor-list buffer in Å. Zero or omission disables the list.
+
+    Check the value independently of the interaction so a restart patch
+    can adjust the buffer without repeating the stored physical model.
+    """
+    skin = data.get("verlet_skin", 0.0)
+    if (isinstance(skin, bool) or not isinstance(skin, Real)
+            or not math.isfinite(skin) or skin < 0):
+        raise ValueError("verlet_skin must be a finite nonnegative distance in angstroms")
+    return float(skin)
+
+
 def validate_lj_cutoff(cutoff):
     """Check the length convention and method of a finite LJ potential.
 
@@ -134,6 +147,7 @@ def normalize_simulation_options(data):
     (4, 3)
     """
     wca_prefactor(data)
+    verlet_skin(data)
     if "lennard_jones_cutoff" in data:
         validate_lj_cutoff(data["lennard_jones_cutoff"])
     collision = data.get("collision_method", "resample")

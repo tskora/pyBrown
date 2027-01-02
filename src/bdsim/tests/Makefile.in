@@ -456,6 +456,7 @@ test:
 	python3 test_interactions.py
 	python3 test_wca.py
 	python3 test_lj_cutoff.py
+	python3 test_verlet.py
 	python3 test_cosine_angle.py
 	python3 test_dihedrals.py
 	python3 test_reactions.py

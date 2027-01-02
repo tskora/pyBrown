@@ -170,6 +170,123 @@ static int is_there_bond_between(int* connection_matrix, int number_of_beads, in
 
 // -------------------------------------------------------------------------------
 
+/* sphinx:verlet
+The linked cells in ``build_verlet_pairs`` group mobile centers followed by
+fixed centers. A pair is stored if its distance is at most the sum of its
+two interaction radii plus the skin. A negative radius disables a site.
+The cell edge is at least the largest search radius. Grids with fewer
+than three cells per axis use one cell, so periodic neighbors are unique.
+
+The integer scratch buffer holds one head per cell and one link per
+center. Each row of the pair buffer contains two C integers. The return
+value is the required number of pairs, even if it exceeds the capacity.
+The caller then retries with a larger buffer. ``verlet_vectors`` recomputes
+three displacement components per stored pair at the current positions.
+Neither function retains any caller-owned pointers.
+*/
+static double verlet_image(double d, double length)
+{
+    /* Match pointer_pbc_matrix in the primary box and support coordinates
+       supplied outside it without a loop over every crossed image. */
+    if (fabs(d) > length) d = fmod(d, length);
+    if (d > 0.5 * length) d -= length;
+    if (d <= -0.5 * length) d += length;
+    return d;
+}
+
+static int verlet_cell(double x, int side, double length)
+{
+    if (x >= length || x <= -length) x = fmod(x, length);
+    if (x < 0.0) x += length;
+    const int c = (int)((x / length) * side);
+    return c < side ? c : 0;
+}
+
+static int compare_verlet_columns(const void *a, const void *b)
+{
+    /* All entries being sorted have the same mobile row. */
+    return ((const int *)a)[1] - ((const int *)b)[1];
+}
+
+size_t build_verlet_pairs(const double *xyz, const double *reach, int n, int mobile,
+                          double length, double skin, int side, int *scratch,
+                          int *pairs, size_t capacity)
+{
+    const int cells = side * side * side;
+    int *head = scratch;
+    int *next = scratch + cells;
+    size_t count = 0;
+    for (int c = 0; c < cells; ++c) head[c] = -1;
+    for (int i = 0; i < n; ++i) {
+        if (reach[i] < 0.0) continue;
+        const double *p = xyz + 3*(size_t)i;
+        const int c = (verlet_cell(p[0], side, length) * side
+                       + verlet_cell(p[1], side, length)) * side
+                       + verlet_cell(p[2], side, length);
+        next[i] = head[c];
+        head[c] = i;
+    }
+
+    const int span = side == 1 ? 0 : 1;
+    for (int i = 0; i < mobile; ++i) {
+        if (reach[i] < 0.0) continue;
+        const double *p = xyz + 3*(size_t)i;
+        const int cx = verlet_cell(p[0], side, length);
+        const int cy = verlet_cell(p[1], side, length);
+        const int cz = verlet_cell(p[2], side, length);
+        const size_t start = count;
+        for (int dx = -span; dx <= span; ++dx) {
+            const int x = (cx + dx + side) % side;
+            for (int dy = -span; dy <= span; ++dy) {
+                const int y = (cy + dy + side) % side;
+                for (int dz = -span; dz <= span; ++dz) {
+                    const int z = (cz + dz + side) % side;
+                    const int cell = (x * side + y) * side + z;
+                    for (int j = head[cell]; j >= 0; j = next[j]) {
+                        /* Visit j < i for mobile pairs and all mobile-fixed pairs. */
+                        if (j >= i && j < mobile) continue;
+                        const double *q = xyz + 3*(size_t)j;
+                        const double limit = reach[i] + reach[j] + skin;
+                        const double rx = verlet_image(q[0] - p[0], length);
+                        const double ry = verlet_image(q[1] - p[1], length);
+                        const double rz = verlet_image(q[2] - p[2], length);
+                        if (rx*rx + ry*ry + rz*rz > limit*limit) continue;
+                        if (count < capacity) {
+                            pairs[2*count] = i;
+                            pairs[2*count+1] = j;
+                        }
+                        ++count;
+                    }
+                }
+            }
+        }
+        /* Preserve the summation order of the dense reference. Sort only
+           one row of neighbors at a time, independent of the cell order. */
+        if (count <= capacity && count > start + 1)
+            qsort(pairs + 2*start, count - start, 2*sizeof(int), compare_verlet_columns);
+    }
+    return count;
+}
+
+void verlet_vectors(const double *xyz, const int *pairs, size_t count,
+                    int mobile, double length, double *out)
+{
+    for (size_t k = 0; k < count; ++k) {
+        const int i = pairs[2*k], j = pairs[2*k+1];
+        const double *p = xyz + 3*(size_t)i;
+        const double *q = xyz + 3*(size_t)j;
+        for (int axis = 0; axis < 3; ++axis) {
+            double d = verlet_image(q[axis] - p[axis], length);
+            /* The dense lower triangle negates the upper triangle. The
+               rectangular mobile-fixed matrix chooses the positive tie. */
+            if (j < mobile && d == 0.5 * length) d = -d;
+            out[3*k+axis] = d;
+        }
+    }
+}
+
+// -------------------------------------------------------------------------------
+
 /* sphinx:pair-exclusions
 ``check_overlaps`` reads a symmetric, row-major C ``int`` mask. A nonzero
 entry skips the pair. For each eligible pair, the axis filter rejects

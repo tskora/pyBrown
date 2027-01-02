@@ -236,8 +236,9 @@ class Box():
 			self.rij_is_needed = False
 			self.rik_is_needed = False
 
-		if self.rij_is_needed: self._compute_rij_matrix()
-		if self.rik_is_needed: self._compute_rik_matrix()
+		if self._dense_force_geometry() or self.hydrodynamics != "nohi":
+			if self.rij_is_needed: self._compute_rij_matrix()
+			if self.rik_is_needed: self._compute_rik_matrix()
 
 	#-------------------------------------------------------------------------------
 
@@ -294,8 +295,12 @@ class Box():
 		if not hasattr(self, "D"):
 			build_Dff = build_Dnf = True
 
-		# Forces and reactions need current geometry even when hydrodynamics is frozen.
-		geometry_for_interactions = bool(self.interactions or self.reactions)
+		# Finite-range forces with a Verlet list read current positions directly.
+		# Other forces and reactions always need current dense geometry, even
+		# on steps when hydrodynamic matrices are reused.
+		geometry_for_interactions = self._dense_force_geometry()
+		if not geometry_for_interactions and self.interactions:
+			self.rij = self.rik = None
 		if self.rij_is_needed and (geometry_for_interactions or self._hydrodynamic_geometry_needed(build_Dff, build_Dnf)):
 			self._compute_rij_matrix()
 		if self.rik_is_needed and geometry_for_interactions:
@@ -754,6 +759,11 @@ class Box():
 		return check_overlaps(self.beads, self.box_length, self.inp["overlap_treshold"], self.connection_matrix)
 
 	#-------------------------------------------------------------------------------
+
+	def _dense_force_geometry(self):
+		"""Keep pointer matrices for every consumer without a neighbor list."""
+		return bool(self.reactions) or any(
+			getattr(term, "verlet", None) is None for term in self.interactions)
 
 	def _hydrodynamic_geometry_needed(self, build_Dff, build_Dnf):
 		"""Return whether a requested matrix update needs fresh pair displacements."""

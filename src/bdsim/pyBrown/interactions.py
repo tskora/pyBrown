@@ -52,8 +52,9 @@ import numpy as np
 import sys
 import warnings
 
-from pyBrown.bead import _dihedral_geometry, angle_pbc, get_bead_with_id, pointer_pbc
-from pyBrown.input import lj_cutoff_options, validate_lj_cutoff, wca_prefactor
+from pyBrown.bead import _positions, _dihedral_geometry, angle_pbc, get_bead_with_id, pointer_pbc
+from pyBrown.input import lj_cutoff_options, validate_lj_cutoff, verlet_skin, wca_prefactor
+from pyBrown.neighbor_list import VerletList
 
 #-------------------------------------------------------------------------------
 
@@ -106,6 +107,8 @@ class Interactions():
 		    involving only fixed beads are omitted.
 		:raises AssertionError: The force vector length differs from ``3M``.
 
+		With :ref:`verlet`, WCA and finite-range LJ use current bead positions
+		directly. The two pointer matrices may be ``None`` for these terms.
 		A nonbonded pair is counted once. Cosine angles and dihedrals
 		sum all terms on each ordered triplet or quartet in one visit.
 		"""
@@ -450,6 +453,9 @@ def set_interactions(input_data, beads):
 	elif input_data["lennard_jones_6"] or input_data["lennard_jones_12"]:
 
 		_set_lennard_jones_interactions(input_data, interactions_for_simulation)
+
+	if "verlet_skin" in input_data:
+		configure_verlet(interactions_for_simulation, input_data)
 
 	if _are_bonds(beads):
 
@@ -910,31 +916,83 @@ def WCA_force(bead1, bead2, pointer, lennard_jones_alpha=4.0):
 	return coefficient * np.asarray(pointer, dtype=float)
 
 
+def configure_verlet(interactions, data):
+	"""Configure the search for WCA or cutoff LJ on initialization and restart.
+
+	The skin is an absolute distance in Å, independent of the cutoff units.
+	Other interactions and the hydrodynamic model retain their original
+	geometry. See :ref:`verlet` for the rebuild rule.
+	"""
+	skin = verlet_skin(data)
+	finite = [term for term in interactions if isinstance(term, _FiniteRangeInteractions)]
+	if skin and not finite:
+		raise ValueError("verlet_skin requires WCA or an enabled Lennard-Jones cutoff")
+	if skin and "box_length" not in data:
+		raise ValueError("verlet_skin requires box_length")
+	for term in finite:
+		term.verlet = VerletList(data["box_length"], skin) if skin else None
+
+
 class _FiniteRangeInteractions(Interactions):
 	"""Share the block traversal of WCA and LJ with a physical cutoff.
 
 	Subclasses supply the pair radius and a joint energy and force kernel.
-	The input matrices already contain minimum-image displacements.
+	Both searches pass active pairs in the same order to the same kernel.
 	"""
+
+	verlet = None  # Also applies to checkpoints written before this option.
+	_rows = 128
 
 	def _compute_2B_nonbonded_force_and_energy(self, mobile_beads, immobile_beads,
 	                                           pointers_mobile, pointers_mobile_immobile, F):
-		mobile = _lj_sites(mobile_beads)
 		forces = F.reshape(-1, 3)
+		if self.verlet is not None:
+			return self._accumulate_verlet(mobile_beads, immobile_beads, forces)
+		mobile = _lj_sites(mobile_beads)
 		energy = self._accumulate(pointers_mobile, forces, mobile)
 		if len(immobile_beads):
 			fixed = _lj_sites(immobile_beads)
 			energy += self._accumulate(pointers_mobile_immobile, forces, mobile, fixed)
 		return energy
 
+	def _apply_pairs(self, forces, i, j, p, dist2, sigma, epsilon, fixed):
+		"""Accumulate repeated row indices in the order of the dense reference."""
+		alpha = self.auxiliary_force_parameters["lennard_jones_alpha"]
+		coeff, u = self._terms(dist2, sigma, epsilon, alpha)
+		force = coeff[:, None] * p
+		np.add.at(forces, i, force)
+		if not fixed:
+			np.subtract.at(forces, j, force)
+		return float(u.sum())
+
+	def _accumulate_verlet(self, mobile, fixed, forces):
+		"""Recheck the exact cutoff on current vectors, including on frozen HI steps."""
+		beads = list(mobile) + list(fixed)
+		radii, eps = _lj_sites(beads)
+		# All supported cutoff laws are additive, including a constant
+		# cutoff in Å. A zero well depth disables this site for the search.
+		reach = np.where(eps > 0, 0.5 * self._radius(2.0 * radii), -1.0)
+		blocks = self.verlet._current_blocks(_positions(beads), reach, len(mobile), self._rows)
+		energy = [0.0, 0.0]
+		for is_fixed, i, j, p in blocks:
+			dist2 = np.einsum('ij,ij->i', p, p)
+			sigma = radii[i] + radii[j]
+			active = _within_cutoff(dist2, sigma, eps[i], eps[j], self._radius(sigma))
+			if not active.any():
+				continue
+			i, j = i[active], j[active]
+			epsilon = np.sqrt(eps[i] * eps[j])
+			energy[is_fixed] += self._apply_pairs(
+				forces, i, j, p[active], dist2[active], sigma[active], epsilon, is_fixed)
+		return energy[0] + energy[1]
+
 	def _accumulate(self, pointers, forces, mobile, fixed=None):
 		"""Visit only j < i for mobile pairs and all columns for mobile–fixed pairs."""
 		radii, eps = mobile
 		other_radii, other_eps = mobile if fixed is None else fixed
-		alpha = self.auxiliary_force_parameters["lennard_jones_alpha"]
 		energy = 0.0
 		# Bound temporary storage to a strip of the existing displacement matrix.
-		rows = 128
+		rows = self._rows
 		for start in range(0, len(radii), rows):
 			block = slice(start, start + rows)
 			stop = start + rows if fixed is None else len(other_radii)
@@ -950,13 +1008,8 @@ class _FiniteRangeInteractions(Interactions):
 			if not len(i):
 				continue
 			epsilon = np.sqrt(eps[start + i] * other_eps[j])
-			coeff, u = self._terms(dist2[i, j], sigma[i, j], epsilon, alpha)
-			force = coeff[:, None] * p[i, j]
-			# A bead can have several neighbors in the same block.
-			np.add.at(forces, start + i, force)
-			if fixed is None:
-				np.subtract.at(forces, j, force)
-			energy += float(u.sum())
+			energy += self._apply_pairs(forces, start + i, j, p[i, j], dist2[i, j],
+			                            sigma[i, j], epsilon, fixed is not None)
 		return energy
 
 
