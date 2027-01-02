@@ -72,6 +72,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="lj_cutoff.html">Lennard-Jones cutoffs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lj_gauss.html">Lennard-Jones–Gauss</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="colloid.html">Colloidal spheres</a></li>
 <li class="toctree-l1"><a class="reference internal" href="verlet.html">Verlet neighbor lists</a></li>
@@ -276,13 +277,17 @@ convergence, especially when changing <span class="math notranslate nohighlight"
 mixed LJ diameter. Omit this option for LJ without a cutoff.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;wca&quot;:</span> <span class="pre">bool</span></code> – enable <a class="reference internal" href="wca.html#wca"><span class="std std-ref">Weeks–Chandler–Andersen repulsion</span></a> with its automatic pair cutoff.
 Leave both LJ switches off when using WCA. The default is <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;lj_gauss&quot;:</span> <span class="pre">object</span></code> – add a Gaussian barrier to the full 12–6 LJ
+potential. Specify its height, center and width as in <a class="reference internal" href="lj_gauss.html#lj-gauss"><span class="std std-ref">Lennard-Jones–Gauss</span></a>.
+Use <code class="docutils literal notranslate"><span class="pre">lj_gauss.cutoff</span></code> for a finite range and leave the LJ switches off.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;colloid&quot;:</span> <span class="pre">object</span></code> – enable <a class="reference internal" href="colloid.html#colloid"><span class="std std-ref">Colloidal spheres</span></a> for solid spheres with a
 common Hamaker constant and optional repulsion. Omit for ordinary runs.
 Use <code class="docutils literal notranslate"><span class="pre">colloid.cutoff</span></code> for a finite center distance in Å.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;verlet_skin&quot;:</span> <span class="pre">float</span></code> – optional buffer in Å for <a class="reference internal" href="verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a>.
-A positive value enables lists for hard-sphere checks, WCA and
-LJ or colloids with a cutoff. Zero (the default) keeps the full pair scan.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">&quot;lennard_jones_alpha&quot;:</span> <span class="pre">float</span></code> – common prefactor for LJ and WCA.
+A positive value enables lists for hard-sphere checks, WCA and finite-range
+LJ, LJ-Gauss or colloid forces. Zero (the default) keeps the full pair scan.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;lennard_jones_alpha&quot;:</span> <span class="pre">float</span></code> – prefactor for LJ and WCA. In
+<a class="reference internal" href="lj_gauss.html#lj-gauss"><span class="std std-ref">Lennard-Jones–Gauss</span></a> it multiplies the LJ term alone.
 At the default <code class="docutils literal notranslate"><span class="pre">4.0</span></code>, the mixed well depth equals the depth of the
 full LJ potential or the WCA energy at the mixed LJ diameter.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;custom_interactions&quot;:</span> <span class="pre">bool</span></code> – switching on/off reading of energy and force from custom external file, default: <code class="docutils literal notranslate"><span class="pre">false</span></code></p></li>
@@ -475,7 +480,7 @@ necessary; wrapped XYZ snapshots alone do not generally suffice.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 87337cd9).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 8c079722).
       </span></p>
   </div>
 

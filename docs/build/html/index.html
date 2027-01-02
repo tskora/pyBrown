@@ -49,6 +49,7 @@
 <li class="toctree-l1"><a class="reference internal" href="getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started/lj_gauss.html">Lennard-Jones–Gauss</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/colloid.html">Colloidal spheres</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/verlet.html">Verlet neighbor lists</a></li>
@@ -115,6 +116,8 @@ hydrodynamic matrices.</p>
 <li><p>For a first simulation, follow <a class="reference internal" href="getting_started/preparing_input.html#preparing-input"><span class="std std-ref">Preparing input</span></a> and
 <a class="reference internal" href="getting_started/running_simulation.html#running-simulation"><span class="std std-ref">Running simulations</span></a>. The <a class="reference internal" href="getting_started/beenakker.html#beenakker"><span class="std std-ref">Periodic RPY with Beenakker summation</span></a> guide includes runnable inputs.</p></li>
 <li><p>To limit the range of pair forces, see <a class="reference internal" href="getting_started/lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones cutoffs</span></a>.</p></li>
+<li><p>To add a repulsive barrier beyond the attractive LJ well, see
+<a class="reference internal" href="getting_started/lj_gauss.html#lj-gauss"><span class="std std-ref">Lennard-Jones–Gauss</span></a> and its example with a smooth cutoff.</p></li>
 <li><p>For solid spheres, see <a class="reference internal" href="getting_started/colloid.html#colloid"><span class="std std-ref">Colloidal spheres</span></a> for Hamaker attraction and
 volume-integrated repulsion.</p></li>
 <li><p>To reuse nearby pairs for hard spheres or finite-range forces, see <a class="reference internal" href="getting_started/verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a>.</p></li>
@@ -195,6 +198,7 @@ To generate the PDF with XeLaTeX and latexmk, run <code class="docutils literal 
 <li class="toctree-l1"><a class="reference internal" href="getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started/lj_gauss.html">Lennard-Jones–Gauss</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/colloid.html">Colloidal spheres</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/verlet.html">Verlet neighbor lists</a></li>
@@ -245,7 +249,7 @@ To generate the PDF with XeLaTeX and latexmk, run <code class="docutils literal 
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 87337cd9).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 8c079722).
       </span></p>
   </div>
 

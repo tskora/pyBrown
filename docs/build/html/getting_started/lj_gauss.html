@@ -1,0 +1,312 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lennard-Jones–Gauss &mdash; pyBrown 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Weeks–Chandler–Andersen repulsion" href="wca.html" />
+    <link rel="prev" title="Lennard-Jones cutoffs" href="lj_cutoff.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyBrown
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="preparing_input.html">Preparing input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lj_cutoff.html">Lennard-Jones cutoffs</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Lennard-Jones–Gauss</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#two-bead-example">Two-bead example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#parameters-and-units">Parameters and units</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#energy-and-force">Energy and force</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#range-and-restarts">Range and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#python-check">Python check</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="wca.html">Weeks–Chandler–Andersen repulsion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="colloid.html">Colloidal spheres</a></li>
+<li class="toctree-l1"><a class="reference internal" href="verlet.html">Verlet neighbor lists</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cosine_angle.html">Cosine angles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dihedrals.html">Harmonic and periodic dihedrals</a></li>
+<li class="toctree-l1"><a class="reference internal" href="beenakker.html">Periodic RPY with Beenakker summation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="running_simulation.html">Running simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="custom_potentials.html">Custom potentials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../modules/box.html">Box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/bead.html">Bead</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/plane.html">Plane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/diffusion.html">Diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/input.html">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/interactions.html">Interactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/output.html">Output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/reactions.html">Reactions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/native.html">Python–C interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/authors.html">Authors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/license.html">License</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pyBrown</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Lennard-Jones–Gauss</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/getting_started/lj_gauss.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="lennard-jonesgauss">
+<span id="lj-gauss"></span><h1>Lennard-Jones–Gauss<a class="headerlink" href="#lennard-jonesgauss" title="Link to this heading"></a></h1>
+<p>Use <code class="docutils literal notranslate"><span class="pre">lj_gauss</span></code> to put a positive Gaussian barrier beyond the attractive
+minimum of the 12–6 Lennard-Jones (LJ) potential. The example below gives
+short-range attraction and longer-range repulsion (SALR). A smooth cutoff
+brings the energy and force to zero before the attractive LJ tail returns.</p>
+<a class="reference internal image-reference" href="../_images/profile.svg"><img alt="The example has a minimum at 1.113 pair diameters, a barrier at 1.629 and a smooth cutoff at 2.0. The dashed curve shows bare LJ." src="../_images/profile.svg" style="width: 100%;" />
+</a>
+<section id="two-bead-example">
+<h2>Two-bead example<a class="headerlink" href="#two-bead-example" title="Link to this heading"></a></h2>
+<p>Save <a class="reference download internal" download="" href="../_downloads/3250f994e374cc999afb142639e755c8/lj_gauss.json"><code class="xref download docutils literal notranslate"><span class="pre">lj_gauss.json</span></code></a> and
+<a class="reference download internal" download="" href="../_downloads/6d0904e4288ede8de0c798eb01088ff9/lj_gauss.str"><code class="xref download docutils literal notranslate"><span class="pre">lj_gauss.str</span></code></a> together and run
+<code class="docutils literal notranslate"><span class="pre">BD.py</span> <span class="pre">lj_gauss.json</span></code>. The first entry in <code class="docutils literal notranslate"><span class="pre">lj_gauss.enr</span></code> should be
+about 0.775792 kcal/mol. The parameters illustrate the shape of
+the potential. Choose them for the system you are modeling.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"input_str_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lj_gauss.str"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"output_xyz_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lj_gauss.xyz"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"output_enr_filename"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lj_gauss.enr"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"enr_write_freq"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"energy_unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kcal/mol"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"lj_gauss"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"height"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"center"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.6</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"width"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.2</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"cutoff"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"switch"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sigma"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"switch_from"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.8</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"distance"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.0</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"verlet_skin"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"box_length"</span><span class="p">:</span><span class="w"> </span><span class="mf">60.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"T"</span><span class="p">:</span><span class="w"> </span><span class="mf">298.15</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"viscosity"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.01</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dt"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.001</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"number_of_steps"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">17</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sub A 1 -8 0 0 4 0  8 1.0 1
+sub B 2  8 0 0 6 0 12 1.0 1
+</pre></div>
+</div>
+<p>The two LJ diameters are 8 and 12 Å, so the pair diameter is 10 Å.
+The initial separation of 16 Å places this pair at the Gaussian center.
+The <strong>maximum of the sum</strong> lies slightly farther out because the LJ term
+still has a positive slope there.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 48.0%" />
+<col style="width: 24.0%" />
+<col style="width: 28.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Feature in this example</p></th>
+<th class="head"><p>Distance (Å)</p></th>
+<th class="head"><p>Energy (kcal/mol)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Attractive minimum</p></td>
+<td><p>11.125</p></td>
+<td><p>−0.946</p></td>
+</tr>
+<tr class="row-odd"><td><p>Gaussian center</p></td>
+<td><p>16.000</p></td>
+<td><p>+0.776</p></td>
+</tr>
+<tr class="row-even"><td><p>Repulsive maximum</p></td>
+<td><p>16.285</p></td>
+<td><p>+0.787</p></td>
+</tr>
+<tr class="row-odd"><td><p>End of switch</p></td>
+<td><p>20.000</p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+<p>The barrier measured from the bottom of the well is 1.733 kcal/mol.
+Changing the height, width or center changes both extrema. A weak or
+broad Gaussian can remove the positive maximum or the attractive well.</p>
+</section>
+<section id="parameters-and-units">
+<h2>Parameters and units<a class="headerlink" href="#parameters-and-units" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">lj_gauss</span></code> object enables the entire potential in <code class="docutils literal notranslate"><span class="pre">BD.py</span></code> and
+<code class="docutils literal notranslate"><span class="pre">BD-NAM.py</span></code>. It already contains both LJ powers. Leave
+<code class="docutils literal notranslate"><span class="pre">lennard_jones_6</span></code>, <code class="docutils literal notranslate"><span class="pre">lennard_jones_12</span></code> and <code class="docutils literal notranslate"><span class="pre">wca</span></code> off, and omit
+<code class="docutils literal notranslate"><span class="pre">colloid</span></code> and the top-level <code class="docutils literal notranslate"><span class="pre">lennard_jones_cutoff</span></code>.</p>
+<p>The pair diameter <span class="math notranslate nohighlight">\(\sigma_{ij}\)</span> is the sum of the two LJ radii
+(half the <code class="docutils literal notranslate"><span class="pre">2r</span></code> entries in the <a class="reference internal" href="preparing_input.html#preparing-input"><span class="std std-ref">structure file</span></a>).
+The energy scale <span class="math notranslate nohighlight">\(\epsilon_{ij}=\sqrt{\epsilon_i\epsilon_j}\)</span> uses
+the two LJ energies in that file. A zero energy on either bead disables
+the entire pair. Hydrodynamic radii determine hard-sphere contacts.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">height</span></code> is the nonnegative amplitude <span class="math notranslate nohighlight">\(H\)</span> of the Gaussian in
+units of <span class="math notranslate nohighlight">\(\epsilon_{ij}\)</span>. Zero recovers the ordinary LJ potential.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">center</span></code> is the position <span class="math notranslate nohighlight">\(c\)</span> in units of <span class="math notranslate nohighlight">\(\sigma_{ij}\)</span>.
+Choose <span class="math notranslate nohighlight">\(c&gt;2^{1/6}\)</span> to place it beyond the bare LJ minimum.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">width</span></code> is the positive standard deviation <span class="math notranslate nohighlight">\(w\)</span> in units of
+<span class="math notranslate nohighlight">\(\sigma_{ij}\)</span>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cutoff</span></code> is optional. Its <code class="docutils literal notranslate"><span class="pre">unit</span></code> applies only to the cutoff and
+switching distances. All three Gaussian parameters are required and
+stay in reduced units.</p></li>
+</ul>
+</section>
+<section id="energy-and-force">
+<h2>Energy and force<a class="headerlink" href="#energy-and-force" title="Link to this heading"></a></h2>
+<p>Write <span class="math notranslate nohighlight">\(r\)</span> for the center distance, <span class="math notranslate nohighlight">\(x=r/\sigma_{ij}\)</span> and
+<span class="math notranslate nohighlight">\(z=(x-c)/w\)</span>. The top-level <code class="docutils literal notranslate"><span class="pre">lennard_jones_alpha</span></code> prefactor
+<span class="math notranslate nohighlight">\(\alpha\)</span> defaults to 4 and scales only the LJ contribution.</p>
+<div class="math notranslate nohighlight">
+\[G(r) = H\epsilon_{ij} \exp(-z^2/2),\]</div>
+<div class="math notranslate nohighlight">
+\[U(r) = \alpha\epsilon_{ij}(x^{-12}-x^{-6}) + G(r).\]</div>
+<p>The force on the first bead points along the vector from the first bead
+to the second when the radial derivative is positive. For the unswitched
+potential its signed magnitude is</p>
+<div class="math notranslate nohighlight">
+\[U'(r) = \frac{\alpha\epsilon_{ij}}{r}(6x^{-6}-12x^{-12})
+        - \frac{z G(r)}{w\sigma_{ij}}.\]</div>
+<p>The Gaussian alone pulls the pair toward smaller separations on the
+inner side of the barrier and pushes the beads apart on the outer side.
+The total force vanishes at the extrema of the full energy.</p>
+</section>
+<section id="range-and-restarts">
+<h2>Range and restarts<a class="headerlink" href="#range-and-restarts" title="Link to this heading"></a></h2>
+<p>Without a cutoff, all nearest-image pairs with a mobile endpoint are
+evaluated. At sufficiently large distance the Gaussian decays faster
+than the attractive LJ tail. To keep a single outer repulsive barrier,
+choose a switch that starts after the maximum and finishes while the
+unswitched energy is still positive. Here that energy crosses zero again
+at about <span class="math notranslate nohighlight">\(2.095\sigma_{ij}\)</span>. The example switches from
+<span class="math notranslate nohighlight">\(1.8\sigma_{ij}\)</span> to <span class="math notranslate nohighlight">\(2\sigma_{ij}\)</span>.</p>
+<p>Use the <a class="reference internal" href="lj_cutoff.html#lj-cutoffs"><span class="std std-ref">Lennard-Jones cutoffs</span></a> methods <code class="docutils literal notranslate"><span class="pre">truncate</span></code>, <code class="docutils literal notranslate"><span class="pre">shift</span></code> or <code class="docutils literal notranslate"><span class="pre">switch</span></code>
+inside <code class="docutils literal notranslate"><span class="pre">lj_gauss.cutoff</span></code>. Each acts on the sum of the two terms.
+For the switch the force uses <span class="math notranslate nohighlight">\((SU)'=SU'+S'U\)</span>. Both
+<code class="docutils literal notranslate"><span class="pre">&quot;unit&quot;:</span> <span class="pre">&quot;sigma&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;unit&quot;:</span> <span class="pre">&quot;angstrom&quot;</span></code> are supported.
+A finite cutoff allows <a class="reference internal" href="verlet.html#verlet"><span class="std std-ref">Verlet neighbor lists</span></a> with a separate buffer in Å.
+A restart may change this buffer. Changing the potential, its LJ
+prefactor or its cutoff requires a fresh run.</p>
+</section>
+<section id="python-check">
+<h2>Python check<a class="headerlink" href="#python-check" title="Link to this heading"></a></h2>
+<p>The callbacks <a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.LJ_gauss_energy" title="pyBrown.interactions.LJ_gauss_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.interactions.LJ_gauss_energy()</span></code></a> and
+<a class="reference internal" href="../modules/interactions.html#pyBrown.interactions.LJ_gauss_force" title="pyBrown.interactions.LJ_gauss_force"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyBrown.interactions.LJ_gauss_force()</span></code></a> take the inner dictionary.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bead</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.interactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">LJ_gauss_energy</span><span class="p">,</span> <span class="n">LJ_gauss_force</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">Bead</span><span class="p">([</span><span class="o">-</span><span class="mf">8.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">4.</span><span class="p">,</span> <span class="n">epsilon_LJ</span><span class="o">=</span><span class="mf">1.</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">Bead</span><span class="p">([</span> <span class="mf">8.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="mf">6.</span><span class="p">,</span> <span class="n">epsilon_LJ</span><span class="o">=</span><span class="mf">1.</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="mf">1.</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="mf">1.6</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">.2</span><span class="p">,</span>
+             <span class="n">cutoff</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"switch"</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"sigma"</span><span class="p">,</span>
+                         <span class="n">switch_from</span><span class="o">=</span><span class="mf">1.8</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mf">2.</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">LJ_gauss_energy</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">r</span><span class="o">-</span><span class="n">a</span><span class="o">.</span><span class="n">r</span><span class="p">,</span> <span class="n">model</span><span class="p">),</span> <span class="mf">0.7757922756</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">LJ_gauss_force</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="mf">16.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="n">model</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.</span>
+<span class="k">assert</span> <span class="n">LJ_gauss_force</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="mf">17.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="n">model</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.</span>
+<span class="k">assert</span> <span class="n">LJ_gauss_energy</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="mf">20.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="n">model</span><span class="p">)</span> <span class="o">==</span> <span class="mf">0.</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="lj_cutoff.html" class="btn btn-neutral float-left" title="Lennard-Jones cutoffs" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="wca.html" class="btn btn-neutral float-right" title="Weeks–Chandler–Andersen repulsion" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Tomasz Skóra.
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 8c079722).
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

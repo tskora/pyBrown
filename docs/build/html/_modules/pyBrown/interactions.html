@@ -47,6 +47,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_gauss.html">Lennard-Jones–Gauss</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/colloid.html">Colloidal spheres</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/verlet.html">Verlet neighbor lists</a></li>
@@ -155,7 +156,8 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.bead</span><span class="w"> </span><span class="kn">import</span> <span class="n">_positions</span><span class="p">,</span> <span class="n">_dihedral_geometry</span><span class="p">,</span> <span class="n">angle_pbc</span><span class="p">,</span> <span class="n">get_bead_with_id</span><span class="p">,</span> <span class="n">pointer_pbc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.colloid</span><span class="w"> </span><span class="kn">import</span> <span class="n">sphere_terms</span> <span class="k">as</span> <span class="n">_sphere_terms</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="n">colloid_options</span><span class="p">,</span> <span class="n">lj_cutoff_options</span><span class="p">,</span> <span class="n">validate_lj_cutoff</span><span class="p">,</span> <span class="n">verlet_skin</span><span class="p">,</span> <span class="n">wca_prefactor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.input</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">colloid_options</span><span class="p">,</span> <span class="n">lj_cutoff_options</span><span class="p">,</span> <span class="n">lj_gauss_options</span><span class="p">,</span>
+                           <span class="n">validate_lj_cutoff</span><span class="p">,</span> <span class="n">verlet_skin</span><span class="p">,</span> <span class="n">wca_prefactor</span><span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyBrown.neighbor_list</span><span class="w"> </span><span class="kn">import</span> <span class="n">VerletList</span>
 
 <span class="c1">#-------------------------------------------------------------------------------</span>
@@ -543,18 +545,25 @@
 <span class="sd">	:param dict input_data: Completed settings with Lennard-Jones and</span>
 <span class="sd">	    custom-interaction switches and their required parameters.</span>
 <span class="sd">	:param beads: All beads, including fixed participants and their connectivity.</span>
-<span class="sd">	:returns: A list of :class:`Interactions` instances. The optional WCA,</span>
-<span class="sd">	    colloid or Lennard-Jones term precedes bonds, angles, dihedrals and custom</span>
-<span class="sd">	    potentials.</span>
+<span class="sd">	:returns: A list of :class:`Interactions` instances. The optional WCA, LJ,</span>
+<span class="sd">	    LJ-Gauss or colloid term precedes bonds, angles, dihedrals and</span>
+<span class="sd">	    custom potentials.</span>
 <span class="sd">	:raises ValueError: The nonbonded configuration is invalid.</span>
 <span class="sd">	"""</span>
 
 	<span class="n">interactions_for_simulation</span> <span class="o">=</span> <span class="p">[]</span>
 
+	<span class="n">gauss</span> <span class="o">=</span> <span class="n">lj_gauss_options</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
 	<span class="n">alpha</span> <span class="o">=</span> <span class="n">wca_prefactor</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
 	<span class="n">finite_lj</span> <span class="o">=</span> <span class="n">lj_cutoff_options</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
 	<span class="n">colloid</span> <span class="o">=</span> <span class="n">colloid_options</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
-	<span class="k">if</span> <span class="n">colloid</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+	<span class="k">if</span> <span class="n">gauss</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+		<span class="n">lj_alpha</span><span class="p">,</span> <span class="n">model</span> <span class="o">=</span> <span class="n">gauss</span>
+		<span class="n">sites</span> <span class="o">=</span> <span class="n">_lj_sites</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>
+		<span class="k">if</span> <span class="s2">"cutoff"</span> <span class="ow">in</span> <span class="n">model</span><span class="p">:</span>
+			<span class="n">_check_pair_range</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">input_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"box_length"</span><span class="p">),</span> <span class="n">model</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">],</span> <span class="n">sites</span><span class="p">,</span> <span class="s2">"LJ-Gauss"</span><span class="p">)</span>
+		<span class="n">interactions_for_simulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_LJGaussInteractions</span><span class="p">(</span><span class="n">lj_alpha</span><span class="p">,</span> <span class="n">model</span><span class="p">))</span>
+	<span class="k">elif</span> <span class="n">colloid</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
 		<span class="n">sites</span> <span class="o">=</span> <span class="n">_colloid_sites</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span>
 		<span class="k">if</span> <span class="s2">"cutoff"</span> <span class="ow">in</span> <span class="n">colloid</span><span class="p">:</span>
 			<span class="n">_check_pair_range</span><span class="p">(</span><span class="n">beads</span><span class="p">,</span> <span class="n">input_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"box_length"</span><span class="p">),</span> <span class="n">colloid</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">],</span> <span class="n">sites</span><span class="p">,</span> <span class="s2">"colloid"</span><span class="p">)</span>
@@ -993,7 +1002,7 @@
 <span class="w">	</span><span class="sd">"""Read current LJ radii and well depths in the order of the pointer matrix."""</span>
 	<span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([(</span><span class="n">b</span><span class="o">.</span><span class="n">hard_core_radius</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">epsilon_LJ</span><span class="p">)</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">beads</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
 	<span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="p">(</span><span class="n">values</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"WCA and cutoff LJ require finite nonnegative LJ radii and epsilon_LJ"</span><span class="p">)</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"WCA, LJ-Gauss and cutoff LJ require finite nonnegative LJ radii and epsilon_LJ"</span><span class="p">)</span>
 	<span class="k">return</span> <span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
 
 
@@ -1075,7 +1084,7 @@
 	<span class="n">skin</span> <span class="o">=</span> <span class="n">verlet_skin</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
 	<span class="n">finite</span> <span class="o">=</span> <span class="p">[</span><span class="n">term</span> <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">interactions</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">term</span><span class="p">,</span> <span class="n">_PairInteractions</span><span class="p">)</span> <span class="ow">and</span> <span class="n">term</span><span class="o">.</span><span class="n">finite_range</span><span class="p">]</span>
 	<span class="k">if</span> <span class="n">skin</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">finite</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"check_overlaps"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"verlet_skin requires overlap checks, WCA or a finite LJ or colloid cutoff"</span><span class="p">)</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"verlet_skin requires overlap checks, WCA or a finite LJ, LJ-Gauss or colloid cutoff"</span><span class="p">)</span>
 	<span class="k">if</span> <span class="n">skin</span> <span class="ow">and</span> <span class="s2">"box_length"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
 		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"verlet_skin requires box_length"</span><span class="p">)</span>
 	<span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">finite</span><span class="p">:</span>
@@ -1084,7 +1093,7 @@
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">_PairInteractions</span><span class="p">(</span><span class="n">Interactions</span><span class="p">):</span>
-<span class="w">	</span><span class="sd">"""Share the block traversal of WCA, cutoff LJ and colloidal spheres.</span>
+<span class="w">	</span><span class="sd">"""Share the block traversal of WCA, cutoff LJ, LJ-Gauss and colloidal spheres.</span>
 
 <span class="sd">	Subclasses supply the pair radius and a joint energy and force kernel.</span>
 <span class="sd">	Both searches pass active pairs in the same order to the same kernel.</span>
@@ -1210,7 +1219,17 @@
 		              <span class="s2">"Only the nearest periodic image contributes."</span><span class="p">,</span> <span class="ne">RuntimeWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_lj_cutoff_terms</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">six</span><span class="p">,</span> <span class="n">twelve</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_gaussian_profile</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">gauss</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the standardized displacement and Gaussian energy of each pair."""</span>
+	<span class="c1"># Beyond 40 standard deviations exp(-z²/2) is zero in float64.</span>
+	<span class="c1"># Bound z there so even an extremely narrow Gaussian has a finite</span>
+	<span class="c1"># derivative in its tails (avoid multiplying zero by infinity).</span>
+	<span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">over</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">under</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+		<span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">r</span><span class="o">/</span><span class="n">sigma</span> <span class="o">-</span> <span class="n">gauss</span><span class="p">[</span><span class="s2">"center"</span><span class="p">])</span> <span class="o">/</span> <span class="n">gauss</span><span class="p">[</span><span class="s2">"width"</span><span class="p">],</span> <span class="o">-</span><span class="mf">40.</span><span class="p">,</span> <span class="mf">40.</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">z</span><span class="p">,</span> <span class="p">(</span><span class="n">epsilon</span> <span class="o">*</span> <span class="n">gauss</span><span class="p">[</span><span class="s2">"height"</span><span class="p">])</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span><span class="o">*</span><span class="n">z</span><span class="o">*</span><span class="n">z</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_lj_cutoff_terms</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">six</span><span class="p">,</span> <span class="n">twelve</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">,</span> <span class="n">gauss</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">	</span><span class="sd">"""Return U'(r)/r and U for active pairs, sharing the reduced powers.</span>
 
 <span class="sd">	The derivative is with respect to the physical distance in Å even</span>
@@ -1228,7 +1247,7 @@
 	<span class="n">energy</span> <span class="o">=</span> <span class="n">scale</span> <span class="o">*</span> <span class="p">(</span><span class="n">repulsion</span> <span class="o">-</span> <span class="n">attraction</span><span class="p">)</span>
 	<span class="n">coeff</span> <span class="o">=</span> <span class="n">scale</span> <span class="o">*</span> <span class="p">(</span><span class="mf">6.0</span> <span class="o">*</span> <span class="n">attraction</span> <span class="o">-</span> <span class="mf">12.0</span> <span class="o">*</span> <span class="n">repulsion</span><span class="p">)</span> <span class="o">/</span> <span class="n">dist2</span>
 
-	<span class="n">method</span> <span class="o">=</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"method"</span><span class="p">]</span>
+	<span class="n">method</span> <span class="o">=</span> <span class="n">cutoff</span><span class="p">[</span><span class="s2">"method"</span><span class="p">]</span> <span class="k">if</span> <span class="n">cutoff</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
 	<span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"shift"</span><span class="p">:</span>
 		<span class="n">rc</span> <span class="o">=</span> <span class="n">_lj_length</span><span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">)</span>
 		<span class="n">c2</span> <span class="o">=</span> <span class="n">sigma</span> <span class="o">*</span> <span class="n">sigma</span> <span class="o">/</span> <span class="p">(</span><span class="n">rc</span> <span class="o">*</span> <span class="n">rc</span><span class="p">)</span>
@@ -1236,10 +1255,22 @@
 		<span class="c1"># Factor U(r) - U(rc) before multiplying by the energy scale.</span>
 		<span class="n">factor</span> <span class="o">=</span> <span class="p">(</span><span class="n">s6</span> <span class="o">+</span> <span class="n">c6</span> <span class="k">if</span> <span class="n">twelve</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-</span> <span class="p">(</span><span class="mf">1.0</span> <span class="k">if</span> <span class="n">six</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">)</span>
 		<span class="n">energy</span> <span class="o">=</span> <span class="n">scale</span> <span class="o">*</span> <span class="p">(</span><span class="n">s6</span> <span class="o">-</span> <span class="n">c6</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span>
-	<span class="k">elif</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"switch"</span><span class="p">:</span>
+	<span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"switch"</span> <span class="ow">or</span> <span class="n">gauss</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+		<span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">gauss</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">gauss</span><span class="p">[</span><span class="s2">"height"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+		<span class="c1"># x = r/sigma, z = (x-center)/width. The Gaussian derivative</span>
+		<span class="c1"># changes sign at its center, independently of the LJ slope.</span>
+		<span class="n">z</span><span class="p">,</span> <span class="n">g</span> <span class="o">=</span> <span class="n">_gaussian_profile</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">gauss</span><span class="p">)</span>
+		<span class="n">coeff</span> <span class="o">-=</span> <span class="p">(</span><span class="n">g</span><span class="o">*</span><span class="n">z</span> <span class="o">/</span> <span class="n">gauss</span><span class="p">[</span><span class="s2">"width"</span><span class="p">])</span> <span class="o">/</span> <span class="p">(</span><span class="n">sigma</span><span class="o">*</span><span class="n">r</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"shift"</span><span class="p">:</span>
+			<span class="n">_</span><span class="p">,</span> <span class="n">offset</span> <span class="o">=</span> <span class="n">_gaussian_profile</span><span class="p">(</span><span class="n">rc</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">gauss</span><span class="p">)</span>
+			<span class="n">g</span> <span class="o">=</span> <span class="n">g</span> <span class="o">-</span> <span class="n">offset</span>
+		<span class="n">energy</span> <span class="o">+=</span> <span class="n">g</span>
+	<span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"switch"</span><span class="p">:</span>
 		<span class="n">rc</span> <span class="o">=</span> <span class="n">_lj_length</span><span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">)</span>
 		<span class="n">start</span> <span class="o">=</span> <span class="n">_lj_length</span><span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">,</span> <span class="s2">"switch_from"</span><span class="p">)</span>
-		<span class="k">return</span> <span class="n">_switch_terms</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist2</span><span class="p">),</span> <span class="n">start</span><span class="p">,</span> <span class="n">rc</span><span class="p">,</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span><span class="p">)</span>
+		<span class="c1"># Apply the switch once, including its derivative on both terms.</span>
+		<span class="k">return</span> <span class="n">_switch_terms</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">rc</span><span class="p">,</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span><span class="p">)</span>
 	<span class="k">return</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">energy</span>
 
 
@@ -1350,18 +1381,76 @@
 		                      <span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">[</span><span class="s2">"colloid"</span><span class="p">])</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_lj_cutoff_pair</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">six</span><span class="p">,</span> <span class="n">twelve</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">):</span>
-<span class="w">	</span><span class="sd">"""Apply the simulation kernel to one pair for the public LJ callbacks."""</span>
-	<span class="n">validate_lj_cutoff</span><span class="p">(</span><span class="n">cutoff</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_lj_cutoff_pair</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">six</span><span class="p">,</span> <span class="n">twelve</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">,</span> <span class="n">gauss</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Apply the same simulation kernel for LJ and LJ-Gauss pair callbacks."""</span>
+	<span class="k">if</span> <span class="n">gauss</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+		<span class="n">validate_lj_cutoff</span><span class="p">(</span><span class="n">cutoff</span><span class="p">)</span>
 	<span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">alpha</span><span class="p">):</span>
 		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lennard_jones_alpha must be finite"</span><span class="p">)</span>
 	<span class="p">(</span><span class="n">r1</span><span class="p">,</span> <span class="n">r2</span><span class="p">),</span> <span class="p">(</span><span class="n">e1</span><span class="p">,</span> <span class="n">e2</span><span class="p">)</span> <span class="o">=</span> <span class="n">_lj_sites</span><span class="p">((</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">))</span>
 	<span class="n">sigma</span> <span class="o">=</span> <span class="n">r1</span> <span class="o">+</span> <span class="n">r2</span>
 	<span class="n">dist2</span> <span class="o">=</span> <span class="n">_dist2_from_pointer</span><span class="p">(</span><span class="n">pointer</span><span class="p">)</span>
-	<span class="k">if</span> <span class="ow">not</span> <span class="n">_within_cutoff</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">e1</span><span class="p">,</span> <span class="n">e2</span><span class="p">,</span> <span class="n">_lj_length</span><span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">)):</span>
+	<span class="n">rc</span> <span class="o">=</span> <span class="n">_lj_length</span><span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">)</span> <span class="k">if</span> <span class="n">cutoff</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">_within_cutoff</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">e1</span><span class="p">,</span> <span class="n">e2</span><span class="p">,</span> <span class="n">rc</span><span class="p">):</span>
 		<span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="mf">0.0</span>
-	<span class="n">coeff</span><span class="p">,</span> <span class="n">u</span> <span class="o">=</span> <span class="n">_lj_cutoff_terms</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">e1</span><span class="o">*</span><span class="n">e2</span><span class="p">),</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">six</span><span class="p">,</span> <span class="n">twelve</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">)</span>
+	<span class="n">coeff</span><span class="p">,</span> <span class="n">u</span> <span class="o">=</span> <span class="n">_lj_cutoff_terms</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">e1</span><span class="o">*</span><span class="n">e2</span><span class="p">),</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">six</span><span class="p">,</span> <span class="n">twelve</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">,</span> <span class="n">gauss</span><span class="p">)</span>
 	<span class="k">return</span> <span class="n">coeff</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">pointer</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">u</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_lj_gauss_pair</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">alpha</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Normalize a standalone pair exactly as for a simulation."""</span>
+	<span class="n">alpha</span><span class="p">,</span> <span class="n">gauss</span> <span class="o">=</span> <span class="n">lj_gauss_options</span><span class="p">({</span><span class="s2">"lj_gauss"</span><span class="p">:</span> <span class="n">model</span><span class="p">,</span> <span class="s2">"lennard_jones_alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">})</span>
+	<span class="k">return</span> <span class="n">_lj_cutoff_pair</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">gauss</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cutoff"</span><span class="p">),</span> <span class="n">gauss</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="LJ_gauss_energy">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.LJ_gauss_energy">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">LJ_gauss_energy</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">lj_gauss</span><span class="p">,</span> <span class="n">lennard_jones_alpha</span><span class="o">=</span><span class="mf">4.0</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the LJ energy plus a positive Gaussian beyond the bare LJ minimum.</span>
+
+<span class="sd">	:param bead1: First bead, with the LJ parameters of :func:`LJ_6_12_energy`.</span>
+<span class="sd">	:param bead2: Second bead, with the same mixing rules.</span>
+<span class="sd">	:param pointer: Minimum-image vector from bead 1 to bead 2 in Å.</span>
+<span class="sd">	:param dict lj_gauss: The inner :ref:`lj-gauss` object. Height is in</span>
+<span class="sd">	    units of the pair epsilon. Center and width are in pair diameters.</span>
+<span class="sd">	    An optional cutoff acts on the sum of both terms.</span>
+<span class="sd">	:param float lennard_jones_alpha: Prefactor of the LJ term alone.</span>
+<span class="sd">	:returns: Energy in the selected energy unit. Zero well depth on either</span>
+<span class="sd">	    bead disables the pair.</span>
+<span class="sd">	"""</span>
+	<span class="k">return</span> <span class="n">_lj_gauss_pair</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">lj_gauss</span><span class="p">,</span> <span class="n">lennard_jones_alpha</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="LJ_gauss_force">
+<a class="viewcode-back" href="../../modules/interactions.html#pyBrown.interactions.LJ_gauss_force">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">LJ_gauss_force</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">lj_gauss</span><span class="p">,</span> <span class="n">lennard_jones_alpha</span><span class="o">=</span><span class="mf">4.0</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Return the force on bead 1 in energy units per Å.</span>
+
+<span class="sd">	Arguments follow :func:`LJ_gauss_energy`. The force is the radial</span>
+<span class="sd">	derivative times the unit vector from bead 1 to bead 2. A potential</span>
+<span class="sd">	switch contributes its own derivative to the force.</span>
+<span class="sd">	"""</span>
+	<span class="k">return</span> <span class="n">_lj_gauss_pair</span><span class="p">(</span><span class="n">bead1</span><span class="p">,</span> <span class="n">bead2</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">lj_gauss</span><span class="p">,</span> <span class="n">lennard_jones_alpha</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_LJGaussInteractions</span><span class="p">(</span><span class="n">_PairInteractions</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""Keep the full LJ and Gaussian terms together for both pair searches."""</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
+		<span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">LJ_gauss_force</span><span class="p">,</span> <span class="n">LJ_gauss_energy</span><span class="p">,</span>
+		                 <span class="p">{</span><span class="s2">"lennard_jones_alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span> <span class="s2">"lj_gauss"</span><span class="p">:</span> <span class="n">model</span><span class="p">})</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">finite_range</span> <span class="o">=</span> <span class="s2">"cutoff"</span> <span class="ow">in</span> <span class="n">model</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_radius</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sigma</span><span class="p">):</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">finite_range</span><span class="p">:</span>
+			<span class="k">return</span> <span class="n">_lj_length</span><span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">[</span><span class="s2">"lj_gauss"</span><span class="p">][</span><span class="s2">"cutoff"</span><span class="p">])</span>
+		<span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="nf">_terms</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">alpha</span><span class="p">):</span>
+		<span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">auxiliary_force_parameters</span><span class="p">[</span><span class="s2">"lj_gauss"</span><span class="p">]</span>
+		<span class="k">return</span> <span class="n">_lj_cutoff_terms</span><span class="p">(</span><span class="n">dist2</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cutoff"</span><span class="p">),</span> <span class="n">model</span><span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">_LJCutoffInteractions</span><span class="p">(</span><span class="n">_PairInteractions</span><span class="p">):</span>
@@ -1642,7 +1731,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 87337cd9).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 8c079722).
       </span></p>
   </div>
 

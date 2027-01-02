@@ -14,6 +14,8 @@ hydrodynamic matrices.
 * For a first simulation, follow :ref:`preparing-input` and
   :ref:`running-simulation`. The :ref:`beenakker` guide includes runnable inputs.
 * To limit the range of pair forces, see :ref:`lj-cutoffs`.
+* To add a repulsive barrier beyond the attractive LJ well, see
+  :ref:`lj-gauss` and its example with a smooth cutoff.
 * For solid spheres, see :ref:`colloid` for Hamaker attraction and
   volume-integrated repulsion.
 * To reuse nearby pairs for hard spheres or finite-range forces, see :ref:`verlet`.
@@ -101,6 +103,7 @@ To generate the PDF with XeLaTeX and latexmk, run ``make -C docs latexpdf``.
    getting_started/installation
    getting_started/preparing_input
    getting_started/lj_cutoff
+   getting_started/lj_gauss
    getting_started/wca
    getting_started/colloid
    getting_started/verlet

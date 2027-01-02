@@ -1,0 +1,25 @@
+{
+    "input_str_filename": "lj_gauss.str",
+    "output_xyz_filename": "lj_gauss.xyz",
+    "output_enr_filename": "lj_gauss.enr",
+    "enr_write_freq": 1,
+    "energy_unit": "kcal/mol",
+    "lj_gauss": {
+        "height": 1.0,
+        "center": 1.6,
+        "width": 0.2,
+        "cutoff": {
+            "method": "switch",
+            "unit": "sigma",
+            "switch_from": 1.8,
+            "distance": 2.0
+        }
+    },
+    "verlet_skin": 1.0,
+    "box_length": 60.0,
+    "T": 298.15,
+    "viscosity": 0.01,
+    "dt": 0.001,
+    "number_of_steps": 100,
+    "seed": 17
+}

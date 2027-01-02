@@ -51,6 +51,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/lj_gauss.html">Lennard-Jones–Gauss</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/colloid.html">Colloidal spheres</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/verlet.html">Verlet neighbor lists</a></li>
@@ -86,6 +87,8 @@
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.configure_verlet"><code class="docutils literal notranslate"><span class="pre">configure_verlet()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.colloid_energy"><code class="docutils literal notranslate"><span class="pre">colloid_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.colloid_force"><code class="docutils literal notranslate"><span class="pre">colloid_force()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_gauss_energy"><code class="docutils literal notranslate"><span class="pre">LJ_gauss_energy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_gauss_force"><code class="docutils literal notranslate"><span class="pre">LJ_gauss_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_force"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_force()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_6_attractive_energy"><code class="docutils literal notranslate"><span class="pre">LJ_6_attractive_energy()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pyBrown.interactions.LJ_12_repulsive_force"><code class="docutils literal notranslate"><span class="pre">LJ_12_repulsive_force()</span></code></a></li>
@@ -231,9 +234,9 @@ custom-interaction switches and their required parameters.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A list of <a class="reference internal" href="#pyBrown.interactions.Interactions" title="pyBrown.interactions.Interactions"><code class="xref py py-class docutils literal notranslate"><span class="pre">Interactions</span></code></a> instances. The optional WCA,
-colloid or Lennard-Jones term precedes bonds, angles, dihedrals and custom
-potentials.</p>
+<dd class="field-even"><p>A list of <a class="reference internal" href="#pyBrown.interactions.Interactions" title="pyBrown.interactions.Interactions"><code class="xref py py-class docutils literal notranslate"><span class="pre">Interactions</span></code></a> instances. The optional WCA, LJ,
+LJ-Gauss or colloid term precedes bonds, angles, dihedrals and
+custom potentials.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>ValueError</strong> – The nonbonded configuration is invalid.</p>
@@ -430,6 +433,38 @@ derivative includes the potential switch when one is requested.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.LJ_gauss_energy">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_gauss_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lj_gauss</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_gauss_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_gauss_energy" title="Link to this definition"></a></dt>
+<dd><p>Return the LJ energy plus a positive Gaussian beyond the bare LJ minimum.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bead1</strong> – First bead, with the LJ parameters of <a class="reference internal" href="#pyBrown.interactions.LJ_6_12_energy" title="pyBrown.interactions.LJ_6_12_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_6_12_energy()</span></code></a>.</p></li>
+<li><p><strong>bead2</strong> – Second bead, with the same mixing rules.</p></li>
+<li><p><strong>pointer</strong> – Minimum-image vector from bead 1 to bead 2 in Å.</p></li>
+<li><p><strong>lj_gauss</strong> (<em>dict</em>) – The inner <a class="reference internal" href="../getting_started/lj_gauss.html#lj-gauss"><span class="std std-ref">Lennard-Jones–Gauss</span></a> object. Height is in
+units of the pair epsilon. Center and width are in pair diameters.
+An optional cutoff acts on the sum of both terms.</p></li>
+<li><p><strong>lennard_jones_alpha</strong> (<em>float</em>) – Prefactor of the LJ term alone.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Energy in the selected energy unit. Zero well depth on either
+bead disables the pair.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyBrown.interactions.LJ_gauss_force">
+<span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_gauss_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lj_gauss</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_gauss_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_gauss_force" title="Link to this definition"></a></dt>
+<dd><p>Return the force on bead 1 in energy units per Å.</p>
+<p>Arguments follow <a class="reference internal" href="#pyBrown.interactions.LJ_gauss_energy" title="pyBrown.interactions.LJ_gauss_energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">LJ_gauss_energy()</span></code></a>. The force is the radial
+derivative times the unit vector from bead 1 to bead 2. A potential
+switch contributes its own derivative to the force.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="pyBrown.interactions.LJ_6_attractive_force">
 <span class="sig-prename descclassname"><span class="pre">pyBrown.interactions.</span></span><span class="sig-name descname"><span class="pre">LJ_6_attractive_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bead1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bead2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lennard_jones_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyBrown/interactions.html#LJ_6_attractive_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyBrown.interactions.LJ_6_attractive_force" title="Link to this definition"></a></dt>
 <dd><p>Return the attractive force <span class="math notranslate nohighlight">\(6\alpha\epsilon(\sigma/r)^6\hat r_{12}/r\)</span> on bead 1.</p>
@@ -540,7 +575,7 @@ derivative of the switching function.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 87337cd9).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 8c079722).
       </span></p>
   </div>
 

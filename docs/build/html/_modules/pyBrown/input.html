@@ -47,6 +47,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/preparing_input.html">Preparing input</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_cutoff.html">Lennard-Jones cutoffs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/lj_gauss.html">Lennard-Jones–Gauss</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/wca.html">Weeks–Chandler–Andersen repulsion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/colloid.html">Colloidal spheres</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/verlet.html">Verlet neighbor lists</a></li>
@@ -192,6 +193,49 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> requires 0 &lt;= switch_from &lt; distance"</span><span class="p">)</span>
 
 
+<div class="viewcode-block" id="lj_gauss_options">
+<a class="viewcode-back" href="../../modules/input.html#pyBrown.input.lj_gauss_options">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">lj_gauss_options</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Validate the optional :ref:`lj-gauss` interaction and return (alpha, model).</span>
+
+<span class="sd">    Gaussian height is measured in mixed LJ energy units. The center</span>
+<span class="sd">    and standard deviation are multiples of the mixed LJ diameter.</span>
+<span class="sd">    The optional cutoff applies to the complete pair potential.</span>
+<span class="sd">    Return None if the model is absent. Normalize into a fresh dictionary</span>
+<span class="sd">    so that a restart can compare the saved and proposed potentials.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="s2">"lj_gauss"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="p">(</span><span class="s2">"colloid"</span> <span class="ow">in</span> <span class="n">data</span> <span class="ow">or</span> <span class="s2">"lennard_jones_cutoff"</span> <span class="ow">in</span> <span class="n">data</span> <span class="ow">or</span>
+            <span class="nb">any</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"wca"</span><span class="p">,</span> <span class="s2">"lennard_jones_6"</span><span class="p">,</span> <span class="s2">"lennard_jones_12"</span><span class="p">))):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lj_gauss includes LJ and cannot be combined with LJ, WCA or colloid"</span><span class="p">)</span>
+    <span class="n">opts</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"lj_gauss"</span><span class="p">]</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"height"</span><span class="p">,</span> <span class="s2">"center"</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">}</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">opts</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">opts</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"cutoff"</span><span class="p">}</span> <span class="o">!=</span> <span class="n">keys</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lj_gauss requires height, center and width, with an optional cutoff"</span><span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"height"</span><span class="p">,</span> <span class="s2">"center"</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">):</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">opts</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Real</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lj_gauss.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be a finite number"</span><span class="p">)</span>
+        <span class="n">model</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">model</span><span class="p">[</span><span class="s2">"height"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lj_gauss.height must be nonnegative"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">model</span><span class="p">[</span><span class="s2">"center"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mf">2.0</span><span class="o">**</span><span class="p">(</span><span class="mf">1.0</span><span class="o">/</span><span class="mf">6.0</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lj_gauss.center must lie beyond the LJ minimum at 2**(1/6)"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">model</span><span class="p">[</span><span class="s2">"width"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lj_gauss.width must be positive"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"cutoff"</span> <span class="ow">in</span> <span class="n">opts</span><span class="p">:</span>
+        <span class="n">_validate_cutoff</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">],</span> <span class="s2">"lj_gauss.cutoff"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"sigma"</span><span class="p">,</span> <span class="s2">"angstrom"</span><span class="p">))</span>
+        <span class="n">model</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">])</span>
+    <span class="n">alpha</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lennard_jones_alpha"</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">Real</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">alpha</span><span class="p">)</span> <span class="ow">or</span> <span class="n">alpha</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lj_gauss requires finite positive lennard_jones_alpha"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">alpha</span><span class="p">),</span> <span class="n">model</span></div>
+
+
+
 <div class="viewcode-block" id="colloid_options">
 <a class="viewcode-back" href="../../modules/input.html#pyBrown.input.colloid_options">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">colloid_options</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
@@ -309,6 +353,7 @@
 <span class="sd">    &gt;&gt;&gt; opts["ewald_real"], opts["ewald_imag"]</span>
 <span class="sd">    (4, 3)</span>
 <span class="sd">    """</span>
+    <span class="n">lj_gauss_options</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="n">wca_prefactor</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="n">colloid_options</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="n">verlet_skin</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
@@ -583,7 +628,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Tomasz Skóra.
-      <span class="lastupdated">Last updated on 2027-01-02 (commit 87337cd9).
+      <span class="lastupdated">Last updated on 2027-01-02 (commit 8c079722).
       </span></p>
   </div>
 

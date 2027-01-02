@@ -165,13 +165,17 @@ Forces
   mixed LJ diameter. Omit this option for LJ without a cutoff.
 - ``"wca": bool`` -- enable :ref:`wca` with its automatic pair cutoff.
   Leave both LJ switches off when using WCA. The default is ``false``.
+- ``"lj_gauss": object`` -- add a Gaussian barrier to the full 12–6 LJ
+  potential. Specify its height, center and width as in :ref:`lj-gauss`.
+  Use ``lj_gauss.cutoff`` for a finite range and leave the LJ switches off.
 - ``"colloid": object`` -- enable :ref:`colloid` for solid spheres with a
   common Hamaker constant and optional repulsion. Omit for ordinary runs.
   Use ``colloid.cutoff`` for a finite center distance in Å.
 - ``"verlet_skin": float`` -- optional buffer in Å for :ref:`verlet`.
-  A positive value enables lists for hard-sphere checks, WCA and
-  LJ or colloids with a cutoff. Zero (the default) keeps the full pair scan.
-- ``"lennard_jones_alpha": float`` -- common prefactor for LJ and WCA.
+  A positive value enables lists for hard-sphere checks, WCA and finite-range
+  LJ, LJ-Gauss or colloid forces. Zero (the default) keeps the full pair scan.
+- ``"lennard_jones_alpha": float`` -- prefactor for LJ and WCA. In
+  :ref:`lj-gauss` it multiplies the LJ term alone.
   At the default ``4.0``, the mixed well depth equals the depth of the
   full LJ potential or the WCA energy at the mixed LJ diameter.
 - ``"custom_interactions": bool`` -- switching on/off reading of energy and force from custom external file, default: ``false``
