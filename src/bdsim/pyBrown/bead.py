@@ -77,6 +77,8 @@ class Bead():
 	:param float epsilon_LJ: Lennard-Jones energy parameter in the selected energy unit.
 	:param bool mobile: Whether the bead can move under translation.
 	:param bead_id: Identifier used by structure records to refer to this bead.
+	:param float charge: Signed charge in elementary charge units for
+	    :ref:`debye-huckel`. Fractional charges are allowed. Defaults to zero.
 
 	The center is stored in ``r``. The lists ``bonded_with`` and ``angled_with``
 	hold partner IDs. The corresponding parameters live in ``bonded_how`` and
@@ -86,7 +88,7 @@ class Bead():
 	See :func:`pyBrown.input.read_str_file` for the structure-file conventions.
 	"""
 
-	def __init__(self, coords, hydrodynamic_radius, label = "XXX", hard_core_radius = None, epsilon_LJ = 0.0, mobile = True, bead_id = None):
+	def __init__(self, coords, hydrodynamic_radius, label = "XXX", hard_core_radius = None, epsilon_LJ = 0.0, mobile = True, bead_id = None, charge = 0.0):
 
 		self.r = np.array(coords)
 		self.a = hydrodynamic_radius
@@ -94,6 +96,7 @@ class Bead():
 		self.mobile = mobile
 		self.hard_core_radius = hard_core_radius if hard_core_radius is not None else self.a
 		self.epsilon_LJ = epsilon_LJ
+		self.charge = charge
 		self.bead_id = bead_id
 
 		self.bonded_with = []
@@ -108,6 +111,7 @@ class Bead():
 	def __setstate__(self, state):
 		"""Restore a bead, preserving the original interaction types of older checkpoints."""
 		self.__dict__.update(state)
+		self.__dict__.setdefault("charge", 0.0)
 		self.__dict__.setdefault("cosine_angles", {})
 		self.__dict__.setdefault("dihedrals", {})
 

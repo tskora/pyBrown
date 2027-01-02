@@ -10,6 +10,7 @@ test:
 	python3 test_lj_cutoff.py
 	python3 test_lj_gauss.py
 	python3 test_colloid.py
+	python3 test_debye_huckel.py
 	python3 test_verlet.py
 	python3 test_cosine_angle.py
 	python3 test_dihedrals.py

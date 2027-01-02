@@ -753,7 +753,9 @@ class Box():
 
 		else:
 
-			self.F = np.array(list(self.Fex)*(len(self.mobile_beads)))
+			# JSON may supply integer zeros. Pair forces are accumulated in
+			# place, so an integer buffer would discard fractional contributions.
+			self.F = np.array(list(self.Fex)*len(self.mobile_beads), dtype=float)
 
 	#-------------------------------------------------------------------------------
 

@@ -85,6 +85,47 @@ def _validate_cutoff(cutoff, name, units):
         raise ValueError(f"{name} requires 0 <= switch_from < distance")
 
 
+def debye_huckel_options(data):
+    """Return the energy unit and normalized :ref:`debye-huckel` model.
+
+    Specify the relative permittivity and either a Debye length in Å
+    or its reciprocal in inverse Å. A zero inverse length requests the
+    unscreened minimum-image limit. The optional cutoff is independent
+    of LJ diameters. Return None if electrostatics is disabled.
+    """
+    if "debye_huckel" not in data:
+        return None
+    opts = data["debye_huckel"]
+    if not isinstance(opts, dict):
+        raise ValueError("debye_huckel must be an object")
+    keys = set(opts) - {"cutoff"}
+    if keys not in ({"relative_permittivity", "kappa"}, {"relative_permittivity", "debye_length"}):
+        raise ValueError("debye_huckel requires relative_permittivity and exactly one of "
+                         "kappa or debye_length, with an optional cutoff")
+    for key in keys:
+        value = opts[key]
+        if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value):
+            raise ValueError(f"debye_huckel.{key} must be a finite number")
+    if opts["relative_permittivity"] <= 0:
+        raise ValueError("debye_huckel.relative_permittivity must be positive")
+    if "debye_length" in opts:
+        if opts["debye_length"] <= 0:
+            raise ValueError("debye_huckel.debye_length must be positive")
+        kappa = 1.0 / float(opts["debye_length"])
+    else:
+        kappa = float(opts["kappa"])
+    if not math.isfinite(kappa) or kappa < 0:
+        raise ValueError("debye_huckel.kappa must be finite and nonnegative")
+    model = dict(relative_permittivity=float(opts["relative_permittivity"]), kappa=kappa)
+    if "cutoff" in opts:
+        _validate_cutoff(opts["cutoff"], "debye_huckel.cutoff", ("angstrom",))
+        model["cutoff"] = dict(opts["cutoff"])
+    unit = data.get("energy_unit", "joule")
+    if unit not in ("joule", "kcal/mol", "eV"):
+        raise ValueError("debye_huckel requires energy_unit to be joule, kcal/mol or eV")
+    return unit, model
+
+
 def lj_gauss_options(data):
     """Validate the optional :ref:`lj-gauss` interaction and return (alpha, model).
 
@@ -231,6 +272,7 @@ def normalize_simulation_options(data):
     >>> opts["ewald_real"], opts["ewald_imag"]
     (4, 3)
     """
+    debye_huckel_options(data)
     lj_gauss_options(data)
     wca_prefactor(data)
     colloid_options(data)
@@ -414,8 +456,9 @@ def read_str_file(input_str_filename):
 
     * ``sub label id x y z a charge sigma epsilon mass`` stores the center,
       hydrodynamic radius ``a`` and Lennard-Jones parameters. The bead's
-      Lennard-Jones radius is ``sigma / 2``. Charge and mass are read but
-      are unused by this integrator.
+      Lennard-Jones radius is ``sigma / 2``. The signed ``charge`` is stored
+      in units of the elementary charge for :ref:`debye-huckel`. The
+      integrator ignores the mass field.
     * ``bond id1 id2 r0 rmax k`` associates ``[r0, k]`` with the second ID
       on the first bead. The harmonic interaction ignores ``rmax``.
     * ``angle angle i j k theta0 K`` restrains the angle at bead j.
@@ -455,7 +498,7 @@ def read_str_file(input_str_filename):
                 lennard_jones_energy = float(line_segments[9])
                 mass = float(line_segments[10])
 
-                beads.append( Bead(coords = coords, hydrodynamic_radius = hydrodynamic_radius, label = label, hard_core_radius = lennard_jones_radius, epsilon_LJ = lennard_jones_energy, bead_id = bead_id) )
+                beads.append( Bead(coords = coords, hydrodynamic_radius = hydrodynamic_radius, label = label, hard_core_radius = lennard_jones_radius, epsilon_LJ = lennard_jones_energy, bead_id = bead_id, charge = charge) )
 
             if line_segments[0] == 'bond':
                 id1 = int( line_segments[1] )

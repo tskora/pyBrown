@@ -51,10 +51,11 @@ import math
 import numpy as np
 import sys
 import warnings
+from scipy.constants import elementary_charge, epsilon_0
 
 from pyBrown.bead import _positions, _dihedral_geometry, angle_pbc, get_bead_with_id, pointer_pbc
 from pyBrown.colloid import sphere_terms as _sphere_terms
-from pyBrown.input import (colloid_options, lj_cutoff_options, lj_gauss_options,
+from pyBrown.input import (colloid_options, debye_huckel_options, lj_cutoff_options, lj_gauss_options,
                            validate_lj_cutoff, verlet_skin, wca_prefactor)
 from pyBrown.neighbor_list import VerletList
 
@@ -436,8 +437,8 @@ def set_interactions(input_data, beads):
 	    custom-interaction switches and their required parameters.
 	:param beads: All beads, including fixed participants and their connectivity.
 	:returns: A list of :class:`Interactions` instances. The optional WCA, LJ,
-	    LJ-Gauss or colloid term precedes bonds, angles, dihedrals and
-	    custom potentials.
+	    LJ-Gauss or colloid term can be combined with :ref:`debye-huckel`.
+	    Both precede bonds, angles, dihedrals and custom potentials.
 	:raises ValueError: The nonbonded configuration is invalid.
 	"""
 
@@ -465,9 +466,22 @@ def set_interactions(input_data, beads):
 		six, twelve, alpha, cutoff = finite_lj
 		_check_pair_range(beads, input_data.get("box_length"), cutoff, _lj_sites(beads), "LJ")
 		interactions_for_simulation.append(_LJCutoffInteractions(six, twelve, alpha, cutoff))
-	elif input_data["lennard_jones_6"] or input_data["lennard_jones_12"]:
+	elif input_data.get("lennard_jones_6") or input_data.get("lennard_jones_12"):
 
 		_set_lennard_jones_interactions(input_data, interactions_for_simulation)
+
+	# Electrostatic forces add independently of the short-range model.
+	dh = debye_huckel_options(input_data)
+	if dh is not None:
+		unit, model = dh
+		charges = _charges(beads)
+		if ("cutoff" in model and "box_length" in input_data
+		        and model["cutoff"]["distance"] > input_data["box_length"]/2
+		        and np.count_nonzero(charges) > 1
+		        and any(b.mobile and b.charge != 0 for b in beads)):
+			warnings.warn("Debye-Huckel cutoff exceeds half the box length. "
+			              "Only the nearest periodic image contributes.", RuntimeWarning, stacklevel=2)
+		interactions_for_simulation.append(_DebyeHuckelInteractions(unit, model))
 
 	if "verlet_skin" in input_data:
 		configure_verlet(interactions_for_simulation, input_data)
@@ -486,7 +500,7 @@ def set_interactions(input_data, beads):
 	if any(bead.dihedrals for bead in beads):
 		interactions_for_simulation.append(_DihedralInteractions(input_data.get("box_length")))
 
-	if input_data["custom_interactions"]:
+	if input_data.get("custom_interactions"):
 
 		_set_custom_interactions(input_data, interactions_for_simulation)
 
@@ -936,12 +950,13 @@ def configure_verlet(interactions, data):
 
 	The skin is an absolute distance in Å, independent of the cutoff units.
 	The box manages its own hard-sphere list, even without pair forces.
-	Other interactions and HI retain their original geometry. See :ref:`verlet`.
+	Each finite-range term has a separate list and physical cutoff.
+	Untruncated interactions and HI retain their original geometry. See :ref:`verlet`.
 	"""
 	skin = verlet_skin(data)
 	finite = [term for term in interactions if isinstance(term, _PairInteractions) and term.finite_range]
 	if skin and not finite and not data.get("check_overlaps", False):
-		raise ValueError("verlet_skin requires overlap checks, WCA or a finite LJ, LJ-Gauss or colloid cutoff")
+		raise ValueError("verlet_skin requires overlap checks or a finite-range pair interaction")
 	if skin and "box_length" not in data:
 		raise ValueError("verlet_skin requires box_length")
 	for term in finite:
@@ -949,9 +964,9 @@ def configure_verlet(interactions, data):
 
 
 class _PairInteractions(Interactions):
-	"""Share the block traversal of WCA, cutoff LJ, LJ-Gauss and colloidal spheres.
+	"""Share the dense and buffered traversal of nonbonded pair forces.
 
-	Subclasses supply the pair radius and a joint energy and force kernel.
+	Subclasses supply site data, pair eligibility and a joint energy and force kernel.
 	Both searches pass active pairs in the same order to the same kernel.
 	"""
 
@@ -971,6 +986,16 @@ class _PairInteractions(Interactions):
 			fixed = self._sites(immobile_beads)
 			energy += self._accumulate(pointers_mobile_immobile, forces, mobile, fixed)
 		return energy
+
+	def _reach(self, sites):
+		"""Per-site share of an additive cutoff, negative for inactive sites."""
+		radii, eps = sites
+		return np.where(eps > 0, 0.5 * self._radius(2.0 * radii), -1.0)
+
+	def _active_pairs(self, dist2, first, second, i, j):
+		"""Filter either a dense block or candidate pairs from the Verlet list."""
+		sigma = first[0][i] + second[0][j]
+		return _within_cutoff(dist2, sigma, first[1][i], second[1][j], self._radius(sigma))
 
 	def _pair_terms(self, dist2, first, second, i, j):
 		"""Mix LJ sites only for pairs that passed the distance test."""
@@ -992,16 +1017,12 @@ class _PairInteractions(Interactions):
 		"""Recheck the exact cutoff on current vectors, including on frozen HI steps."""
 		beads = list(mobile) + list(fixed)
 		sites = self._sites(beads)
-		radii, eps = sites
-		# All supported cutoff laws are additive, including a constant
-		# cutoff in Å. A zero well depth disables this site for the search.
-		reach = np.where(eps > 0, 0.5 * self._radius(2.0 * radii), -1.0)
+		reach = self._reach(sites)
 		blocks = self.verlet._current_blocks(_positions(beads), reach, len(mobile), self._rows)
 		energy = [0.0, 0.0]
 		for is_fixed, i, j, p in blocks:
 			dist2 = np.einsum('ij,ij->i', p, p)
-			sigma = radii[i] + radii[j]
-			active = _within_cutoff(dist2, sigma, eps[i], eps[j], self._radius(sigma))
+			active = self._active_pairs(dist2, sites, sites, i, j)
 			if not active.any():
 				continue
 			i, j = i[active], j[active]
@@ -1011,20 +1032,16 @@ class _PairInteractions(Interactions):
 
 	def _accumulate(self, pointers, forces, mobile, fixed=None):
 		"""Visit only j < i for mobile pairs and all columns for mobile–fixed pairs."""
-		radii, eps = mobile
 		other = mobile if fixed is None else fixed
-		other_radii, other_eps = other
 		energy = 0.0
 		# Bound temporary storage to a strip of the existing displacement matrix.
 		rows = self._rows
-		for start in range(0, len(radii), rows):
+		for start in range(0, len(forces), rows):
 			block = slice(start, start + rows)
-			stop = start + rows if fixed is None else len(other_radii)
+			stop = start + rows if fixed is None else pointers.shape[1]
 			p = pointers[block, :stop]
 			dist2 = np.einsum('ijk,ijk->ij', p, p)
-			sigma = radii[block, None] + other_radii[:stop]
-			active = _within_cutoff(dist2, sigma, eps[block, None], other_eps[:stop],
-			                        self._radius(sigma))
+			active = self._active_pairs(dist2, mobile, other, (block, None), slice(None, stop))
 			if fixed is None:
 				# Local row i has global index start + i.
 				active = np.tril(active, k=start - 1)
@@ -1145,6 +1162,121 @@ def _switch_terms(r, start, rc, coeff, energy):
 	coeff = switch * coeff + slope * energy / r
 	energy = switch * energy
 	return coeff, energy
+
+
+# e²/(4π ε0) in J Å. Charges in the structure file are signed multiples of e.
+_COULOMB_J_ANGSTROM = elementary_charge**2 * 1.e10 / (4.0*math.pi*epsilon_0)
+
+
+def _dh_prefactor(unit, permittivity):
+	"""Use the inverse of the box's force conversion for each output unit."""
+	scale = _COULOMB_J_ANGSTROM / permittivity
+	if unit == "kcal/mol":
+		return joule_to_kcal_per_mole(scale)
+	if unit == "eV":
+		return joule_to_eV(scale)
+	return scale
+
+
+def _charges(beads):
+	"""Read current signed valences, independently of LJ parameters."""
+	q = np.asarray([b.charge for b in beads], dtype=float)
+	if q.shape != (len(beads),) or not np.isfinite(q).all():
+		raise ValueError("debye_huckel requires finite scalar bead charges")
+	return q
+
+
+def _charged_pairs(dist2, qi, qj, rc):
+	"""Skip neutral endpoints before checking the origin or dividing by r."""
+	if not np.all(np.isfinite(dist2)):
+		raise ValueError("Debye-Huckel requires finite pair distances")
+	return (qi != 0) & (qj != 0) & (dist2 < rc*rc)
+
+
+def _dh_terms(dist2, charge_product, scale, model):
+	"""Return U'(r)/r and U for each charged pair inside the cutoff."""
+	if np.any(dist2 == 0):
+		raise ValueError("Undefined Debye-Huckel force for coincident charged beads")
+	r = np.sqrt(dist2)
+	kappa = model["kappa"]
+	# Beyond 750 screening lengths the exponential is zero in float64.
+	# Keep its derivative finite even when kappa*r overflows.
+	with np.errstate(over="ignore", under="ignore"):
+		t = np.minimum(kappa*r, 750.)
+		energy = scale * charge_product * np.exp(-t) / r
+		coeff = -energy * (1.0+t) / dist2
+	cutoff = model.get("cutoff")
+	if cutoff is not None:
+		rc = cutoff["distance"]
+		if cutoff["method"] == "shift":
+			# U(r) - U(rc) = U(r) [1 - (r/rc) exp(-kappa (rc-r))].
+			# Keep the small difference accurate just below rc.
+			gap = rc-r
+			energy = energy * (gap - r*np.expm1(-kappa*gap)) / rc
+		elif cutoff["method"] == "switch":
+			return _switch_terms(r, cutoff["switch_from"], rc, coeff, energy)
+	return coeff, energy
+
+
+def _dh_pair(bead1, bead2, pointer, model, unit):
+	"""Share parameter validation, charge selection and the batched kernel."""
+	unit, model = debye_huckel_options({"debye_huckel": model, "energy_unit": unit})
+	qi, qj = _charges((bead1, bead2))
+	dist2 = _dist2_from_pointer(pointer)
+	rc = model["cutoff"]["distance"] if "cutoff" in model else math.inf
+	if not _charged_pairs(dist2, qi, qj, rc):
+		return np.zeros(3), 0.
+	scale = _dh_prefactor(unit, model["relative_permittivity"])
+	coeff, energy = _dh_terms(dist2, qi*qj, scale, model)
+	return coeff * np.asarray(pointer, dtype=float), float(energy)
+
+
+def debye_huckel_energy(bead1, bead2, pointer, debye_huckel, energy_unit="joule"):
+	"""Return the screened Coulomb energy of two point charges at the bead centers.
+
+	:param bead1: First bead, with signed ``charge`` in elementary charge units.
+	:param bead2: Second bead, with the same charge convention.
+	:param pointer: Minimum-image vector from bead 1 to bead 2 in Å.
+	:param dict debye_huckel: Inner :ref:`debye-huckel` settings, with
+	    ``relative_permittivity``, one of ``debye_length`` or ``kappa``,
+	    and an optional independent cutoff.
+	:param str energy_unit: ``joule`` per molecule, ``kcal/mol`` or ``eV``.
+	:returns: Signed pair energy, zero if either bead is neutral.
+	:raises ValueError: Invalid parameters or coincident charged centers.
+	"""
+	return _dh_pair(bead1, bead2, pointer, debye_huckel, energy_unit)[1]
+
+
+def debye_huckel_force(bead1, bead2, pointer, debye_huckel, energy_unit="joule"):
+	"""Return the force on bead 1 in the specified energy unit per Å.
+
+	Arguments follow :func:`debye_huckel_energy`. Opposite charges attract
+	and like charges repel. A switch contributes its own derivative.
+	"""
+	return _dh_pair(bead1, bead2, pointer, debye_huckel, energy_unit)[0]
+
+
+class _DebyeHuckelInteractions(_PairInteractions):
+	"""Search charged sites only, even when they have zero LJ well depth."""
+
+	_sites = staticmethod(_charges)
+
+	def __init__(self, unit, model):
+		super().__init__(debye_huckel_force, debye_huckel_energy,
+		                 {"debye_huckel": model, "energy_unit": unit})
+		self.scale = _dh_prefactor(unit, model["relative_permittivity"])
+		self.finite_range = "cutoff" in model
+		self.rc = model["cutoff"]["distance"] if self.finite_range else math.inf
+
+	def _reach(self, charges):
+		return np.where(charges != 0, 0.5*self.rc, -1.0)
+
+	def _active_pairs(self, dist2, first, second, i, j):
+		return _charged_pairs(dist2, first[i], second[j], self.rc)
+
+	def _pair_terms(self, dist2, first, second, i, j):
+		return _dh_terms(dist2, first[i]*second[j], self.scale,
+		                 self.auxiliary_force_parameters["debye_huckel"])
 
 
 def _colloid_sites(beads):
