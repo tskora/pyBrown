@@ -85,6 +85,46 @@ def _validate_cutoff(cutoff, name, units):
         raise ValueError(f"{name} requires 0 <= switch_from < distance")
 
 
+def lj_gauss_options(data):
+    """Validate the optional :ref:`lj-gauss` interaction and return (alpha, model).
+
+    Gaussian height is measured in mixed LJ energy units. The center
+    and standard deviation are multiples of the mixed LJ diameter.
+    The optional cutoff applies to the complete pair potential.
+    Return None if the model is absent. Normalize into a fresh dictionary
+    so that a restart can compare the saved and proposed potentials.
+    """
+    if "lj_gauss" not in data:
+        return None
+    if ("colloid" in data or "lennard_jones_cutoff" in data or
+            any(data.get(k) for k in ("wca", "lennard_jones_6", "lennard_jones_12"))):
+        raise ValueError("lj_gauss includes LJ and cannot be combined with LJ, WCA or colloid")
+    opts = data["lj_gauss"]
+    keys = {"height", "center", "width"}
+    if not isinstance(opts, dict) or set(opts) - {"cutoff"} != keys:
+        raise ValueError("lj_gauss requires height, center and width, with an optional cutoff")
+    model = {}
+    for key in ("height", "center", "width"):
+        value = opts[key]
+        if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value):
+            raise ValueError(f"lj_gauss.{key} must be a finite number")
+        model[key] = float(value)
+    if model["height"] < 0:
+        raise ValueError("lj_gauss.height must be nonnegative")
+    if model["center"] <= 2.0**(1.0/6.0):
+        raise ValueError("lj_gauss.center must lie beyond the LJ minimum at 2**(1/6)")
+    if model["width"] <= 0:
+        raise ValueError("lj_gauss.width must be positive")
+    if "cutoff" in opts:
+        _validate_cutoff(opts["cutoff"], "lj_gauss.cutoff", ("sigma", "angstrom"))
+        model["cutoff"] = dict(opts["cutoff"])
+    alpha = data.get("lennard_jones_alpha", 4.0)
+    if (isinstance(alpha, bool) or not isinstance(alpha, Real)
+            or not math.isfinite(alpha) or alpha <= 0):
+        raise ValueError("lj_gauss requires finite positive lennard_jones_alpha")
+    return float(alpha), model
+
+
 def colloid_options(data):
     """Resolve the opt-in :ref:`colloid` model or return None for an ordinary run.
 
@@ -191,6 +231,7 @@ def normalize_simulation_options(data):
     >>> opts["ewald_real"], opts["ewald_imag"]
     (4, 3)
     """
+    lj_gauss_options(data)
     wca_prefactor(data)
     colloid_options(data)
     verlet_skin(data)

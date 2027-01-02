@@ -54,7 +54,7 @@ from tqdm import tqdm
 
 from pyBrown.box import Box
 from pyBrown.input import (read_str_file, InputData, normalize_simulation_options,
-                           wca_prefactor, lj_cutoff_options, colloid_options, verlet_skin)
+                           wca_prefactor, lj_cutoff_options, lj_gauss_options, colloid_options, verlet_skin)
 from pyBrown.interactions import configure_verlet
 from pyBrown.output import timestamp, write_to_xyz_file, write_to_restart_file,\
 						   write_to_enr_file,\
@@ -93,6 +93,7 @@ def main(restart_filename, json_filename):
 		previous_method = input_data.get("collision_method", "resample")
 		previous_wca = wca_prefactor(input_data)
 		previous_lj = lj_cutoff_options(input_data)
+		previous_gauss = lj_gauss_options(input_data)
 		previous_colloid = colloid_options(input_data)
 		previous_skin = verlet_skin(input_data)
 		for key in input_patch.keys():
@@ -112,6 +113,8 @@ def main(restart_filename, json_filename):
 			raise ValueError("Start a fresh run to change WCA or its prefactor")
 		if lj_cutoff_options(input_data) != previous_lj:
 			raise ValueError("Start a fresh run to change the LJ cutoff, its terms or its prefactor")
+		if lj_gauss_options(input_data) != previous_gauss:
+			raise ValueError("Start a fresh run to change lj_gauss, its LJ prefactor or its cutoff")
 		if colloid_options(input_data) != previous_colloid:
 			raise ValueError("Start a fresh run to change the colloid potential or its cutoff")
 		# The buffer changes the search only. Keep the saved force callbacks.

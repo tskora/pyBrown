@@ -5,9 +5,9 @@ Verlet neighbor lists
 
 Use ``verlet_skin`` to reuse nearby pairs for :ref:`hard spheres
 <sphere-reflections>`, :ref:`wca` and finite-range :ref:`Lennard-Jones
-<lj-cutoffs>` or :ref:`colloidal interactions <colloid>`. Each list stores
-indices. The simulation tests the current
-geometry and the original physical cutoff on every query. This saves the
+<lj-cutoffs>`, :ref:`lj-gauss` or :ref:`colloidal interactions <colloid>`.
+Each list stores indices. The simulation tests the current geometry and
+the original physical cutoff on every query. This saves the
 most time when a small fraction of all pairs are within range.
 
 Enabling a list
@@ -61,10 +61,11 @@ Between these distances the pair can be on the list and still contribute
 zero force and energy.
 
 Omit ``verlet_skin`` or set it to zero for the default full pair scan.
-A positive skin requires overlap checks, WCA or a finite LJ or colloid cutoff.
+A positive skin requires overlap checks, WCA or a finite cutoff for LJ,
+LJ-Gauss or colloids.
 With ``check_overlaps`` enabled, a separate hard-sphere list uses the
-same skin even when a force list is present. Untruncated LJ and
-colloidal forces still visit all pairs. All three cutoff methods
+same skin even when a force list is present. Untruncated LJ, LJ-Gauss
+and colloidal forces still visit all pairs. All three cutoff methods
 (``truncate``, ``shift`` and ``switch``) support lists, including runs with
 only the attractive or repulsive term enabled.
 

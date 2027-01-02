@@ -54,7 +54,8 @@ import warnings
 
 from pyBrown.bead import _positions, _dihedral_geometry, angle_pbc, get_bead_with_id, pointer_pbc
 from pyBrown.colloid import sphere_terms as _sphere_terms
-from pyBrown.input import colloid_options, lj_cutoff_options, validate_lj_cutoff, verlet_skin, wca_prefactor
+from pyBrown.input import (colloid_options, lj_cutoff_options, lj_gauss_options,
+                           validate_lj_cutoff, verlet_skin, wca_prefactor)
 from pyBrown.neighbor_list import VerletList
 
 #-------------------------------------------------------------------------------
@@ -434,18 +435,25 @@ def set_interactions(input_data, beads):
 	:param dict input_data: Completed settings with Lennard-Jones and
 	    custom-interaction switches and their required parameters.
 	:param beads: All beads, including fixed participants and their connectivity.
-	:returns: A list of :class:`Interactions` instances. The optional WCA,
-	    colloid or Lennard-Jones term precedes bonds, angles, dihedrals and custom
-	    potentials.
+	:returns: A list of :class:`Interactions` instances. The optional WCA, LJ,
+	    LJ-Gauss or colloid term precedes bonds, angles, dihedrals and
+	    custom potentials.
 	:raises ValueError: The nonbonded configuration is invalid.
 	"""
 
 	interactions_for_simulation = []
 
+	gauss = lj_gauss_options(input_data)
 	alpha = wca_prefactor(input_data)
 	finite_lj = lj_cutoff_options(input_data)
 	colloid = colloid_options(input_data)
-	if colloid is not None:
+	if gauss is not None:
+		lj_alpha, model = gauss
+		sites = _lj_sites(beads)
+		if "cutoff" in model:
+			_check_pair_range(beads, input_data.get("box_length"), model["cutoff"], sites, "LJ-Gauss")
+		interactions_for_simulation.append(_LJGaussInteractions(lj_alpha, model))
+	elif colloid is not None:
 		sites = _colloid_sites(beads)
 		if "cutoff" in colloid:
 			_check_pair_range(beads, input_data.get("box_length"), colloid["cutoff"], sites, "colloid")
@@ -859,7 +867,7 @@ def _lj_sites(beads):
 	"""Read current LJ radii and well depths in the order of the pointer matrix."""
 	values = np.array([(b.hard_core_radius, b.epsilon_LJ) for b in beads], dtype=float)
 	if not np.isfinite(values).all() or (values < 0).any():
-		raise ValueError("WCA and cutoff LJ require finite nonnegative LJ radii and epsilon_LJ")
+		raise ValueError("WCA, LJ-Gauss and cutoff LJ require finite nonnegative LJ radii and epsilon_LJ")
 	return values.reshape(-1, 2).T
 
 
@@ -933,7 +941,7 @@ def configure_verlet(interactions, data):
 	skin = verlet_skin(data)
 	finite = [term for term in interactions if isinstance(term, _PairInteractions) and term.finite_range]
 	if skin and not finite and not data.get("check_overlaps", False):
-		raise ValueError("verlet_skin requires overlap checks, WCA or a finite LJ or colloid cutoff")
+		raise ValueError("verlet_skin requires overlap checks, WCA or a finite LJ, LJ-Gauss or colloid cutoff")
 	if skin and "box_length" not in data:
 		raise ValueError("verlet_skin requires box_length")
 	for term in finite:
@@ -941,7 +949,7 @@ def configure_verlet(interactions, data):
 
 
 class _PairInteractions(Interactions):
-	"""Share the block traversal of WCA, cutoff LJ and colloidal spheres.
+	"""Share the block traversal of WCA, cutoff LJ, LJ-Gauss and colloidal spheres.
 
 	Subclasses supply the pair radius and a joint energy and force kernel.
 	Both searches pass active pairs in the same order to the same kernel.
@@ -1067,7 +1075,17 @@ def _check_pair_range(beads, box_length, cutoff, sites, label):
 		              "Only the nearest periodic image contributes.", RuntimeWarning, stacklevel=3)
 
 
-def _lj_cutoff_terms(dist2, sigma, epsilon, alpha, six, twelve, cutoff):
+def _gaussian_profile(r, sigma, epsilon, gauss):
+	"""Return the standardized displacement and Gaussian energy of each pair."""
+	# Beyond 40 standard deviations exp(-z²/2) is zero in float64.
+	# Bound z there so even an extremely narrow Gaussian has a finite
+	# derivative in its tails (avoid multiplying zero by infinity).
+	with np.errstate(over="ignore", under="ignore"):
+		z = np.clip((r/sigma - gauss["center"]) / gauss["width"], -40., 40.)
+		return z, (epsilon * gauss["height"]) * np.exp(-0.5*z*z)
+
+
+def _lj_cutoff_terms(dist2, sigma, epsilon, alpha, six, twelve, cutoff, gauss=None):
 	"""Return U'(r)/r and U for active pairs, sharing the reduced powers.
 
 	The derivative is with respect to the physical distance in Å even
@@ -1085,7 +1103,7 @@ def _lj_cutoff_terms(dist2, sigma, epsilon, alpha, six, twelve, cutoff):
 	energy = scale * (repulsion - attraction)
 	coeff = scale * (6.0 * attraction - 12.0 * repulsion) / dist2
 
-	method = cutoff["method"]
+	method = cutoff["method"] if cutoff is not None else None
 	if method == "shift":
 		rc = _lj_length(sigma, cutoff)
 		c2 = sigma * sigma / (rc * rc)
@@ -1093,10 +1111,22 @@ def _lj_cutoff_terms(dist2, sigma, epsilon, alpha, six, twelve, cutoff):
 		# Factor U(r) - U(rc) before multiplying by the energy scale.
 		factor = (s6 + c6 if twelve else 0.0) - (1.0 if six else 0.0)
 		energy = scale * (s6 - c6) * factor
-	elif method == "switch":
+	if method == "switch" or gauss is not None:
+		r = np.sqrt(dist2)
+	if gauss is not None and gauss["height"] > 0:
+		# x = r/sigma, z = (x-center)/width. The Gaussian derivative
+		# changes sign at its center, independently of the LJ slope.
+		z, g = _gaussian_profile(r, sigma, epsilon, gauss)
+		coeff -= (g*z / gauss["width"]) / (sigma*r)
+		if method == "shift":
+			_, offset = _gaussian_profile(rc, sigma, epsilon, gauss)
+			g = g - offset
+		energy += g
+	if method == "switch":
 		rc = _lj_length(sigma, cutoff)
 		start = _lj_length(sigma, cutoff, "switch_from")
-		return _switch_terms(np.sqrt(dist2), start, rc, coeff, energy)
+		# Apply the switch once, including its derivative on both terms.
+		return _switch_terms(r, start, rc, coeff, energy)
 	return coeff, energy
 
 
@@ -1201,18 +1231,70 @@ class _ColloidInteractions(_PairInteractions):
 		                      self.auxiliary_force_parameters["colloid"])
 
 
-def _lj_cutoff_pair(bead1, bead2, pointer, alpha, six, twelve, cutoff):
-	"""Apply the simulation kernel to one pair for the public LJ callbacks."""
-	validate_lj_cutoff(cutoff)
+def _lj_cutoff_pair(bead1, bead2, pointer, alpha, six, twelve, cutoff, gauss=None):
+	"""Apply the same simulation kernel for LJ and LJ-Gauss pair callbacks."""
+	if gauss is None:
+		validate_lj_cutoff(cutoff)
 	if not math.isfinite(alpha):
 		raise ValueError("lennard_jones_alpha must be finite")
 	(r1, r2), (e1, e2) = _lj_sites((bead1, bead2))
 	sigma = r1 + r2
 	dist2 = _dist2_from_pointer(pointer)
-	if not _within_cutoff(dist2, sigma, e1, e2, _lj_length(sigma, cutoff)):
+	rc = _lj_length(sigma, cutoff) if cutoff is not None else math.inf
+	if not _within_cutoff(dist2, sigma, e1, e2, rc):
 		return np.zeros(3), 0.0
-	coeff, u = _lj_cutoff_terms(dist2, sigma, math.sqrt(e1*e2), alpha, six, twelve, cutoff)
+	coeff, u = _lj_cutoff_terms(dist2, sigma, math.sqrt(e1*e2), alpha, six, twelve, cutoff, gauss)
 	return coeff * np.asarray(pointer, dtype=float), u
+
+
+def _lj_gauss_pair(bead1, bead2, pointer, model, alpha):
+	"""Normalize a standalone pair exactly as for a simulation."""
+	alpha, gauss = lj_gauss_options({"lj_gauss": model, "lennard_jones_alpha": alpha})
+	return _lj_cutoff_pair(bead1, bead2, pointer, alpha, True, True, gauss.get("cutoff"), gauss)
+
+
+def LJ_gauss_energy(bead1, bead2, pointer, lj_gauss, lennard_jones_alpha=4.0):
+	"""Return the LJ energy plus a positive Gaussian beyond the bare LJ minimum.
+
+	:param bead1: First bead, with the LJ parameters of :func:`LJ_6_12_energy`.
+	:param bead2: Second bead, with the same mixing rules.
+	:param pointer: Minimum-image vector from bead 1 to bead 2 in Å.
+	:param dict lj_gauss: The inner :ref:`lj-gauss` object. Height is in
+	    units of the pair epsilon. Center and width are in pair diameters.
+	    An optional cutoff acts on the sum of both terms.
+	:param float lennard_jones_alpha: Prefactor of the LJ term alone.
+	:returns: Energy in the selected energy unit. Zero well depth on either
+	    bead disables the pair.
+	"""
+	return _lj_gauss_pair(bead1, bead2, pointer, lj_gauss, lennard_jones_alpha)[1]
+
+
+def LJ_gauss_force(bead1, bead2, pointer, lj_gauss, lennard_jones_alpha=4.0):
+	"""Return the force on bead 1 in energy units per Å.
+
+	Arguments follow :func:`LJ_gauss_energy`. The force is the radial
+	derivative times the unit vector from bead 1 to bead 2. A potential
+	switch contributes its own derivative to the force.
+	"""
+	return _lj_gauss_pair(bead1, bead2, pointer, lj_gauss, lennard_jones_alpha)[0]
+
+
+class _LJGaussInteractions(_PairInteractions):
+	"""Keep the full LJ and Gaussian terms together for both pair searches."""
+
+	def __init__(self, alpha, model):
+		super().__init__(LJ_gauss_force, LJ_gauss_energy,
+		                 {"lennard_jones_alpha": alpha, "lj_gauss": model})
+		self.finite_range = "cutoff" in model
+
+	def _radius(self, sigma):
+		if self.finite_range:
+			return _lj_length(sigma, self.auxiliary_force_parameters["lj_gauss"]["cutoff"])
+		return math.inf
+
+	def _terms(self, dist2, sigma, epsilon, alpha):
+		model = self.auxiliary_force_parameters["lj_gauss"]
+		return _lj_cutoff_terms(dist2, sigma, epsilon, alpha, True, True, model.get("cutoff"), model)
 
 
 class _LJCutoffInteractions(_PairInteractions):

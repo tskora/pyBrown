@@ -10,8 +10,9 @@ Copyright &copy;2021- Tomasz Skóra [tskora@ichf.edu.pl](mailto:tskora@ichf.edu.
 - [x] Stokesian dynamics
 - [x] immobile beads
 - [x] harmonic bonds, harmonic and [cosine angles](https://tskora.github.io/pyBrown/build/html/getting_started/cosine_angle.html), [harmonic and periodic dihedrals](https://tskora.github.io/pyBrown/build/html/getting_started/dihedrals.html), Lennard-Jones with [optional cutoffs](https://tskora.github.io/pyBrown/build/html/getting_started/lj_cutoff.html), [WCA repulsion](https://tskora.github.io/pyBrown/build/html/getting_started/wca.html) and custom interactions
+- [x] [Lennard-Jones–Gauss](https://tskora.github.io/pyBrown/build/html/getting_started/lj_gauss.html) with a tunable repulsive barrier beyond the attractive well and a short-range attraction, longer-range repulsion (SALR) example
 - [x] [colloidal spheres](https://tskora.github.io/pyBrown/build/html/getting_started/colloid.html) with Hamaker attraction and either leading small-gap or exact volume-integrated LJ repulsion
-- [x] optional [Verlet neighbor lists](https://tskora.github.io/pyBrown/build/html/getting_started/verlet.html) for hard-sphere overlap checks, reflections, WCA and finite-range Lennard-Jones and colloid forces (`verlet_skin` in Å, off by default)
+- [x] optional [Verlet neighbor lists](https://tskora.github.io/pyBrown/build/html/getting_started/verlet.html) for hard-sphere overlap checks, reflections, WCA and finite-range LJ, LJ-Gauss and colloid forces (`verlet_skin` in Å, off by default)
 - [ ] bead chemistry
 - [ ] various propagation schemes (EM, IGT, ...)
 
